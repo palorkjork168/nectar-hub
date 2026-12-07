@@ -112,6 +112,7 @@ const changePassword = async (userId, { current_password, new_password }) => {
 
   const password_hash = await bcrypt.hash(new_password, 12);
   await user.update({ password_hash });
+  await user.increment("token_version");
 
   return { success: true };
 };

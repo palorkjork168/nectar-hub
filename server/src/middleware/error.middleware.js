@@ -1,8 +1,14 @@
 const multer = require("multer");
 
+const sanitizeUrlForLogging = (url) => {
+  if (!url || typeof url !== "string") return url;
+  return url.replace(/([?&](token|ticket|secret|password|key|auth)=)[^&]+/gi, "$1[REDACTED]");
+};
+
 const errorHandler = (err, req, res, next) => {
-  // Always log full detailed error server-side for internal debugging
-  console.error(`[Error] ${req.method} ${req.originalUrl}:`, err);
+  // Always log full detailed error server-side for internal debugging, with sensitive query params redacted
+  const safeUrl = sanitizeUrlForLogging(req.originalUrl);
+  console.error(`[Error] ${req.method} ${safeUrl}:`, err);
 
   let statusCode = err.statusCode || 500;
   let message = err.message || "An unexpected error occurred";

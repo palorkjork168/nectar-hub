@@ -3,6 +3,8 @@
 
 **Nectar Hub** is an enterprise-grade workforce, talent, and employment platform connecting job seekers, employers, and employees in a unified ecosystem — *Your Workplace, Connected.* It integrates job recruitment, candidate profiling, interview pipelines, hiring-to-employee onboarding, GPS-verified attendance with work schedule intelligence, HR leave management, multi-role granular RBAC, transactional emails, immutable audit logging, and platform analytics.
 
+The current web app focuses on public job discovery, job seekers, employer recruitment, and platform administration. The employee portal is currently a placeholder while its interface is rebuilt.
+
 ---
 
 ## 🌟 Key Capabilities
@@ -17,6 +19,12 @@
 - **Transactional Email System**: Unified email service supporting SMTP, Mock, and Development providers with failure isolation (business actions never fail if email provider is down).
 - **Security & Immutable Audit Trail**: Append-only audit logs capturing critical mutations, failed logins, and administrative actions without logging passwords or secrets.
 - **Analytics & Reporting**: Interactive platform-level, company-level, and employee-level analytics with conversion funnels and CSV report exports.
+- **Company Admin Portal V1 (Recruitment Hub)**: Dedicated employer portal focused exclusively on hiring and talent acquisition.
+  - **Company Lifecycle & Verification**: Multi-state approval engine (`PENDING`, `ACTIVE`, `REJECTED`, `SUSPENDED`). In-app status screen with direct re-submission modal. Edits to company name or registration number trigger re-verification.
+  - **Job Lifecycle Management**: Draft, Published, Paused, Closed, and Archived statuses. Detailed workplace types, compensation models, vacancy counts, and skill tag management.
+  - **Applicant Review Funnel**: Dual Table and Kanban views across hiring stages (`APPLIED`, `REVIEWING`, `SHORTLISTED`, `INTERVIEWING`, `OFFERED`, `HIRED`, `REJECTED`). Frozen candidate snapshot at application time.
+  - **Application-Linked Messaging**: Real-time communication tied strictly to job applications with email notifications.
+  - **Recruitment Analytics & Privacy-Preserving Export**: Aggregated funnel metrics, candidate source breakdown, and CSV report export strictly excluding personal candidate data or CV links.
 
 ---
 
@@ -31,7 +39,6 @@
 |  - React Router v7 (Lazy routes, Role-based protection)     |
 |  - TanStack Query (Server state caching)                    |
 |  - Lucide Icons + Responsive CSS UI                         |
-|  - Entry Bundle: ~93 kB (Gzip ~28 kB)                       |
 +-------------------------------------------------------------+
                               │ REST APIs (JSON)
 +-----------------------------▼-------------------------------+
@@ -59,7 +66,7 @@
 
 ## 📋 Prerequisites & Requirements
 
-- **Node.js**: v18.0.0 or higher
+- **Node.js**: 20.19+ on Node 20 or 22.12+ on Node 22 and newer
 - **PostgreSQL**: v14.0 or higher
 - **Cloudinary Account**: For file uploads (avatars, resumes, logos)
 - **SMTP Service**: (Optional in dev/test; Mailtrap, SendGrid, Amazon SES, or custom SMTP for production)
@@ -74,7 +81,7 @@ Copy `server/.env.example` to `server/.env`:
 
 ```env
 # Server Port & Mode
-PORT=5000
+PORT=5001
 NODE_ENV=development
 
 # Database Connection
@@ -114,8 +121,8 @@ SMTP_SECURE=false
 Copy `client/.env.example` to `client/.env`:
 
 ```env
-# API Base URL (defaults to http://localhost:5000/api in development, /api in production)
-VITE_API_URL=http://localhost:5000/api
+# API Base URL (defaults to http://localhost:5001/api in development, /api in production)
+VITE_API_URL=http://localhost:5001/api
 ```
 
 ---
@@ -131,7 +138,7 @@ cd nectar-hub
 ### 2. Backend Setup & Migrations
 ```bash
 cd server
-npm install
+npm ci
 cp .env.example .env
 # Edit .env with your PostgreSQL credentials
 
@@ -143,7 +150,7 @@ npm run db:migrate:status
 ### 3. Frontend Setup
 ```bash
 cd ../client
-npm install
+npm ci
 cp .env.example .env
 ```
 
@@ -152,8 +159,8 @@ In terminal 1 (Backend):
 ```bash
 cd server
 npm run dev
-# Server runs at http://localhost:5000
-# Health check: http://localhost:5000/api/health
+# Server runs at http://localhost:5001
+# Health check: http://localhost:5001/api/health
 ```
 
 In terminal 2 (Frontend):
@@ -167,42 +174,24 @@ npm run dev
 
 ## 🧪 Testing & Verification
 
-Nectar Hub includes a complete automated regression test suite covering all business flows, tenant isolation boundaries, and security policies.
+### Backend regression tests
 
-### Run All Backend Regression Tests (16 Suites)
+Use a disposable PostgreSQL database and a locally running backend configured against it. The suites create and modify test records. Many legacy suites expect the backend on port `5000`, so set `PORT=5000` on the test backend for those runs. The regular development setup uses `5001`.
+
 ```bash
 cd server
 npm test
 ```
 
-This runs all 16 test suites sequentially:
-1. `test_attendance_schedule_integration.js` - Attendance & schedule calculations
-2. `test_shift_schedule_flow.js` - Shift CRUD and employee assignment
-3. `test_attendance_tenant_safety.js` - Multi-tenant attendance isolation
-4. `test_leave_tenant_safety.js` - Multi-tenant leave policy isolation
-5. `test_master_lifecycle.js` - Full end-to-end recruitment lifecycle
-6. `test_advanced_rbac_flow.js` - Role-based access control & permission checks
-7. `test_analytics_flow.js` - Analytics computations and tenant scoping
-8. `test_notification_flow.js` - Real-time in-app notification events
-9. `test_employment_membership.js` - Structured employee membership
-10. `test_global_role_safety.js` - Global role immutability and guards
-11. `test_cors_security.js` - CORS origin allowlists and credentials
-12. `test_structured_hiring_flow.js` - Structured hiring and department derivation
-13. `test_attendance_analytics_flow.js` - Attendance reporting and CSV export
-14. `test_security_audit_flow.js` - Immutable audit logging & secret sanitization
-15. `test_email_flow.js` - Transactional email providers and failure isolation
-16. `test_v1_production_readiness.js` - Release hardening, health probes, and role matrices
+The suite list lives in [server/run_all_tests.js](server/run_all_tests.js). To run the Company Admin workflow independently from the repository root, use `node server/test_company_admin_v1.js`.
 
-### Run Frontend Production Build Check
+### Frontend checks
+
 ```bash
 cd client
+npm run lint
 npm run build
 ```
-Requirements:
-- 0 TypeScript errors
-- 0 Vite errors
-- 0 Vite warnings
-- Initial entry chunk < 95 kB
 
 ---
 

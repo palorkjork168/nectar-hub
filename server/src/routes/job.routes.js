@@ -1,21 +1,9 @@
 const express = require("express");
 
-const jobController = require(
-  "../controllers/job.controller"
-);
-
-const authenticate = require(
-  "../middleware/auth.middleware"
-);
-
-const validate = require(
-  "../middleware/validate.middleware"
-);
-
-const authorize = require(
-  "../middleware/authorize.middleware"
-);
-
+const jobController = require("../controllers/job.controller");
+const authenticate = require("../middleware/auth.middleware");
+const validate = require("../middleware/validate.middleware");
+const authorize = require("../middleware/authorize.middleware");
 const {
   createJobSchema,
   updateJobSchema,
@@ -62,12 +50,18 @@ router.put(
   jobController.updateJob
 );
 
+router.patch(
+  "/:id/status",
+  authenticate,
+  authorize("EMPLOYER", "ADMIN", "RECRUITER"),
+  jobController.updateJobStatus
+);
+
 router.delete(
   "/:id",
   authenticate,
   authorize("EMPLOYER", "ADMIN", "RECRUITER"),
   jobController.deleteJob
 );
-
 
 module.exports = router;

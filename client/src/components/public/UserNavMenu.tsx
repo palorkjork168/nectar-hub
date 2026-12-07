@@ -16,8 +16,13 @@ import {
 export default function UserNavMenu() {
   const { user, isAdmin, isEmployer, isEmployee, isJobSeeker, logout } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
+  const [imgError, setImgError] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    setImgError(false);
+  }, [user?.avatar_url]);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -64,11 +69,12 @@ export default function UserNavMenu() {
         aria-label="User navigation menu"
         aria-expanded={isOpen}
       >
-        {user.avatar_url ? (
+        {user.avatar_url && !imgError ? (
           <img
             src={user.avatar_url}
             alt={displayName}
             className="user-nav-avatar-img"
+            onError={() => setImgError(true)}
           />
         ) : (
           <span className="user-nav-avatar-initial">{initial}</span>

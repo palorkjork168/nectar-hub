@@ -30,5 +30,22 @@ Thumbs.db
 # Uploads
 uploads/
 
+# Local database migration backups
+/server/src/database/snapshots/
+
+# Workstation-specific QA tools
+/server/setup_qa_accounts.js
+/server/test_comprehensive_browser_qa.js
+
+# Local design previews and their draft assets
+/client/logo-transition-preview.html
+/client/mobile-hero-preview.html
+/client/src/assets/logo/nectarLogoTransforming.mp4
+/client/src/assets/phone-frame-champagne.png
+/client/src/assets/phone-frame-graphite.webp
+/client/src/components/public/HomePhoneHero.tsx
+/client/src/styles/home-phone-hero.css
+/docs/homepage-scroll-storyboard.svg
+
 # Coverage
 coverage/

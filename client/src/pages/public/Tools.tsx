@@ -4,6 +4,8 @@ import { Calculator, FileText, ArrowRight, Sparkles, CheckCircle2 } from "lucide
 
 export default function Tools() {
   const { toolId } = useParams();
+  const [salary, setSalary] = useState("800");
+  const [experience, setExperience] = useState("2");
 
   if (toolId === "resume-builder") {
     return <Navigate to="/coming-soon?feature=AI%20Resume%20Builder&category=Career%20Toolkit&eta=v1.1%20Release" replace />;
@@ -15,8 +17,6 @@ export default function Tools() {
     return <Navigate to="/coming-soon?feature=Interactive%20Interview%20Prep&category=Interview%20Coaching&eta=v1.1%20Release" replace />;
   }
 
-  const [salary, setSalary] = useState("800");
-  const [experience, setExperience] = useState("2");
   const estimatedTax = Math.round(Number(salary) * 0.05);
   const netTakeHome = Number(salary) - estimatedTax;
 

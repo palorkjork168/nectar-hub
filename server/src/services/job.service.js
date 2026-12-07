@@ -1,15 +1,22 @@
 const { Op } = require("sequelize");
-const { Job, Company, Application, CompanyUserRole } = require("../models");
+const { Job, Company, Application, CompanyUserRole, Category } = require("../models");
 const authorizationService = require("./authorization.service");
 
 const createJob = async (user, jobData) => {
-  const company = await Company.findByPk(
-    jobData.company_id
-  );
+  const company = await Company.findByPk(jobData.company_id);
 
   if (!company) {
     const error = new Error("Company not found");
     error.statusCode = 404;
+    throw error;
+  }
+
+  // Company status check: Only approved (ACTIVE) companies can create/publish jobs
+  if (company.status !== "ACTIVE") {
+    const error = new Error(
+      `Cannot post jobs while company status is ${company.status}. Your company account must be approved by Super Admin first.`
+    );
+    error.statusCode = 403;
     throw error;
   }
 
@@ -32,8 +39,7 @@ const createJob = async (user, jobData) => {
   return job;
 };
 
-
-const getJobs = async (query) => {
+const getJobs = async (query = {}) => {
   const {
     search,
     location,
@@ -41,6 +47,7 @@ const getJobs = async (query) => {
     experience_level,
     is_remote,
     industry,
+    category_id,
     salary_min,
     salary_max,
     date_posted,
@@ -52,7 +59,12 @@ const getJobs = async (query) => {
 
   const where = {
     status: "PUBLISHED",
+    deleted_at: { [Op.is]: null },
   };
+
+  if (category_id) {
+    where.category_id = category_id;
+  }
 
   if (search) {
     where[Op.or] = [
@@ -76,15 +88,15 @@ const getJobs = async (query) => {
   }
 
   if (is_remote !== undefined) {
-    where.is_remote = is_remote === "true";
+    where.is_remote = is_remote === "true" || is_remote === true;
   }
 
   if (salary_min) {
     where.salary_min = {
       [Op.or]: [
         { [Op.gte]: parseInt(salary_min, 10) },
-        { [Op.is]: null }
-      ]
+        { [Op.is]: null },
+      ],
     };
   }
 
@@ -92,8 +104,8 @@ const getJobs = async (query) => {
     where.salary_max = {
       [Op.or]: [
         { [Op.lte]: parseInt(salary_max, 10) },
-        { [Op.is]: null }
-      ]
+        { [Op.is]: null },
+      ],
     };
   }
 
@@ -111,7 +123,9 @@ const getJobs = async (query) => {
     };
   }
 
-  const companyWhere = {};
+  const companyWhere = {
+    status: "ACTIVE", // only jobs from approved companies are visible publicly
+  };
   if (industry) {
     companyWhere.industry = {
       [Op.iLike]: `%${industry}%`,
@@ -125,12 +139,12 @@ const getJobs = async (query) => {
   );
 
   const offset = (currentPage - 1) * pageLimit;
-  
+
   let orderColumn = "created_at";
   if (["created_at", "salary_min", "salary_max"].includes(sort_by)) {
     orderColumn = sort_by;
   }
-  
+
   let orderDirection = "DESC";
   if (sort_order && sort_order.toUpperCase() === "ASC") {
     orderDirection = "ASC";
@@ -148,8 +162,9 @@ const getJobs = async (query) => {
           "city",
           "country",
           "industry",
+          "status",
         ],
-        where: Object.keys(companyWhere).length > 0 ? companyWhere : undefined,
+        where: companyWhere,
       },
     ],
     order: [[orderColumn, orderDirection]],
@@ -175,6 +190,12 @@ const getJobById = async (jobId) => {
       {
         model: Company,
       },
+      {
+        model: Category,
+        as: "category",
+        attributes: ["id", "name", "slug"],
+        required: false,
+      },
     ],
   });
 
@@ -192,7 +213,7 @@ const updateJob = async (jobId, user, jobData) => {
     include: [
       {
         model: Company,
-        attributes: ["id", "owner_id"],
+        attributes: ["id", "owner_id", "status"],
       },
     ],
   });
@@ -217,8 +238,70 @@ const updateJob = async (jobId, user, jobData) => {
     throw error;
   }
 
+  if (jobData.status === "PUBLISHED" && job.Company.status !== "ACTIVE") {
+    const error = new Error(
+      `Cannot publish jobs while company status is ${job.Company.status}. Your company account must be approved by Super Admin first.`
+    );
+    error.statusCode = 403;
+    throw error;
+  }
+
   await job.update(jobData);
 
+  return job;
+};
+
+const updateJobStatus = async (jobId, user, status) => {
+  const validStatuses = ["DRAFT", "PUBLISHED", "PAUSED", "CLOSED", "ARCHIVED"];
+  if (!validStatuses.includes(status)) {
+    const error = new Error(`Invalid status: ${status}. Must be one of ${validStatuses.join(", ")}`);
+    error.statusCode = 400;
+    throw error;
+  }
+
+  const job = await Job.findByPk(jobId, {
+    include: [
+      {
+        model: Company,
+        attributes: ["id", "owner_id", "status"],
+      },
+    ],
+  });
+
+  if (!job) {
+    const error = new Error("Job not found");
+    error.statusCode = 404;
+    throw error;
+  }
+
+  const hasPerm = await authorizationService.hasCompanyPermission(
+    user,
+    job.Company.id,
+    "jobs.update"
+  );
+
+  if (!hasPerm) {
+    const error = new Error("You do not have permission to modify this job");
+    error.statusCode = 403;
+    throw error;
+  }
+
+  if (status === "PUBLISHED" && job.Company.status !== "ACTIVE") {
+    const error = new Error(
+      `Cannot publish jobs while company status is ${job.Company.status}. Your company account must be approved first.`
+    );
+    error.statusCode = 403;
+    throw error;
+  }
+
+  const updateFields = { status };
+  if (status === "ARCHIVED") {
+    updateFields.deleted_at = new Date();
+  } else if (job.deleted_at) {
+    updateFields.deleted_at = null;
+  }
+
+  await job.update(updateFields);
   return job;
 };
 
@@ -252,19 +335,22 @@ const deleteJob = async (jobId, user) => {
     throw error;
   }
 
-  await job.destroy();
+  // Soft-delete to preserve applicant history and audit logs
+  await job.update({
+    status: "ARCHIVED",
+    deleted_at: new Date(),
+  });
 
   return true;
 };
 
-const getMyJobs = async (user) => {
+const getMyJobs = async (user, query = {}) => {
   const isAdmin = authorizationService.isAdmin(user);
 
   let companyWhere;
   if (isAdmin) {
     companyWhere = undefined;
   } else {
-    // Find companies owned by user or where user has an assigned company role
     const assignedCompanyRoles = await CompanyUserRole.findAll({
       where: { user_id: user.id },
       attributes: ["company_id"],
@@ -283,7 +369,23 @@ const getMyJobs = async (user) => {
     }
   }
 
+  const jobWhere = {};
+  if (query.status && query.status !== "ALL") {
+    jobWhere.status = query.status;
+  } else if (!query.include_archived) {
+    // By default exclude ARCHIVED unless explicitly requested
+    jobWhere.status = { [Op.ne]: "ARCHIVED" };
+  }
+
+  if (query.search) {
+    jobWhere[Op.or] = [
+      { title: { [Op.iLike]: `%${query.search}%` } },
+      { location: { [Op.iLike]: `%${query.search}%` } },
+    ];
+  }
+
   const jobs = await Job.findAll({
+    where: jobWhere,
     include: [
       {
         model: Company,
@@ -296,6 +398,7 @@ const getMyJobs = async (user) => {
           "country",
           "industry",
           "owner_id",
+          "status",
         ],
       },
       {
@@ -314,6 +417,7 @@ module.exports = {
   getJobs,
   getJobById,
   updateJob,
+  updateJobStatus,
   deleteJob,
   getMyJobs,
-};
+};

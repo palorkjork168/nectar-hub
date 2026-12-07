@@ -20,6 +20,7 @@ const departmentRoutes = require("./routes/department.routes");
 const positionRoutes = require("./routes/position.routes");
 const leaveRoutes = require("./routes/leave.routes");
 const adminRoutes = require("./routes/admin.routes");
+const messageRoutes = require("./routes/message.routes");
 const roleRoutes = require("./routes/role.routes");
 const teamRoutes = require("./routes/team.routes");
 const notificationRoutes = require("./routes/notification.routes");
@@ -116,6 +117,8 @@ app.use("/api/jobs", jobRoutes);
 // Applications & Profiles
 app.use("/api/applications", applicationRoutes);
 app.use("/api/profile", profileRoutes);
+app.use("/api/messages", messageRoutes);
+app.use("/api", messageRoutes);
 
 // Interviews, Departments, Positions, Leaves
 app.use("/api/interviews", interviewRoutes);
@@ -137,11 +140,11 @@ app.use("/api/audit", auditRoutes);
 app.use("/api/locations", locationRoutes);
 app.use("/api/roster", rosterRoutes);
 
-// 404 Fallback for unhandled API routes (JSON response, never HTML)
+// 404 Fallback for unhandled API routes (JSON response, sanitized path without query parameters)
 app.use((req, res) => {
   res.status(404).json({
     success: false,
-    message: `API route ${req.method} ${req.originalUrl} not found`,
+    message: `API route ${req.method} ${req.path} not found`,
   });
 });
 

@@ -62,16 +62,16 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {toasts.map((t) => {
           let bg = "var(--color-surface)";
           let border = "var(--color-border)";
-          let iconColor = "var(--color-primary)";
+          let iconColor = "var(--color-info, #0284c7)";
           let Icon = Info;
 
           if (t.type === "success") {
-            border = "var(--color-success-border)";
-            iconColor = "var(--color-success)";
+            border = "var(--color-success-border, rgba(16, 185, 129, 0.3))";
+            iconColor = "var(--color-success, #10b981)";
             Icon = CheckCircle2;
           } else if (t.type === "error") {
-            border = "var(--color-danger-border)";
-            iconColor = "var(--color-danger)";
+            border = "var(--color-danger-border, rgba(239, 68, 68, 0.3))";
+            iconColor = "var(--color-danger, #ef4444)";
             Icon = AlertCircle;
           }
 

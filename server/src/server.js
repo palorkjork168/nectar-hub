@@ -1,4 +1,5 @@
-require("dotenv").config();
+const path = require("path");
+require("dotenv").config({ path: path.join(__dirname, "../.env") });
 
 // Startup Environment Validation
 const REQUIRED_ENV_VARS = ["JWT_SECRET"];
@@ -12,6 +13,7 @@ const app = require("./app");
 const sequelize = require("./config/database");
 const seedRoles = require("./database/seedRoles");
 const { seedPermissions } = require("./database/seedPermissions");
+const { ensureAdminTables } = require("./services/adminInit.service");
 
 require("./models");
 
@@ -34,8 +36,9 @@ const startServer = async () => {
 
     await seedRoles();
     await seedPermissions();
+    await ensureAdminTables();
 
-    server = app.listen(PORT, () => {
+    server = app.listen(PORT, "0.0.0.0", () => {
       console.log(`Nectar Hub API running on port ${PORT} [Mode: ${process.env.NODE_ENV || "development"}]`);
     });
   } catch (error) {

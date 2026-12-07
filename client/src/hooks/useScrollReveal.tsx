@@ -8,12 +8,13 @@ interface ScrollRevealOptions {
 
 /**
  * Custom hook to trigger entrance animations when elements enter the viewport.
- * Fully accessible with automatic prefers-reduced-motion fallback.
+ * Supports bidirectional triggers (scroll down and scroll top) with
+ * automatic prefers-reduced-motion fallback.
  */
 export function useScrollReveal<T extends HTMLElement = HTMLDivElement>(
   options: ScrollRevealOptions = {}
 ) {
-  const { threshold = 0.15, rootMargin = "0px 0px -40px 0px", triggerOnce = true } = options;
+  const { threshold = 0.12, rootMargin = "0px 0px -40px 0px", triggerOnce = false } = options;
   const ref = useRef<T | null>(null);
 
   useEffect(() => {
@@ -29,6 +30,12 @@ export function useScrollReveal<T extends HTMLElement = HTMLDivElement>(
     if (!("IntersectionObserver" in window)) {
       element.classList.add("reveal-visible");
       return;
+    }
+
+    // Check if initially in viewport
+    const rect = element.getBoundingClientRect();
+    if (rect.top < window.innerHeight && rect.bottom > 0) {
+      element.classList.add("reveal-visible");
     }
 
     const observer = new IntersectionObserver(
@@ -59,12 +66,13 @@ export function useScrollReveal<T extends HTMLElement = HTMLDivElement>(
 
 /**
  * Automatically observe all elements with .reveal-on-scroll inside a container.
+ * Supports bidirectional entrance animations (scroll down & scroll top).
  */
 export function useScrollRevealGroup<T extends HTMLElement = HTMLDivElement>(
   options: ScrollRevealOptions = {}
 ) {
   const containerRef = useRef<T | null>(null);
-  const { threshold = 0.1, rootMargin = "0px 0px -30px 0px", triggerOnce = true } = options;
+  const { threshold = 0.1, rootMargin = "0px 0px -30px 0px", triggerOnce = false } = options;
 
   useEffect(() => {
     const container = containerRef.current;
@@ -94,7 +102,13 @@ export function useScrollRevealGroup<T extends HTMLElement = HTMLDivElement>(
       { threshold, rootMargin }
     );
 
-    elements.forEach((el) => observer.observe(el));
+    elements.forEach((el) => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top < window.innerHeight && rect.bottom > 0) {
+        el.classList.add("reveal-visible");
+      }
+      observer.observe(el);
+    });
 
     return () => {
       observer.disconnect();
@@ -124,7 +138,7 @@ export function splitWords(text: string, baseDelay = 0): React.ReactNode[] {
 /**
  * Global website motion scrolling orchestrator:
  * Observes all [data-rev] and .rev-word elements with an IntersectionObserver,
- * and attaches a single rAF scroll handler for dynamic CSS custom properties.
+ * enabling bidirectional smooth animations (both scroll down and scroll top).
  */
 export function useWebsiteMotion() {
   useEffect(() => {
@@ -133,17 +147,18 @@ export function useWebsiteMotion() {
     const elements = new Set<HTMLElement>();
     let observer: IntersectionObserver | undefined;
 
-    const reveal = (element: HTMLElement) => {
-      element.classList.add("is-revealed");
-      observer?.unobserve(element);
-    };
-
     const observeElement = (element: HTMLElement) => {
       if (elements.has(element)) return;
       elements.add(element);
+
       if (isReduced || !("IntersectionObserver" in window)) {
-        reveal(element);
+        element.classList.add("is-revealed");
       } else {
+        // Immediate check: if already in initial viewport, reveal smoothly
+        const rect = element.getBoundingClientRect();
+        if (rect.top < window.innerHeight * 0.95 && rect.bottom > 0) {
+          element.classList.add("is-revealed");
+        }
         observer?.observe(element);
       }
     };
@@ -159,23 +174,29 @@ export function useWebsiteMotion() {
       observer = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
+            const target = entry.target as HTMLElement;
             if (entry.isIntersecting) {
-              reveal(entry.target as HTMLElement);
+              target.classList.add("is-revealed");
+            } else {
+              // Reset when exiting viewport so it re-triggers smoothly on scroll back (scroll down or scroll top)
+              target.classList.remove("is-revealed");
             }
           });
         },
-        { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
+        { threshold: 0.08, rootMargin: "0px 0px -40px 0px" }
       );
     }
 
     observeTree(document);
 
     const mutationObserver = new MutationObserver((records) => {
-      records.forEach((record) => record.addedNodes.forEach((node) => {
-        if (node instanceof Element || node instanceof DocumentFragment) {
-          observeTree(node);
-        }
-      }));
+      records.forEach((record) =>
+        record.addedNodes.forEach((node) => {
+          if (node instanceof Element || node instanceof DocumentFragment) {
+            observeTree(node);
+          }
+        })
+      );
     });
     mutationObserver.observe(document.body, { childList: true, subtree: true });
 
@@ -187,11 +208,6 @@ export function useWebsiteMotion() {
           const root = document.documentElement;
           root.style.setProperty("--site-scroll-y", `${scrollY}px`);
           root.style.setProperty("--hero-drift", `${Math.min(100, scrollY * 0.25)}px`);
-          elements.forEach((element) => {
-            if (!element.classList.contains("is-revealed") && element.getBoundingClientRect().top <= window.innerHeight * 0.9) {
-              reveal(element);
-            }
-          });
           ticking = false;
         });
         ticking = true;

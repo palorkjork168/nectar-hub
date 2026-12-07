@@ -1,17 +1,8 @@
 const express = require("express");
 
-const companyController = require(
-  "../controllers/company.controller"
-);
-
-const authenticate = require(
-  "../middleware/auth.middleware"
-);
-
-const validate = require(
-  "../middleware/validate.middleware"
-);
-
+const companyController = require("../controllers/company.controller");
+const authenticate = require("../middleware/auth.middleware");
+const validate = require("../middleware/validate.middleware");
 const {
   createCompanySchema,
   updateCompanySchema,
@@ -37,6 +28,13 @@ router.put(
   authenticate,
   validate(updateCompanySchema),
   companyController.updateCompany
+);
+
+router.post(
+  "/:id/resubmit",
+  authenticate,
+  validate(updateCompanySchema),
+  companyController.resubmitCompany
 );
 
 module.exports = router;

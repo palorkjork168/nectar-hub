@@ -84,9 +84,40 @@ const Company = sequelize.define(
       type: DataTypes.ENUM(
         "PENDING",
         "ACTIVE",
-        "SUSPENDED"
+        "SUSPENDED",
+        "REJECTED"
       ),
       defaultValue: "PENDING",
+    },
+
+    business_registration_number: {
+      type: DataTypes.STRING,
+      allowNull: true,
+    },
+
+    business_registration_doc_url: {
+      type: DataTypes.STRING,
+      allowNull: true,
+    },
+
+    contact_person_name: {
+      type: DataTypes.STRING,
+      allowNull: true,
+    },
+
+    contact_person_position: {
+      type: DataTypes.STRING,
+      allowNull: true,
+    },
+
+    rejection_reason: {
+      type: DataTypes.TEXT,
+      allowNull: true,
+    },
+
+    resubmitted_at: {
+      type: DataTypes.DATE,
+      allowNull: true,
     },
   },
   {

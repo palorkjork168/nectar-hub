@@ -24,6 +24,7 @@ async function run() {
     result = await submit(a.id, typeB.id, "2026-11-01", "2026-11-01"); assert(result.status >= 400 && result.status < 500, "wrong-company leave type is rejected");
     result = await api(`/leave/balance?companyId=${a.id}`, { headers: auth }); assert(result.status === 200 && result.data.data.length === 1 && result.data.data[0].leave_type_id === typeA.id, "balance is company-scoped");
     const noEmploymentLogin = await api("/auth/login", { method: "POST", body: JSON.stringify({ email: outsider.email, password }) }); result = await api("/leave/requests", { method: "POST", headers: { Authorization: `Bearer ${noEmploymentLogin.data.data.token}`, "Content-Type": "application/json" }, body: JSON.stringify({ companyId: a.id, leave_type_id: typeA.id, start_date: "2026-12-01", end_date: "2026-12-01", reason: "No employment" }) }); assert(result.status >= 400 && result.status < 500, "global EMPLOYEE without employment is rejected");
-  } catch (e) { console.error(`FAIL: ${e.message}`); process.exitCode = 1; }
+    process.exit(0);
+  } catch (e) { console.error(`FAIL: ${e.message}`); process.exit(1); }
 }
 run();

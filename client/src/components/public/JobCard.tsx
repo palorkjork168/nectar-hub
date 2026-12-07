@@ -5,6 +5,8 @@ import { MapPin, Clock, Building2, Eye, DollarSign, Bookmark, BookmarkCheck, Arr
 import { useAuth } from "../../contexts/AuthContext";
 import { useToast } from "../../contexts/ToastContext";
 import api from "../../services/api";
+import letterMark from "../../assets/logo/letterMark.png";
+import { getPublicJobLabels } from "../../utils/publicJobLabels";
 
 interface JobCardProps {
   job: Job;
@@ -18,6 +20,7 @@ export default function JobCard({ job, actionButton }: JobCardProps) {
   const navigate = useNavigate();
   const [isSaved, setIsSaved] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const { title, company } = getPublicJobLabels(job);
 
   const getInitials = (name?: string) => {
     if (!name) return "NH";
@@ -39,16 +42,26 @@ export default function JobCard({ job, actionButton }: JobCardProps) {
     }
   };
 
+  const formatSalaryNumber = (val?: number | string | null): string => {
+    if (val === null || val === undefined || val === "") return "";
+    const num = typeof val === "string" ? parseFloat(val) : Number(val);
+    if (isNaN(num)) return "";
+    return Math.round(num).toLocaleString();
+  };
+
   const formatSalary = () => {
     const currency = job.salary_currency || "$";
-    if (job.salary_min && job.salary_max) {
-      return `${currency}${job.salary_min.toLocaleString()} - ${currency}${job.salary_max.toLocaleString()}`;
+    const minFormatted = formatSalaryNumber(job.salary_min);
+    const maxFormatted = formatSalaryNumber(job.salary_max);
+
+    if (minFormatted && maxFormatted) {
+      return `${currency}${minFormatted} - ${currency}${maxFormatted}`;
     }
-    if (job.salary_min) {
-      return `From ${currency}${job.salary_min.toLocaleString()}`;
+    if (minFormatted) {
+      return `From ${currency}${minFormatted}`;
     }
-    if (job.salary_max) {
-      return `Up to ${currency}${job.salary_max.toLocaleString()}`;
+    if (maxFormatted) {
+      return `Up to ${currency}${maxFormatted}`;
     }
     return "Negotiable";
   };
@@ -96,20 +109,33 @@ export default function JobCard({ job, actionButton }: JobCardProps) {
             {/* Company Logo Box */}
             <div className="job-card-logo-box">
               {job.Company?.logo_url ? (
-                <img src={job.Company.logo_url} alt={job.Company.name} className="job-card-logo-img" />
+                <img
+                  src={job.Company.logo_url}
+                  alt={company}
+                  className="job-card-logo-img"
+                  onError={(e) => {
+                    e.currentTarget.onerror = null;
+                    e.currentTarget.src = letterMark;
+                    e.currentTarget.className = "job-card-logo-fallback";
+                  }}
+                />
               ) : (
-                <span className="job-card-logo-initials">{getInitials(job.Company?.name)}</span>
+                <img
+                  src={letterMark}
+                  alt={company || "Nectar Partner"}
+                  className="job-card-logo-fallback"
+                />
               )}
             </div>
 
             {/* Title & Company */}
             <div className="job-card-title-group">
-              <h3 className="job-card-title">
-                {job.title}
+              <h3 className="job-card-title" title={title}>
+                {title}
               </h3>
               <div className="job-card-company-name">
                 <Building2 size={14} style={{ color: "var(--color-text-muted)" }} />
-                <span>{job.Company?.name || "Nectar Enterprise Partner"}</span>
+                <span title={company || undefined}>{company || "Nectar Enterprise Partner"}</span>
               </div>
             </div>
           </div>

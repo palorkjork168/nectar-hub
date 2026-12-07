@@ -1,6 +1,6 @@
 import { useState, useRef } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import api from "../../services/api";
+import api, { openSecureResume } from "../../services/api";
 import type { FullProfile, GetProfileResponse } from "../../types/profile";
 import { calculateProfileCompletion } from "../../utils/profileCompletion";
 import SkillsSection from "../../components/job-seeker/SkillsSection";
@@ -26,34 +26,6 @@ import {
   Eye,
   EyeOff,
 } from "lucide-react";
-
-const RECOMMENDED_TITLES = [
-  "Full Stack Developer",
-  "Frontend Engineer",
-  "Backend Developer",
-  "DevOps Engineer",
-  "UI/UX Designer",
-  "Product Manager",
-  "Data Scientist",
-  "Mobile Developer",
-  "QA Engineer",
-];
-
-const RECOMMENDED_CITIES = [
-  "Phnom Penh",
-  "Siem Reap",
-  "Battambang",
-  "Singapore",
-  "Remote",
-];
-
-const RECOMMENDED_COUNTRIES = [
-  "Cambodia",
-  "Singapore",
-  "United States",
-  "Thailand",
-  "Remote",
-];
 
 export default function Profile() {
   const queryClient = useQueryClient();
@@ -566,15 +538,20 @@ export default function Profile() {
 
           <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
             {up?.resume_url && (
-              <a
-                href={up.resume_url}
-                target="_blank"
-                rel="noopener noreferrer"
+              <button
+                type="button"
+                onClick={async () => {
+                  try {
+                    await openSecureResume();
+                  } catch (err) {
+                    console.error("Failed to open secure resume:", err);
+                  }
+                }}
                 className="btn btn-outline"
-                style={{ fontSize: "0.8125rem", display: "inline-flex", alignItems: "center", gap: "0.4rem" }}
+                style={{ fontSize: "0.8125rem", display: "inline-flex", alignItems: "center", gap: "0.4rem", cursor: "pointer" }}
               >
                 <FileText size={15} /> View Resume <ExternalLink size={13} />
-              </a>
+              </button>
             )}
             <button
               type="button"
@@ -681,7 +658,7 @@ export default function Profile() {
                 type="text"
                 value={firstName}
                 onChange={(e) => setFirstName(e.target.value)}
-                placeholder="e.g. John"
+                placeholder="First name"
                 className="input-field"
                 style={{ width: "100%" }}
                 required
@@ -695,7 +672,7 @@ export default function Profile() {
                 type="text"
                 value={lastName}
                 onChange={(e) => setLastName(e.target.value)}
-                placeholder="e.g. Doe"
+                placeholder="Last name"
                 className="input-field"
                 style={{ width: "100%" }}
                 required
@@ -703,46 +680,19 @@ export default function Profile() {
             </div>
           </div>
 
-          {/* Professional Title with Recommendation Chips */}
+          {/* Professional Title */}
           <div className="form-group" style={{ marginBottom: "1.25rem" }}>
-            <label className="form-label" style={{ fontWeight: 600, display: "flex", justifyContent: "space-between" }}>
-              <span>Professional Title</span>
-              <span style={{ fontSize: "0.75rem", color: "var(--color-text-secondary)" }}>Choose or type custom</span>
+            <label className="form-label" style={{ fontWeight: 600 }}>
+              Professional Title
             </label>
             <input
               type="text"
               value={profTitle}
               onChange={(e) => setProfTitle(e.target.value)}
-              placeholder="e.g. Full Stack Developer, Systems Architect"
+              placeholder="Professional title"
               className="input-field"
               style={{ width: "100%" }}
             />
-            {/* Recommendation chips */}
-            <div style={{ marginTop: "0.5rem" }}>
-              <span style={{ fontSize: "0.72rem", color: "var(--color-text-secondary)", display: "block", marginBottom: "0.25rem" }}>
-                Recommended titles:
-              </span>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: "0.35rem" }}>
-                {RECOMMENDED_TITLES.map((title) => (
-                  <button
-                    key={title}
-                    type="button"
-                    onClick={() => setProfTitle(title)}
-                    style={{
-                      padding: "0.2rem 0.5rem",
-                      fontSize: "0.72rem",
-                      borderRadius: "6px",
-                      background: profTitle === title ? "var(--color-primary)" : "var(--color-surface-muted, #f1f5f9)",
-                      color: profTitle === title ? "#fff" : "var(--color-text)",
-                      border: "1px solid var(--color-border)",
-                      cursor: "pointer",
-                    }}
-                  >
-                    {title}
-                  </button>
-                ))}
-              </div>
-            </div>
           </div>
 
           {/* Phone Number */}
@@ -752,13 +702,13 @@ export default function Profile() {
               type="tel"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              placeholder="e.g. +855 12 345 678"
+              placeholder="Phone number"
               className="input-field"
               style={{ width: "100%" }}
             />
           </div>
 
-          {/* Location: City and Country with Recommendations */}
+          {/* Location: City and Country */}
           <div className="form-grid two-cols" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem", marginBottom: "1.25rem" }}>
             <div className="form-group">
               <label className="form-label" style={{ fontWeight: 600 }}>City</label>
@@ -766,30 +716,10 @@ export default function Profile() {
                 type="text"
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
-                placeholder="e.g. Phnom Penh"
+                placeholder="City"
                 className="input-field"
                 style={{ width: "100%" }}
               />
-              <div style={{ display: "flex", flexWrap: "wrap", gap: "0.3rem", marginTop: "0.35rem" }}>
-                {RECOMMENDED_CITIES.map((c) => (
-                  <button
-                    key={c}
-                    type="button"
-                    onClick={() => setCity(c)}
-                    style={{
-                      padding: "0.15rem 0.4rem",
-                      fontSize: "0.68rem",
-                      borderRadius: "4px",
-                      background: city === c ? "var(--color-primary)" : "var(--color-surface-muted, #f1f5f9)",
-                      color: city === c ? "#fff" : "var(--color-text)",
-                      border: "1px solid var(--color-border)",
-                      cursor: "pointer",
-                    }}
-                  >
-                    {c}
-                  </button>
-                ))}
-              </div>
             </div>
 
             <div className="form-group">
@@ -798,30 +728,10 @@ export default function Profile() {
                 type="text"
                 value={country}
                 onChange={(e) => setCountry(e.target.value)}
-                placeholder="e.g. Cambodia"
+                placeholder="Country"
                 className="input-field"
                 style={{ width: "100%" }}
               />
-              <div style={{ display: "flex", flexWrap: "wrap", gap: "0.3rem", marginTop: "0.35rem" }}>
-                {RECOMMENDED_COUNTRIES.map((ct) => (
-                  <button
-                    key={ct}
-                    type="button"
-                    onClick={() => setCountry(ct)}
-                    style={{
-                      padding: "0.15rem 0.4rem",
-                      fontSize: "0.68rem",
-                      borderRadius: "4px",
-                      background: country === ct ? "var(--color-primary)" : "var(--color-surface-muted, #f1f5f9)",
-                      color: country === ct ? "#fff" : "var(--color-text)",
-                      border: "1px solid var(--color-border)",
-                      cursor: "pointer",
-                    }}
-                  >
-                    {ct}
-                  </button>
-                ))}
-              </div>
             </div>
           </div>
 
@@ -832,7 +742,7 @@ export default function Profile() {
               type="text"
               value={address}
               onChange={(e) => setAddress(e.target.value)}
-              placeholder="e.g. Street 2004, Sen Sok"
+              placeholder="Street address"
               className="input-field"
               style={{ width: "100%" }}
             />
@@ -840,11 +750,11 @@ export default function Profile() {
 
           {/* Bio / Professional Summary */}
           <div className="form-group">
-            <label className="form-label" style={{ fontWeight: 600 }}>Bio / Professional Summary</label>
+            <label className="form-label" style={{ fontWeight: 600 }}>Bio / Summary</label>
             <textarea
               value={bio}
               onChange={(e) => setBio(e.target.value)}
-              placeholder="Highlight your background, core strengths, and goals..."
+              placeholder="Brief professional summary..."
               className="input-field"
               rows={4}
               style={{ width: "100%", resize: "vertical" }}
@@ -910,7 +820,7 @@ export default function Profile() {
                 type={showCurrentPassword ? "text" : "password"}
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
-                placeholder="Enter your current password"
+                placeholder="Current password"
                 className="input-field"
                 style={{ width: "100%", paddingRight: "2.5rem" }}
                 required
@@ -944,7 +854,7 @@ export default function Profile() {
                 type={showNewPassword ? "text" : "password"}
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                placeholder="At least 6 characters"
+                placeholder="New password (min 6 characters)"
                 className="input-field"
                 style={{ width: "100%", paddingRight: "2.5rem" }}
                 required
@@ -977,7 +887,7 @@ export default function Profile() {
               type={showNewPassword ? "text" : "password"}
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
-              placeholder="Re-enter your new password"
+              placeholder="Confirm new password"
               className="input-field"
               style={{ width: "100%" }}
               required

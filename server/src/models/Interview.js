@@ -50,11 +50,19 @@ const Interview = sequelize.define(
     status: {
       type: DataTypes.ENUM(
         "SCHEDULED",
+        "ACCEPTED",
+        "DECLINED",
+        "RESCHEDULED",
         "COMPLETED",
         "CANCELLED"
       ),
       defaultValue: "SCHEDULED",
       allowNull: false,
+    },
+
+    decline_reason: {
+      type: DataTypes.TEXT,
+      allowNull: true,
     },
 
     created_by: {

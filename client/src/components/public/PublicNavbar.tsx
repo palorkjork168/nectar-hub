@@ -5,7 +5,6 @@ import {
   Menu,
   X,
   LogIn,
-  ArrowUpRight,
   ShieldAlert,
   Briefcase,
   Users,
@@ -18,8 +17,7 @@ import {
   UserPlus,
 } from "lucide-react";
 import NotificationBell from "../notifications/NotificationBell";
-import ThemeToggle from "../common/ThemeToggle";
-import { NectarIcon } from "../brand/NectarLogo";
+import logoVertical from "../../assets/logo/combinationVertical.png";
 import UserNavMenu from "./UserNavMenu";
 
 export default function PublicNavbar() {
@@ -58,9 +56,9 @@ export default function PublicNavbar() {
   return (
     <nav className="public-navbar">
       <div className="navbar-container">
-        {/* Brand in Anton 3xl with Yellow Period */}
+        {/* Brand with Combination Vertical Logo */}
         <Link to="/" className="brand-logo flux-brand-logo" onClick={() => setMobileMenuOpen(false)}>
-          <span className="flux-logo-anton">NECTAR<span className="flux-logo-period">.</span></span>
+          <img src={logoVertical} alt="Nectar Hub" className="navbar-logo-img" />
         </Link>
 
         {/* Center Nav Links Matching Reference: Home, About Us, Jobs, Events, Blogs, Contact, Tools */}
@@ -217,8 +215,6 @@ export default function PublicNavbar() {
 
         {/* Actions & User Nav */}
         <div className="nav-actions">
-          <ThemeToggle />
-
           {user ? (
             <div className="nav-user-actions-cluster">
               {/* Quick desktop portal shortcut button */}

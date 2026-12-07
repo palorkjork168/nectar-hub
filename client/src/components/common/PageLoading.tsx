@@ -31,7 +31,7 @@ export default function PageLoading({
           width: "48px",
           height: "48px",
           borderRadius: "var(--radius-xl, 16px)",
-          backgroundColor: "var(--color-primary-soft, #eff6ff)",
+          backgroundColor: "var(--color-primary-soft, rgba(255, 225, 124, 0.16))",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
@@ -41,7 +41,7 @@ export default function PageLoading({
         <Loader2
           size={24}
           style={{
-            color: "var(--color-primary-text, #2563eb)",
+            color: "var(--color-primary-text, #111827)",
             animation: "spin 1s linear infinite",
           }}
         />

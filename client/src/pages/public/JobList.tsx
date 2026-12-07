@@ -1,12 +1,11 @@
-import { useState, useMemo, useRef, useEffect } from "react";
+import { useState, useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import api from "../../services/api";
 import type { GetJobsResponse, Job } from "../../types/job";
 import JobCard from "../../components/public/JobCard";
+import JobSearchField from "../../components/public/JobSearchField";
 import {
-  Search,
-  MapPin,
   Filter,
   X,
   ChevronLeft,
@@ -46,7 +45,8 @@ export default function JobList() {
       sort_order: sortOrder,
     };
     if (search) p.search = search;
-    if (location) p.location = location;
+    if (location.trim().toLowerCase() === "remote") p.is_remote = "true";
+    else if (location) p.location = location;
     if (employmentType) p.employment_type = employmentType;
     if (minSalary) p.salary_min = minSalary;
     if (maxSalary) p.salary_max = maxSalary;
@@ -118,222 +118,12 @@ export default function JobList() {
   const displayedIndustries = showMoreIndustries ? industryList : industryList.slice(0, 4);
   const displayedCompanies = showMoreCompanies ? companyList : companyList.slice(0, 4);
 
-  // Search recommendations & location combo-box state
-  const [showSearchSuggestions, setShowSearchSuggestions] = useState(false);
-  const [showLocationDropdown, setShowLocationDropdown] = useState(false);
-  const searchBoxRef = useRef<HTMLDivElement>(null);
-  const locationBoxRef = useRef<HTMLDivElement>(null);
-
-  const POPULAR_JOB_TITLES = [
-    "Graphic Designer",
-    "UI/UX Designer",
-    "Product Designer",
-    "Game Developer",
-    "Growth Marketing Specialist",
-    "General Manager",
-    "Frontend Developer",
-    "Full Stack Engineer",
-    "Backend Developer",
-    "Mobile Developer",
-    "DevOps Engineer",
-    "Data Analyst",
-    "Human Resources (HR)",
-    "Content Creator",
-    "Sales Executive",
-    "Project Manager",
-    "QA Engineer",
-  ];
-
-  const POPULAR_LOCATIONS = [
-    "Phnom Penh, Cambodia",
-    "Siem Reap, Cambodia",
-    "Battambang, Cambodia",
-    "Sihanoukville, Cambodia",
-    "Remote",
-    "Bangkok, Thailand",
-    "Singapore",
-    "Kuala Lumpur, Malaysia",
-    "Ho Chi Minh City, Vietnam",
-  ];
-
-  const filteredTitles = useMemo(() => {
-    if (!search.trim()) return POPULAR_JOB_TITLES.slice(0, 6);
-    return POPULAR_JOB_TITLES.filter((t) =>
-      t.toLowerCase().includes(search.toLowerCase())
-    );
-  }, [search]);
-
-  const filteredLocations = useMemo(() => {
-    if (!location.trim()) return POPULAR_LOCATIONS;
-    return POPULAR_LOCATIONS.filter((l) =>
-      l.toLowerCase().includes(location.toLowerCase())
-    );
-  }, [location]);
-
-  // Click outside to close dropdowns
-  useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (searchBoxRef.current && !searchBoxRef.current.contains(e.target as Node)) {
-        setShowSearchSuggestions(false);
-      }
-      if (locationBoxRef.current && !locationBoxRef.current.contains(e.target as Node)) {
-        setShowLocationDropdown(false);
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
-
   return (
     <div className="public-container">
-      {/* Top Banner Search Bar */}
       <div className="jobs-top-search-banner">
         <div className="jobs-search-row">
-          {/* Job Title / Skill with Recommendations Dropdown */}
-          <div className="jobs-search-input-box" ref={searchBoxRef}>
-            <div className="jobs-search-icon-wrap">
-              <Search size={18} className="jobs-search-icon" />
-            </div>
-            <input
-              type="text"
-              className="jobs-search-input-field"
-              placeholder="Search jobs, skills, or keywords..."
-              value={search}
-              onFocus={() => setShowSearchSuggestions(true)}
-              onChange={(e) => {
-                updateFilter("search", e.target.value);
-                setShowSearchSuggestions(true);
-              }}
-              onKeyDown={(e) => {
-                if (e.key === "Escape") setShowSearchSuggestions(false);
-                if (e.key === "Enter" && filteredTitles.length > 0 && showSearchSuggestions) {
-                  updateFilter("search", filteredTitles[0]);
-                  setShowSearchSuggestions(false);
-                }
-              }}
-            />
-            {search && (
-              <button
-                type="button"
-                onClick={() => {
-                  updateFilter("search", "");
-                  setShowSearchSuggestions(false);
-                }}
-                className="btn-icon"
-                style={{ width: "24px", height: "24px", color: "var(--color-text-muted)", flexShrink: 0 }}
-                aria-label="Clear search"
-              >
-                <X size={14} />
-              </button>
-            )}
-
-            {/* Recommendations Dropdown */}
-            {showSearchSuggestions && filteredTitles.length > 0 && (
-              <div className="search-suggestions-dropdown">
-                <div className="search-suggestions-header">
-                  {search.trim() ? "Recommended Roles & Skills" : "Popular Searches"}
-                </div>
-                {filteredTitles.map((title) => (
-                  <button
-                    key={title}
-                    type="button"
-                    className="search-suggestion-item"
-                    onClick={() => {
-                      updateFilter("search", title);
-                      setShowSearchSuggestions(false);
-                    }}
-                  >
-                    <div className="search-suggestion-content">
-                      <Search size={14} className="search-suggestion-icon" />
-                      <span>{title}</span>
-                    </div>
-                    <span style={{ fontSize: "0.72rem", color: "var(--color-primary-text)", fontWeight: 600 }}>
-                      Select
-                    </span>
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Location Combo-Box with Dropdown Selection */}
-          <div className="jobs-search-input-box" ref={locationBoxRef}>
-            <div className="jobs-search-icon-wrap">
-              <MapPin size={18} className="jobs-search-icon" />
-            </div>
-            <input
-              type="text"
-              className="jobs-search-input-field"
-              placeholder="Location (e.g. Phnom Penh, Remote)..."
-              value={location}
-              onFocus={() => setShowLocationDropdown(true)}
-              onChange={(e) => {
-                updateFilter("location", e.target.value);
-                setShowLocationDropdown(true);
-              }}
-              onKeyDown={(e) => {
-                if (e.key === "Escape") setShowLocationDropdown(false);
-                if (e.key === "Enter" && filteredLocations.length > 0 && showLocationDropdown) {
-                  updateFilter("location", filteredLocations[0]);
-                  setShowLocationDropdown(false);
-                }
-              }}
-            />
-            {location && (
-              <button
-                type="button"
-                onClick={() => {
-                  updateFilter("location", "");
-                  setShowLocationDropdown(false);
-                }}
-                className="btn-icon"
-                style={{ width: "24px", height: "24px", color: "var(--color-text-muted)", flexShrink: 0 }}
-                aria-label="Clear location"
-              >
-                <X size={14} />
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => setShowLocationDropdown((prev) => !prev)}
-              className="btn-icon"
-              style={{ width: "28px", height: "28px", color: "var(--color-text-muted)", flexShrink: 0, marginLeft: "0.25rem" }}
-              title="Select location option"
-              aria-label="Toggle location options"
-            >
-              <ChevronDown size={16} />
-            </button>
-
-            {/* Location Combo Dropdown */}
-            {showLocationDropdown && (
-              <div className="search-suggestions-dropdown">
-                <div className="search-suggestions-header">
-                  Select or Type Location
-                </div>
-                {filteredLocations.map((loc) => (
-                  <button
-                    key={loc}
-                    type="button"
-                    className="search-suggestion-item"
-                    onClick={() => {
-                      updateFilter("location", loc);
-                      setShowLocationDropdown(false);
-                    }}
-                  >
-                    <div className="search-suggestion-content">
-                      <MapPin size={14} className="search-suggestion-icon" />
-                      <span>{loc}</span>
-                    </div>
-                    {location === loc && (
-                      <span style={{ fontSize: "0.72rem", color: "var(--color-primary-text)", fontWeight: 700 }}>
-                        Active
-                      </span>
-                    )}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
+          <JobSearchField field="search" value={search} onChange={(value) => updateFilter("search", value)} />
+          <JobSearchField field="location" value={location} onChange={(value) => updateFilter("location", value)} />
         </div>
       </div>
 
@@ -586,28 +376,85 @@ export default function JobList() {
             </div>
           )}
 
-          {/* Pagination Controls */}
+          {/* Modern Capsule Numbered Pagination */}
           {pagination && pagination.totalPages > 1 && (
-            <div className="pagination-container" style={{ marginTop: "2rem" }}>
-              <button
-                className="pagination-btn"
-                disabled={page <= 1}
-                onClick={() => updateFilter("page", (page - 1).toString())}
-              >
-                <ChevronLeft size={16} /> Previous
-              </button>
+            <div className="modern-pagination-container">
+              <div className="modern-pagination-bar" role="navigation" aria-label="Pagination">
+                <button
+                  type="button"
+                  className="modern-page-nav-btn"
+                  disabled={page <= 1}
+                  onClick={() => {
+                    updateFilter("page", (page - 1).toString());
+                    window.scrollTo({ top: 320, behavior: "smooth" });
+                  }}
+                  aria-label="Previous page"
+                >
+                  <ChevronLeft size={16} />
+                  <span>Prev</span>
+                </button>
 
-              <span className="pagination-info">
+                {(() => {
+                  const total = pagination.totalPages;
+                  let pages: (number | string)[] = [];
+                  if (total <= 7) {
+                    pages = Array.from({ length: total }, (_, i) => i + 1);
+                  } else if (page <= 3) {
+                    pages = [1, 2, 3, 4, "...", total];
+                  } else if (page >= total - 2) {
+                    pages = [1, "...", total - 3, total - 2, total - 1, total];
+                  } else {
+                    pages = [1, "...", page - 1, page, page + 1, "...", total];
+                  }
+
+                  return pages.map((p, idx) => {
+                    if (p === "...") {
+                      return (
+                        <span key={`dots-${idx}`} className="modern-page-ellipsis">
+                          •••
+                        </span>
+                      );
+                    }
+                    const pageNum = Number(p);
+                    const isActive = pageNum === page;
+                    return (
+                      <button
+                        key={pageNum}
+                        type="button"
+                        className={`modern-page-pill ${isActive ? "active" : ""}`}
+                        onClick={() => {
+                          if (!isActive) {
+                            updateFilter("page", pageNum.toString());
+                            window.scrollTo({ top: 320, behavior: "smooth" });
+                          }
+                        }}
+                        aria-current={isActive ? "page" : undefined}
+                      >
+                        {pageNum}
+                      </button>
+                    );
+                  });
+                })()}
+
+                <button
+                  type="button"
+                  className="modern-page-nav-btn"
+                  disabled={page >= pagination.totalPages}
+                  onClick={() => {
+                    updateFilter("page", (page + 1).toString());
+                    window.scrollTo({ top: 320, behavior: "smooth" });
+                  }}
+                  aria-label="Next page"
+                >
+                  <span>Next</span>
+                  <ChevronRight size={16} />
+                </button>
+              </div>
+
+              <div className="modern-pagination-info">
                 Page <strong>{pagination.page}</strong> of <strong>{pagination.totalPages}</strong>
-              </span>
-
-              <button
-                className="pagination-btn"
-                disabled={page >= pagination.totalPages}
-                onClick={() => updateFilter("page", (page + 1).toString())}
-              >
-                Next <ChevronRight size={16} />
-              </button>
+                {totalJobsCount > 0 && <span> · {totalJobsCount.toLocaleString()} total opportunities</span>}
+              </div>
             </div>
           )}
         </section>

@@ -330,6 +330,83 @@ const templates = {
 
     return { subject, html, text };
   },
+
+  /**
+   * 8. Application Message Notification
+   */
+  applicationMessage: (data) => {
+    const recipientName = data.recipientName || "Member";
+    const senderName = data.senderName || "Sender";
+    const jobTitle = data.jobTitle || "the position";
+    const messagePreview = data.preview || "";
+    const subject = `New message from ${senderName} regarding ${jobTitle}`;
+    const introText = `You have received a new message from <strong>${escapeHtml(senderName)}</strong> regarding the application for <strong>${escapeHtml(jobTitle)}</strong>:`;
+
+    const detailsHtml = `
+      <div style="background-color: #f9fafb; border: 1px solid #e5e7eb; border-radius: 6px; padding: 16px; margin: 16px 0; font-size: 14px; color: #1f2937;">
+        <p style="margin: 0; font-style: italic;">"${escapeHtml(messagePreview)}"</p>
+      </div>
+    `;
+
+    const actionUrl = data.actionUrl || `${CLIENT_BASE}/employer/applicants`;
+    const actionText = "Reply to Message";
+
+    const html = renderEmailLayout({
+      title: "New Application Message",
+      recipientName,
+      introText,
+      detailsHtml,
+      actionUrl,
+      actionText,
+    });
+
+    const text = `Hello ${recipientName},\n\nYou have received a message from ${senderName} regarding "${jobTitle}":\n\n"${messagePreview}"\n\nReply at: ${actionUrl}\n\n— Nectar Hub`;
+
+    return { subject, html, text };
+  },
+
+  /**
+   * 9. Company Registration Status Update
+   */
+  companyStatusChanged: (data) => {
+    const recipientName = data.recipientName || "Company Admin";
+    const companyName = data.companyName || "Your Company";
+    const status = data.status || "PENDING";
+    const reason = data.reason || null;
+    const subject = `Company Verification Update: ${companyName} (${status})`;
+
+    let introText = `Your company verification status for <strong>${escapeHtml(companyName)}</strong> has been updated to: <strong>${escapeHtml(status)}</strong>.`;
+    if (status === "ACTIVE") {
+      introText = `Congratulations! <strong>${escapeHtml(companyName)}</strong> has been officially approved. You can now access full recruitment management and post vacancies on Nectar Hub.`;
+    } else if (status === "REJECTED") {
+      introText = `Your registration application for <strong>${escapeHtml(companyName)}</strong> requires revisions before approval.`;
+    } else if (status === "SUSPENDED") {
+      introText = `Your company account for <strong>${escapeHtml(companyName)}</strong> has been suspended by Super Admin.`;
+    }
+
+    const detailsHtml = reason ? `
+      <div style="background-color: #fef2f2; border: 1px solid #fecaca; border-radius: 6px; padding: 16px; margin: 16px 0; font-size: 14px; color: #991b1b;">
+        <p style="margin: 0 0 6px 0;"><strong>Reason / Guidance:</strong></p>
+        <p style="margin: 0;">"${escapeHtml(reason)}"</p>
+      </div>
+    ` : "";
+
+    const actionUrl = `${CLIENT_BASE}/employer/company`;
+    const actionText = status === "ACTIVE" ? "Open Employer Portal" : "Review Registration Details";
+
+    const html = renderEmailLayout({
+      title: "Company Verification Update",
+      recipientName,
+      introText,
+      detailsHtml,
+      actionUrl,
+      actionText,
+    });
+
+    const text = `Hello ${recipientName},\n\nYour company "${companyName}" status is now ${status}.${reason ? `\nReason: "${reason}"` : ""}\n\nView details: ${actionUrl}\n\n— Nectar Hub`;
+
+    return { subject, html, text };
+  },
 };
 
 module.exports = templates;

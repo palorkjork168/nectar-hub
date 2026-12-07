@@ -34,13 +34,36 @@ const Application = sequelize.define(
       type: DataTypes.ENUM(
         "PENDING",
         "REVIEWING",
+        "SHORTLISTED",
         "INTERVIEW",
-        "ACCEPTED",
+        "OFFERED",
+        "HIRED",
+        "ACCEPTED", // backwards compatibility
         "REJECTED",
         "WITHDRAWN"
       ),
       defaultValue: "PENDING",
       allowNull: false,
+    },
+
+    candidate_snapshot: {
+      type: DataTypes.JSONB,
+      allowNull: true,
+    },
+
+    custom_data: {
+      type: DataTypes.JSONB,
+      allowNull: true, // expected_salary, years_of_experience, education, portfolio_url
+    },
+
+    rejection_reason: {
+      type: DataTypes.TEXT,
+      allowNull: true,
+    },
+
+    timeline: {
+      type: DataTypes.JSONB,
+      defaultValue: [],
     },
   },
   {

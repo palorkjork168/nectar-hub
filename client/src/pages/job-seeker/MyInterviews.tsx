@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "../../services/api";
 import type { Interview, InterviewStatus } from "../../types/interview";
+import { useToast } from "../../contexts/ToastContext";
 import {
   Calendar,
   Clock,
@@ -13,12 +14,37 @@ import {
   ExternalLink,
   AlertCircle,
   Search,
+  CheckCircle2,
+  XCircle,
+  X,
 } from "lucide-react";
 import BackButton from "../../components/common/BackButton";
 import { SkeletonCard } from "../../components/common/Skeleton";
+import letterMark from "../../assets/logo/letterMark.png";
 
 export default function MyInterviews() {
+  const queryClient = useQueryClient();
+  const toast = useToast();
   const [filter, setFilter] = useState<string>("UPCOMING");
+  const [respondingId, setRespondingId] = useState<string | null>(null);
+  const [declineModal, setDeclineModal] = useState<{ id: string; reason: string } | null>(null);
+
+  const respondMutation = useMutation({
+    mutationFn: async ({ id, status, reason }: { id: string; status: "ACCEPTED" | "DECLINED"; reason?: string }) => {
+      const res = await api.patch(`/interviews/${id}/respond`, { status, reason });
+      return res.data;
+    },
+    onSuccess: (_, vars) => {
+      toast.success(vars.status === "ACCEPTED" ? "Interview accepted!" : "Interview declined");
+      queryClient.invalidateQueries({ queryKey: ["myInterviews"] });
+      setRespondingId(null);
+      setDeclineModal(null);
+    },
+    onError: (err: any) => {
+      toast.error(err.response?.data?.message || "Failed to update interview");
+      setRespondingId(null);
+    },
+  });
 
   const { data: interviews, isLoading, error } = useQuery<Interview[]>({
     queryKey: ["myInterviews"],
@@ -33,10 +59,10 @@ export default function MyInterviews() {
 
   const filteredInterviews = (interviews || []).filter((iv) => {
     if (filter === "UPCOMING") {
-      return iv.status === "SCHEDULED" && new Date(iv.scheduled_at) >= now;
+      return (iv.status === "SCHEDULED" || iv.status === "ACCEPTED" || iv.status === "RESCHEDULED") && new Date(iv.scheduled_at) >= now;
     }
     if (filter === "COMPLETED") {
-      return iv.status === "COMPLETED" || (iv.status === "SCHEDULED" && new Date(iv.scheduled_at) < now);
+      return iv.status === "COMPLETED" || ((iv.status === "SCHEDULED" || iv.status === "ACCEPTED") && new Date(iv.scheduled_at) < now);
     }
     if (filter === "ALL") return true;
     return iv.status === filter;
@@ -78,6 +104,54 @@ export default function MyInterviews() {
             }}
           >
             Scheduled
+          </span>
+        );
+      case "ACCEPTED":
+        return (
+          <span
+            style={{
+              fontSize: "0.75rem",
+              fontWeight: 600,
+              padding: "0.2rem 0.6rem",
+              borderRadius: "9999px",
+              backgroundColor: "rgba(34, 197, 94, 0.12)",
+              color: "#16a34a",
+              border: "1px solid rgba(34, 197, 94, 0.3)",
+            }}
+          >
+            Accepted
+          </span>
+        );
+      case "DECLINED":
+        return (
+          <span
+            style={{
+              fontSize: "0.75rem",
+              fontWeight: 600,
+              padding: "0.2rem 0.6rem",
+              borderRadius: "9999px",
+              backgroundColor: "rgba(239, 68, 68, 0.12)",
+              color: "#dc2626",
+              border: "1px solid rgba(239, 68, 68, 0.3)",
+            }}
+          >
+            Declined
+          </span>
+        );
+      case "RESCHEDULED":
+        return (
+          <span
+            style={{
+              fontSize: "0.75rem",
+              fontWeight: 600,
+              padding: "0.2rem 0.6rem",
+              borderRadius: "9999px",
+              backgroundColor: "rgba(249, 115, 22, 0.12)",
+              color: "#ea580c",
+              border: "1px solid rgba(249, 115, 22, 0.3)",
+            }}
+          >
+            Rescheduled
           </span>
         );
       case "COMPLETED":
@@ -249,9 +323,24 @@ export default function MyInterviews() {
                       }}
                     >
                       {company?.logo_url ? (
-                        <img src={company.logo_url} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                        <img
+                          src={company.logo_url}
+                          alt=""
+                          style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                          onError={(e) => {
+                            e.currentTarget.onerror = null;
+                            e.currentTarget.src = letterMark;
+                            e.currentTarget.style.width = "20px";
+                            e.currentTarget.style.height = "20px";
+                            e.currentTarget.style.objectFit = "contain";
+                          }}
+                        />
                       ) : (
-                        company?.name ? company.name.slice(0, 2).toUpperCase() : "CO"
+                        <img
+                          src={letterMark}
+                          alt=""
+                          style={{ width: "20px", height: "20px", objectFit: "contain" }}
+                        />
                       )}
                     </div>
 
@@ -363,11 +452,95 @@ export default function MyInterviews() {
                         View Job Details
                       </Link>
                     )}
+
+                    {(iv.status === "SCHEDULED" || iv.status === "RESCHEDULED") && (
+                      <div style={{ display: "flex", gap: "0.5rem", marginTop: "0.5rem" }}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setRespondingId(iv.id);
+                            respondMutation.mutate({ id: iv.id, status: "ACCEPTED" });
+                          }}
+                          disabled={respondingId === iv.id}
+                          className="btn btn-primary"
+                          style={{ fontSize: "0.75rem", padding: "0.35rem 0.75rem" }}
+                        >
+                          {respondingId === iv.id ? "Accepting..." : "Accept"}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDeclineModal({ id: iv.id, reason: "" })}
+                          disabled={respondingId === iv.id}
+                          className="btn btn-ghost"
+                          style={{ fontSize: "0.75rem", padding: "0.35rem 0.75rem", color: "#dc2626" }}
+                        >
+                          Decline
+                        </button>
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
             );
           })}
+        </div>
+      )}
+
+      {/* Decline Reason Modal */}
+      {declineModal && (
+        <div className="modal-overlay">
+          <div
+            className="modal-container"
+            style={{ maxWidth: "440px", width: "100%", padding: "1.5rem" }}
+          >
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem" }}>
+              <h3 style={{ margin: 0, fontSize: "1.125rem", fontWeight: 700 }}>Decline Interview</h3>
+              <button
+                type="button"
+                onClick={() => setDeclineModal(null)}
+                style={{ background: "none", border: "none", cursor: "pointer", color: "var(--text-muted)" }}
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <p style={{ margin: "0 0 1rem 0", fontSize: "0.875rem", color: "var(--text-muted)" }}>
+              Please let the employer know why you are declining this interview invitation (optional):
+            </p>
+            <textarea
+              value={declineModal.reason}
+              onChange={(e) => setDeclineModal({ ...declineModal, reason: e.target.value })}
+              placeholder="e.g. Schedule conflict, accepted another offer..."
+              rows={3}
+              className="admin-input"
+              style={{ width: "100%", resize: "vertical", marginBottom: "1.25rem" }}
+            />
+            <div style={{ display: "flex", justifyContent: "flex-end", gap: "0.75rem" }}>
+              <button
+                type="button"
+                onClick={() => setDeclineModal(null)}
+                className="btn btn-secondary"
+                style={{ fontSize: "0.875rem" }}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setRespondingId(declineModal.id);
+                  respondMutation.mutate({
+                    id: declineModal.id,
+                    status: "DECLINED",
+                    reason: declineModal.reason,
+                  });
+                }}
+                disabled={respondingId === declineModal.id}
+                className="btn btn-danger"
+                style={{ fontSize: "0.875rem" }}
+              >
+                {respondingId === declineModal.id ? "Declining..." : "Confirm Decline"}
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>

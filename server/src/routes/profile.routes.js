@@ -34,7 +34,18 @@ const {
   "../middleware/upload.middleware"
 );
 
+const {
+  requireDownloadTicketOrAuth,
+} = require("../middleware/ticketAuth.middleware");
+
 const router = express.Router();
+
+// Public/ticket-authenticated resume download endpoint
+router.get(
+  "/resume",
+  requireDownloadTicketOrAuth("profile_resume", (req) => req.user?.id),
+  profileController.downloadResume
+);
 
 router.use(authenticate);
 
@@ -56,6 +67,8 @@ router.put(
 // ==========================================
 // SKILLS
 // ==========================================
+
+router.put("/skills/batch", profileController.syncSkills);
 
 router.post(
   "/skills",
@@ -126,6 +139,11 @@ router.post(
   "/resume",
   resumeUpload.single("resume"),
   profileController.uploadResume
+);
+
+router.post(
+  "/resume-ticket",
+  profileController.generateResumeTicket
 );
 
 module.exports = router;

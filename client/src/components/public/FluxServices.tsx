@@ -1,109 +1,78 @@
-import { Briefcase, MapPin, CalendarCheck, ShieldCheck, ArrowRight } from "lucide-react";
+import { ArrowUpRight, CalendarDays, ClipboardCheck, FileText, Plus, Search, Users } from "lucide-react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { splitWords } from "../../hooks/useScrollReveal";
+import { useAuth } from "../../contexts/AuthContext";
+
+const journeys = {
+  seeker: {
+    label: "Find a job",
+    action: "Browse open roles",
+    steps: [
+      { icon: Search, title: "Find the right role", detail: "Search by keyword and location to find work that fits." },
+      { icon: FileText, title: "Send your application", detail: "Apply with your profile and the documents the job asks for." },
+      { icon: ClipboardCheck, title: "Follow your progress", detail: "Check application status and see upcoming interviews." },
+    ],
+  },
+  employer: {
+    label: "Hire talent",
+    action: "Post a job",
+    steps: [
+      { icon: Plus, title: "Publish an opening", detail: "Share the role, its requirements, and what candidates should submit." },
+      { icon: Users, title: "Review applications", detail: "See candidate profiles and shortlist people for the next step." },
+      { icon: CalendarDays, title: "Set up interviews", detail: "Schedule interviews with shortlisted candidates." },
+    ],
+  },
+};
+
+const audiences = ["seeker", "employer"] as const;
+type Audience = (typeof audiences)[number];
 
 export default function FluxServices() {
-  const services = [
-    {
-      icon: Briefcase,
-      title: "Job Portal",
-      description:
-        "Verified candidate profiles, resumes, and structured hiring pipelines.",
-      badge: "HIRING",
-      link: "/jobs",
-      linkText: "Explore Jobs",
-    },
-    {
-      icon: MapPin,
-      title: "Shift Attendance",
-      description:
-        "Geofenced mobile clock-in with automated hours and attendance tracking.",
-      badge: "ATTENDANCE",
-      link: "/register",
-      linkText: "Learn More",
-    },
-    {
-      icon: CalendarCheck,
-      title: "Leave & Schedules",
-      description:
-        "Custom leave policies, approval workflows, and flexible shift schedules.",
-      badge: "WORKFORCE",
-      link: "/register",
-      linkText: "Get Started",
-    },
-    {
-      icon: ShieldCheck,
-      title: "Role Permissions",
-      description:
-        "Granular access control and secure enterprise company isolation.",
-      badge: "SECURITY",
-      link: "/about",
-      linkText: "Learn More",
-    },
-  ];
+  const { isEmployer } = useAuth();
+  const [selected, setSelected] = useState<Audience | null>(null);
+  const audience = selected ?? (isEmployer ? "employer" : "seeker");
+  const journey = journeys[audience];
 
   return (
-    <section className="flux-services-section">
-      <div className="flux-services-container">
-        {/* Section Header */}
-        <div className="flux-services-header">
-          <div
-            className="flux-pill-badge"
-            data-rev
-            style={{ margin: "0 auto 1.25rem", "--d": "60ms" } as React.CSSProperties}
-          >
-            <span className="flux-yellow-dot" />
-            <span className="flux-badge-text">SERVICES</span>
+    <section className="home-journeys-section" aria-labelledby="home-journeys-heading">
+      <div className="home-section-container">
+        <div className="home-journeys-header" data-rev>
+          <h2 className="home-section-heading" id="home-journeys-heading">How Nectar works<span>.</span></h2>
+          <div className="home-journey-options" role="group" aria-label="Choose a workflow">
+            {audiences.map((option) => (
+              <button key={option} type="button" aria-pressed={audience === option} aria-controls="home-journey-panel" onClick={() => setSelected(option)}>
+                {journeys[option].label}
+              </button>
+            ))}
           </div>
-          <h2
-            className="flux-services-headline rev-word-container"
-            data-rev
-            style={{ "--d": "100ms" } as React.CSSProperties}
-          >
-            {splitWords("MODERN WORKFORCE", 100)}
-            <span className="flux-title-dot">.</span>
-          </h2>
-          <p
-            className="flux-services-subtext rev-word-container"
-            data-rev
-            style={{ "--d": "160ms" } as React.CSSProperties}
-          >
-            {splitWords(
-              "Everything you need to hire, schedule, and manage your team in one place.",
-              180
-            )}
-          </p>
         </div>
-
-        {/* 4 Services Grid */}
-        <div className="flux-services-grid">
-          {services.map((service, index) => {
-            const Icon = service.icon;
-            return (
-              <div
-                key={index}
-                className="flux-service-card"
-                data-rev
-                style={{ "--d": `${100 + index * 90}ms` } as React.CSSProperties}
-              >
-                <div className="flux-service-card-top">
-                  <div className="flux-service-icon-box">
-                    <Icon size={24} />
+        <div id="home-journey-panel" className="home-journey-panel" data-audience={audience} data-rev>
+          <div className="home-journey-map" key={audience}>
+            <svg className="home-journey-route" viewBox="0 0 1200 146" preserveAspectRatio="none" aria-hidden="true">
+              <path
+                d="M 0 126 C 80 125 102 80 190 78 S 306 113 375 101 C 461 86 508 51 597 50 S 723 83 791 71 C 875 55 919 25 1016 24 S 1141 48 1200 9"
+                pathLength="1"
+                vectorEffect="non-scaling-stroke"
+              />
+            </svg>
+            <ol className="home-journey-steps" role="list">
+              {journey.steps.map(({ icon: Icon, title, detail }, index) => (
+                <li key={title}>
+                  <div className="home-journey-note">
+                    <div className="home-journey-step-top">
+                      <span aria-hidden="true">0{index + 1}</span>
+                      <Icon size={25} strokeWidth={1.65} aria-hidden="true" />
+                    </div>
+                    <h3>{title}</h3>
+                    <p>{detail}</p>
                   </div>
-                  <span className="flux-mini-tag yellow">{service.badge}</span>
-                </div>
-
-                <h3 className="flux-service-title">{service.title}</h3>
-                <p className="flux-service-desc">{service.description}</p>
-
-                <Link to={service.link} className="flux-service-link">
-                  <Icon size={14} className="flux-service-link-icon" />
-                  <span>{service.linkText}</span>
-                  <ArrowRight size={14} />
-                </Link>
-              </div>
-            );
-          })}
+                </li>
+              ))}
+            </ol>
+          </div>
+          <Link className="home-journey-action" to={audience === "seeker" ? "/jobs" : isEmployer ? "/employer/jobs/new" : "/register"}>
+            {journey.action} <ArrowUpRight size={17} aria-hidden="true" />
+          </Link>
         </div>
       </div>
     </section>

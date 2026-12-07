@@ -26,7 +26,7 @@ async function runTests() {
 
   // 1. SETUP USERS DIRECTLY VIA DB / REGISTRATION
   console.log("--- 1. Setting up Test Users ---");
-  const { User, Role, UserRole, UserProfile, UserSkill, Education, Experience } = require("./src/models");
+  const { User, Role, UserRole, UserProfile, UserSkill, Education, Experience, Company } = require("./src/models");
   const bcrypt = require("bcryptjs");
   const passwordHash = await bcrypt.hash("Password123!", 10);
 
@@ -203,6 +203,8 @@ async function runTests() {
   });
   if (!createCompanyRes.ok) throw new Error(`Failed to create company: ${JSON.stringify(createCompanyRes.data)}`);
   const companyA = createCompanyRes.data.data.company;
+  // In V1, newly registered companies are PENDING; activate for recruitment test suite
+  await Company.update({ status: "ACTIVE" }, { where: { id: companyA.id } });
   console.log("✓ Employer A created Company:", companyA.name, `(ID: ${companyA.id})`);
 
   // Verify Employer A can view company via GET /companies/my

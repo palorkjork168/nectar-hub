@@ -29,6 +29,12 @@ router.get(
   authController.getMe
 );
 
+router.post(
+  "/logout",
+  authenticate,
+  authController.logout
+);
+
 router.put(
   "/change-password",
   authenticate,

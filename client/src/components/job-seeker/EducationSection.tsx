@@ -10,24 +10,6 @@ interface EducationSectionProps {
   educations: EducationItem[];
 }
 
-const RECOMMENDED_DEGREES = [
-  "Bachelor's Degree",
-  "Master's Degree",
-  "Associate Degree",
-  "High School Diploma",
-  "Professional Certificate",
-  "Bootcamp Graduate",
-];
-
-const RECOMMENDED_FIELDS = [
-  "Computer Science",
-  "Information Technology",
-  "Software Engineering",
-  "Business Administration",
-  "Data Science",
-  "Design & Media",
-];
-
 export default function EducationSection({ educations }: EducationSectionProps) {
   const queryClient = useQueryClient();
   const toast = useToast();
@@ -332,77 +314,35 @@ export default function EducationSection({ educations }: EducationSectionProps) 
               type="text"
               value={institution}
               onChange={(e) => setInstitution(e.target.value)}
-              placeholder="e.g. Royal University of Phnom Penh"
+              placeholder="Institution / School"
               className="input-field"
               style={{ width: "100%" }}
               autoFocus
             />
           </div>
 
-          {/* Degree with Recommendation Chips */}
           <div className="form-group" style={{ marginBottom: "1rem" }}>
             <label className="form-label">Degree</label>
             <input
               type="text"
               value={degree}
               onChange={(e) => setDegree(e.target.value)}
-              placeholder="e.g. Bachelor's Degree"
+              placeholder="Degree / Certificate"
               className="input-field"
               style={{ width: "100%" }}
             />
-            <div style={{ display: "flex", flexWrap: "wrap", gap: "0.3rem", marginTop: "0.35rem" }}>
-              {RECOMMENDED_DEGREES.map((deg) => (
-                <button
-                  key={deg}
-                  type="button"
-                  onClick={() => setDegree(deg)}
-                  style={{
-                    padding: "0.15rem 0.45rem",
-                    fontSize: "0.68rem",
-                    borderRadius: "4px",
-                    background: degree === deg ? "var(--color-primary)" : "var(--color-surface-muted, #f1f5f9)",
-                    color: degree === deg ? "#fff" : "var(--color-text)",
-                    border: "1px solid var(--color-border)",
-                    cursor: "pointer",
-                  }}
-                >
-                  {deg}
-                </button>
-              ))}
-            </div>
           </div>
 
-          {/* Field of Study with Recommendation Chips */}
           <div className="form-group" style={{ marginBottom: "1rem" }}>
             <label className="form-label">Field of Study / Major</label>
             <input
               type="text"
               value={fieldOfStudy}
               onChange={(e) => setFieldOfStudy(e.target.value)}
-              placeholder="e.g. Computer Science, Information Technology"
+              placeholder="Field of study"
               className="input-field"
               style={{ width: "100%" }}
             />
-            <div style={{ display: "flex", flexWrap: "wrap", gap: "0.3rem", marginTop: "0.35rem" }}>
-              {RECOMMENDED_FIELDS.map((fld) => (
-                <button
-                  key={fld}
-                  type="button"
-                  onClick={() => setFieldOfStudy(fld)}
-                  style={{
-                    padding: "0.15rem 0.45rem",
-                    fontSize: "0.68rem",
-                    borderRadius: "4px",
-                    background: fieldOfStudy === fld ? "var(--color-primary)" : "var(--color-surface-muted, #f1f5f9)",
-                    color: fieldOfStudy === fld ? "#fff" : "var(--color-text)",
-                    border: "1px solid var(--color-border)",
-                    cursor: "pointer",
-                  }}
-                >
-                  {fld}
-                </button>
-              ))}
-            </div>
           </div>
 
           <div className="form-grid two-cols" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem", marginBottom: "1rem" }}>

@@ -144,7 +144,7 @@ export default function Interviews() {
 
   const filteredInterviews = (interviews || []).filter((iv) => {
     if (filter === "UPCOMING") {
-      return iv.status === "SCHEDULED" && new Date(iv.scheduled_at) >= now;
+      return (iv.status === "SCHEDULED" || iv.status === "ACCEPTED" || iv.status === "RESCHEDULED") && new Date(iv.scheduled_at) >= now;
     }
     if (filter === "ALL") return true;
     return iv.status === filter;
@@ -166,6 +166,54 @@ export default function Interviews() {
             }}
           >
             Scheduled
+          </span>
+        );
+      case "ACCEPTED":
+        return (
+          <span
+            style={{
+              fontSize: "0.75rem",
+              fontWeight: 600,
+              padding: "0.2rem 0.55rem",
+              borderRadius: "9999px",
+              backgroundColor: "rgba(34, 197, 94, 0.12)",
+              color: "#16a34a",
+              border: "1px solid rgba(34, 197, 94, 0.3)",
+            }}
+          >
+            Accepted
+          </span>
+        );
+      case "DECLINED":
+        return (
+          <span
+            style={{
+              fontSize: "0.75rem",
+              fontWeight: 600,
+              padding: "0.2rem 0.55rem",
+              borderRadius: "9999px",
+              backgroundColor: "rgba(239, 68, 68, 0.12)",
+              color: "#dc2626",
+              border: "1px solid rgba(239, 68, 68, 0.3)",
+            }}
+          >
+            Declined
+          </span>
+        );
+      case "RESCHEDULED":
+        return (
+          <span
+            style={{
+              fontSize: "0.75rem",
+              fontWeight: 600,
+              padding: "0.2rem 0.55rem",
+              borderRadius: "9999px",
+              backgroundColor: "rgba(249, 115, 22, 0.12)",
+              color: "#ea580c",
+              border: "1px solid rgba(249, 115, 22, 0.3)",
+            }}
+          >
+            Rescheduled
           </span>
         );
       case "COMPLETED":
@@ -487,14 +535,13 @@ export default function Interviews() {
                             </button>
                           </>
                         )}
-                        <button
-                          type="button"
-                          onClick={() => iv.application_id && setActiveApplicantId(iv.application_id)}
-                          className="btn btn-ghost"
+                        <Link
+                          to={`/employer/applicants/${iv.application_id}`}
+                          className="btn btn-secondary"
                           style={{ fontSize: "0.75rem", padding: "0.25rem 0.5rem" }}
                         >
-                          Profile
-                        </button>
+                          View App
+                        </Link>
                       </div>
                     </td>
                   </tr>

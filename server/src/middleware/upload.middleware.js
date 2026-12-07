@@ -1,4 +1,4 @@
-﻿const path = require("path");
+const path = require("path");
 const multer = require("multer");
 const { CloudinaryStorage } = require("multer-storage-cloudinary");
 const cloudinary = require("../config/cloudinary");
@@ -23,6 +23,7 @@ const resumeStorage = new CloudinaryStorage({
   params: {
     folder: "sakol-universe/resumes",
     resource_type: "raw",
+    type: "authenticated",
   },
 });
 

@@ -16,7 +16,8 @@ const {
   JobApplication,
 } = require("./src/models");
 
-const BASE = "http://127.0.0.1:5000/api";
+const PORT = process.env.PORT || 5001;
+const BASE = `http://127.0.0.1:${PORT}/api`;
 
 function assert(condition, message) {
   if (!condition) {
@@ -124,7 +125,8 @@ async function api(path, options = {}) {
       name: `Alpha V1 Corp ${timestamp}`,
       description: "Company A for V1 release hardening",
       industry: "Technology",
-      location: "Bangkok",
+      location: "Phnom Penh",
+      status: "ACTIVE",
     });
 
     // Company B Owner & Company
@@ -142,6 +144,7 @@ async function api(path, options = {}) {
       description: "Company B for cross-tenant testing",
       industry: "Finance",
       location: "Chiang Mai",
+      status: "ACTIVE",
     });
 
     // Employee of Company A
@@ -215,7 +218,7 @@ async function api(path, options = {}) {
       body: JSON.stringify({
         title: "Unauthorized Job",
         description: "Desc",
-        location: "Bangkok",
+        location: "Phnom Penh",
         job_type: "FULL_TIME",
         company_id: companyA.id,
       }),
@@ -281,8 +284,8 @@ async function api(path, options = {}) {
       body: JSON.stringify({
         professional_title: "Senior Fullstack Lead",
         bio: "Senior Fullstack Engineer with 7 years experience in Node and React",
-        city: "Bangkok",
-        country: "Thailand",
+        city: "Phnom Penh",
+        country: "Cambodia",
       }),
     });
     assert(profileUpdate.status === 200, "Candidate updated profile successfully (200)");
@@ -299,7 +302,7 @@ async function api(path, options = {}) {
         title: `Fullstack Lead V1 ${timestamp}`,
         description: "Lead the engineering team on core platforms for Nectar Hub v1.0",
         requirements: "TypeScript, Node, React, PostgreSQL",
-        location: "Bangkok",
+        location: "Phnom Penh",
         employment_type: "FULL_TIME",
         company_id: companyA.id,
         status: "PUBLISHED",
@@ -313,13 +316,16 @@ async function api(path, options = {}) {
     assert(jobDetails.status === 200, "Candidate can view specific job details (200)");
 
     // Candidate applies for the job
-    const applyRes = await api(`/applications/jobs/${jobId}/apply`, {
+    const applyRes = await api(`/applications/${jobId}/apply`, {
       method: "POST",
       headers: { Authorization: `Bearer ${seekerToken}` },
       body: JSON.stringify({
         cover_letter: "Excited to apply for Nectar Hub v1.0 lead role!",
       }),
     });
+    if (applyRes.status !== 201) {
+      console.log("applyRes failed:", applyRes.status, applyRes.data);
+    }
     assert(applyRes.status === 201, "Candidate submitted application (201)");
     const applicationId = applyRes.data.data?.application?.id || applyRes.data.data?.id;
 
@@ -530,6 +536,9 @@ async function api(path, options = {}) {
     const adminDashboard = await api("/admin/dashboard", {
       headers: { Authorization: `Bearer ${adminToken}` },
     });
+    if (adminDashboard.status !== 200) {
+      console.log("adminDashboard failed:", adminDashboard.status, adminDashboard.data);
+    }
     assert(adminDashboard.status === 200, "Admin accessed platform dashboard stats (200)");
 
     // Admin lists roles

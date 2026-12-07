@@ -12,17 +12,25 @@ const createApplicationSchema = z.object({
     .url("Please provide a valid CV URL")
     .optional()
     .or(z.literal("")),
+
+  custom_data: z.record(z.any()).optional(),
 });
 
 const updateApplicationStatusSchema = z.object({
   status: z.enum([
+    "APPLIED",
     "PENDING",
     "REVIEWING",
+    "SHORTLISTED",
     "INTERVIEW",
+    "OFFERED",
+    "HIRED",
     "ACCEPTED",
     "REJECTED",
     "WITHDRAWN",
   ]),
+  rejection_reason: z.string().max(1000).optional().nullable(),
+  notes: z.string().max(1000).optional().nullable(),
 });
 
 const hireApplicantSchema = z.object({
@@ -42,7 +50,6 @@ const hireApplicantSchema = z.object({
     },
     "Start date must be valid"
   ).optional(),
-  // Temporary compatibility only. Structured departmentId is authoritative.
   department: z.string().max(100).optional().nullable(),
 });
 

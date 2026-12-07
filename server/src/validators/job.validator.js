@@ -57,11 +57,23 @@ const createJobSchema = z.object({
 
   application_deadline: z.string().optional(),
 
+  workplace_type: z.enum(["ONSITE", "HYBRID", "REMOTE"]).optional(),
+  salary_type: z.enum(["FIXED", "RANGE", "NEGOTIABLE"]).optional(),
+  pay_period: z.enum(["MONTHLY", "HOURLY", "YEARLY"]).optional(),
+  is_salary_visible: z.boolean().optional(),
+  vacancy_count: z.number().int().positive().optional(),
+  department: z.string().optional().nullable(),
+  benefits: z.array(z.string()).optional(),
+  application_requirements: z.record(z.any()).optional(),
+  category_id: z.string().uuid().optional().nullable(),
+
   status: z
     .enum([
       "DRAFT",
       "PUBLISHED",
+      "PAUSED",
       "CLOSED",
+      "ARCHIVED",
     ])
     .optional(),
 });
@@ -132,11 +144,23 @@ const updateJobSchema = z.object({
 
   application_deadline: z.string().optional(),
 
+  workplace_type: z.enum(["ONSITE", "HYBRID", "REMOTE"]).optional(),
+  salary_type: z.enum(["FIXED", "RANGE", "NEGOTIABLE"]).optional(),
+  pay_period: z.enum(["MONTHLY", "HOURLY", "YEARLY"]).optional(),
+  is_salary_visible: z.boolean().optional(),
+  vacancy_count: z.number().int().positive().optional(),
+  department: z.string().optional().nullable(),
+  benefits: z.array(z.string()).optional(),
+  application_requirements: z.record(z.any()).optional(),
+  category_id: z.string().uuid().optional().nullable(),
+
   status: z
     .enum([
       "DRAFT",
       "PUBLISHED",
+      "PAUSED",
       "CLOSED",
+      "ARCHIVED",
     ])
     .optional(),
 });

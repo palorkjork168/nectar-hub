@@ -1,25 +1,28 @@
 const jwt = require("jsonwebtoken");
-const { User, Role, EmployeeProfile } = require("../models");
+const { User, Role, EmployeeProfile, UserProfile } = require("../models");
 
 const authenticate = async (req, res, next) => {
   try {
     const authHeader = req.headers.authorization;
+    let token = null;
 
-    // Check if Authorization header exists
-    if (!authHeader) {
+    if (authHeader) {
+      const [type, headerToken] = authHeader.split(" ");
+      if (type === "Bearer" && headerToken) {
+        token = headerToken;
+      } else {
+        return res.status(401).json({
+          success: false,
+          message: "Invalid authentication token format",
+        });
+      }
+    }
+
+    // Check if token exists
+    if (!token) {
       return res.status(401).json({
         success: false,
         message: "Authentication token is required",
-      });
-    }
-
-    // Expected format: Bearer TOKEN
-    const [type, token] = authHeader.split(" ");
-
-    if (type !== "Bearer" || !token) {
-      return res.status(401).json({
-        success: false,
-        message: "Invalid authentication token format",
       });
     }
 
@@ -44,6 +47,11 @@ const authenticate = async (req, res, next) => {
           as: "employeeProfile",
           required: false,
         },
+        {
+          model: UserProfile,
+          required: false,
+          attributes: ["avatar_url"],
+        },
       ],
     });
 
@@ -51,6 +59,15 @@ const authenticate = async (req, res, next) => {
       return res.status(401).json({
         success: false,
         message: "User no longer exists",
+      });
+    }
+
+    // Token Version / Revocation Check (Backward-compatible with legacy tokens)
+    const tokenVersion = decoded.token_version !== undefined ? decoded.token_version : 0;
+    if (tokenVersion !== user.token_version) {
+      return res.status(401).json({
+        success: false,
+        message: "Session has expired or was revoked. Please log in again.",
       });
     }
 

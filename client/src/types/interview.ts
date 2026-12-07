@@ -1,7 +1,13 @@
 import type { Job } from "./job";
 
 export type InterviewType = "IN_PERSON" | "VIDEO" | "PHONE";
-export type InterviewStatus = "SCHEDULED" | "COMPLETED" | "CANCELLED";
+export type InterviewStatus =
+  | "SCHEDULED"
+  | "ACCEPTED"
+  | "DECLINED"
+  | "RESCHEDULED"
+  | "COMPLETED"
+  | "CANCELLED";
 
 export interface Interview {
   id: string;
@@ -13,6 +19,7 @@ export interface Interview {
   meeting_link?: string | null;
   notes?: string | null;
   status: InterviewStatus;
+  decline_reason?: string | null;
   created_by: string;
   created_at: string;
   updated_at: string;

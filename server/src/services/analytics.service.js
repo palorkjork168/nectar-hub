@@ -1048,6 +1048,127 @@ class AnalyticsService {
       count: attendances.length,
     };
   }
+  /**
+   * ==========================================
+   * 6. EXPORT RECRUITMENT REPORT (AGGREGATED CSV)
+   * Strictly aggregated metrics only - no personal candidate data or CVs.
+   * ==========================================
+   */
+  async exportCompanyRecruitment(companyId, query = {}) {
+    const company = await Company.findByPk(companyId);
+    if (!company) {
+      const err = new Error("Company not found");
+      err.statusCode = 404;
+      throw err;
+    }
+
+    const { fromDate, toDate, fromStr, toStr } = parseDateRange(query.from, query.to, 90);
+
+    const jobs = await Job.findAll({
+      where: { company_id: companyId },
+      include: [
+        {
+          model: Application,
+          attributes: ["id", "status", "created_at"],
+          where: {
+            created_at: { [Op.between]: [fromDate, toDate] },
+          },
+          required: false,
+        },
+      ],
+      order: [["created_at", "DESC"]],
+    });
+
+    const escapeCsv = (val) => {
+      if (val === null || val === undefined) return '""';
+      const str = String(val).replace(/"/g, '""');
+      return `"${str}"`;
+    };
+
+    const headers = [
+      "Job Title",
+      "Department",
+      "Workplace Type",
+      "Employment Type",
+      "Job Status",
+      "Date Posted",
+      "Total Applications",
+      "Reviewing",
+      "Shortlisted",
+      "Interview Stage",
+      "Offered",
+      "Hired",
+      "Rejected",
+      "Conversion Rate (%)",
+    ];
+
+    let totalApps = 0;
+    let totalHires = 0;
+
+    const rows = jobs.map((job) => {
+      const apps = job.Applications || [];
+      const total = apps.length;
+      totalApps += total;
+
+      const reviewing = apps.filter((a) => a.status === "REVIEWING").length;
+      const shortlisted = apps.filter((a) => a.status === "SHORTLISTED").length;
+      const interview = apps.filter((a) => a.status === "INTERVIEW").length;
+      const offered = apps.filter((a) => a.status === "OFFERED").length;
+      const hired = apps.filter((a) => a.status === "HIRED" || a.status === "ACCEPTED").length;
+      const rejected = apps.filter((a) => a.status === "REJECTED").length;
+      totalHires += hired;
+
+      const conversion = total > 0 ? ((hired / total) * 100).toFixed(1) : "0.0";
+      const datePostedStr = job.created_at ? new Date(job.created_at).toISOString().split("T")[0] : "";
+
+      return [
+        escapeCsv(job.title),
+        escapeCsv(job.department || "General"),
+        escapeCsv(job.workplace_type || (job.is_remote ? "REMOTE" : "ONSITE")),
+        escapeCsv(job.employment_type),
+        escapeCsv(job.status),
+        escapeCsv(datePostedStr),
+        escapeCsv(total),
+        escapeCsv(reviewing),
+        escapeCsv(shortlisted),
+        escapeCsv(interview),
+        escapeCsv(offered),
+        escapeCsv(hired),
+        escapeCsv(rejected),
+        escapeCsv(conversion),
+      ].join(",");
+    });
+
+    const overallConversion = totalApps > 0 ? ((totalHires / totalApps) * 100).toFixed(1) : "0.0";
+    const summaryRow = [
+      escapeCsv("TOTAL / AGGREGATE"),
+      escapeCsv("-"),
+      escapeCsv("-"),
+      escapeCsv("-"),
+      escapeCsv(`${jobs.length} Jobs`),
+      escapeCsv(`${fromStr} to ${toStr}`),
+      escapeCsv(totalApps),
+      escapeCsv("-"),
+      escapeCsv("-"),
+      escapeCsv("-"),
+      escapeCsv("-"),
+      escapeCsv(totalHires),
+      escapeCsv("-"),
+      escapeCsv(overallConversion),
+    ].join(",");
+
+    const csvContent = [headers.join(","), ...rows, "", summaryRow].join("\n");
+    const sanitizedCompanyName = company.name.toLowerCase().replace(/[^a-z0-9]/g, "-");
+    const filename = `recruitment-report-${sanitizedCompanyName}-${fromStr}-to-${toStr}.csv`;
+
+    return {
+      filename,
+      csvContent,
+      jobCount: jobs.length,
+      totalApplications: totalApps,
+      totalHires,
+    };
+  }
 }
 
 module.exports = new AnalyticsService();

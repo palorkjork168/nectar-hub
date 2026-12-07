@@ -1,8 +1,7 @@
 import { lazy, Suspense } from "react";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "./contexts/AuthContext";
 import { ToastProvider } from "./contexts/ToastContext";
-import { ThemeProvider } from "./contexts/ThemeContext";
 import ProtectedRoute from "./components/ProtectedRoute";
 import PublicLayout from "./layouts/PublicLayout";
 import PageLoading from "./components/common/PageLoading";
@@ -28,19 +27,21 @@ const NotFound = lazy(() => import("./pages/public/NotFound"));
 const Login = lazy(() => import("./pages/auth/Login"));
 const Register = lazy(() => import("./pages/auth/Register"));
 
-// Lazy-loaded Admin Layout & Pages
-const AdminLayout = lazy(() => import("./layouts/AdminLayout"));
-const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard"));
-const AdminAnalytics = lazy(() => import("./pages/admin/AdminAnalytics"));
-const EmployeeManagement = lazy(() => import("./pages/admin/EmployeeManagement"));
-const RoleManagement = lazy(() => import("./pages/admin/RoleManagement"));
-const AdminAttendanceControl = lazy(() => import("./pages/admin/AdminAttendanceControl"));
+// Lazy-loaded Modern Super Admin V1 Portal Layout & Pages
+const SuperAdminLayout = lazy(() => import("./admin/layout/AdminLayout"));
+const SuperAdminDashboard = lazy(() => import("./admin/pages/Dashboard/AdminDashboard"));
+const SuperAdminAnalytics = lazy(() => import("./admin/pages/Analytics/AnalyticsPage"));
+const SuperAdminCompanies = lazy(() => import("./admin/pages/Companies/CompaniesPage"));
+const SuperAdminJobs = lazy(() => import("./admin/pages/Jobs/JobsModerationPage"));
+const SuperAdminCategories = lazy(() => import("./admin/pages/Categories/CategoriesPage"));
+const SuperAdminJobSeekers = lazy(() => import("./admin/pages/Users/JobSeekersPage"));
+const SuperAdminCompanyAdmins = lazy(() => import("./admin/pages/Users/CompanyAdminsPage"));
+const SuperAdminReports = lazy(() => import("./admin/pages/Reports/ReportsPage"));
+const SuperAdminAuditLogs = lazy(() => import("./admin/pages/AuditLogs/AuditLogsPage"));
+const SuperAdminSettings = lazy(() => import("./admin/pages/Settings/SettingsPage"));
 
-// Lazy-loaded Employee Layout & Pages
-const EmployeeLayout = lazy(() => import("./layouts/EmployeeLayout"));
-const EmployeeDashboard = lazy(() => import("./pages/employee/EmployeeDashboard"));
-const AttendanceHistory = lazy(() => import("./pages/employee/AttendanceHistory"));
-const Leave = lazy(() => import("./pages/employee/Leave"));
+// Lazy-loaded Employee Temporary Placeholder (Portal being rebuilt)
+const EmployeePlaceholder = lazy(() => import("./pages/employee/EmployeePlaceholder"));
 
 // Lazy-loaded Job Seeker Layout & Pages
 const JobSeekerLayout = lazy(() => import("./layouts/JobSeekerLayout"));
@@ -51,7 +52,7 @@ const SavedJobs = lazy(() => import("./pages/job-seeker/SavedJobs"));
 const RecommendedJobs = lazy(() => import("./pages/job-seeker/RecommendedJobs"));
 const MyInterviews = lazy(() => import("./pages/job-seeker/MyInterviews"));
 
-// Lazy-loaded Employer Layout & Pages
+// Lazy-loaded Employer Layout & Pages (Company Admin Portal V1)
 const EmployerLayout = lazy(() => import("./layouts/EmployerLayout"));
 const EmployerDashboard = lazy(() => import("./pages/employer/EmployerDashboard"));
 const EmployerAnalytics = lazy(() => import("./pages/employer/EmployerAnalytics"));
@@ -60,17 +61,10 @@ const MyJobs = lazy(() => import("./pages/employer/MyJobs"));
 const CreateJob = lazy(() => import("./pages/employer/CreateJob"));
 const EditJob = lazy(() => import("./pages/employer/EditJob"));
 const Applicants = lazy(() => import("./pages/employer/Applicants"));
+const ApplicationDetailView = lazy(() => import("./pages/employer/ApplicationDetailView"));
 const Interviews = lazy(() => import("./pages/employer/Interviews"));
-const HRDashboard = lazy(() => import("./pages/employer/HRDashboard"));
-const LeaveRequests = lazy(() => import("./pages/employer/LeaveRequests"));
-const CompanyTeam = lazy(() => import("./pages/employer/CompanyTeam"));
-const CompanyEmployees = lazy(() => import("./pages/employer/CompanyEmployees"));
-const WorkSchedules = lazy(() => import("./pages/employer/WorkSchedules"));
-const CompanyAttendance = lazy(() => import("./pages/employer/CompanyAttendance"));
-const AttendanceCorrections = lazy(() => import("./pages/employer/AttendanceCorrections"));
-const WeeklyRosterPlanner = lazy(() => import("./pages/employer/WeeklyRosterPlanner"));
-const GeoFenceSettings = lazy(() => import("./pages/employer/GeoFenceSettings"));
-const AuditLogs = lazy(() => import("./pages/employer/AuditLogs"));
+const MessagesPage = lazy(() => import("./pages/employer/MessagesPage"));
+const AccountSettings = lazy(() => import("./pages/employer/AccountSettings"));
 
 // Lazy-loaded Notifications
 const Notifications = lazy(() => import("./pages/notifications/Notifications"));
@@ -78,10 +72,9 @@ const Notifications = lazy(() => import("./pages/notifications/Notifications"));
 function App() {
   return (
     <ErrorBoundary>
-      <ThemeProvider>
-        <AuthProvider>
-          <ToastProvider>
-            <BrowserRouter>
+      <AuthProvider>
+        <ToastProvider>
+          <BrowserRouter>
             <ScrollToTop />
             <PageTitleSynchronizer />
             <Suspense fallback={<PageLoading />}>
@@ -104,24 +97,27 @@ function App() {
                 <Route path="/login" element={<Login />} />
                 <Route path="/register" element={<Register />} />
 
-                {/* Protected Admin Routes */}
+                {/* Protected Super Admin V1 Portal Routes */}
                 <Route element={<ProtectedRoute requireAdmin={true} />}>
-                  <Route element={<AdminLayout />}>
-                    <Route path="/admin/dashboard" element={<AdminDashboard />} />
-                    <Route path="/admin/analytics" element={<AdminAnalytics />} />
-                    <Route path="/admin/employees" element={<EmployeeManagement />} />
-                    <Route path="/admin/roles" element={<RoleManagement />} />
-                    <Route path="/admin/attendance" element={<AdminAttendanceControl />} />
+                  <Route element={<SuperAdminLayout />}>
+                    <Route path="/admin" element={<SuperAdminDashboard />} />
+                    <Route path="/admin/dashboard" element={<SuperAdminDashboard />} />
+                    <Route path="/admin/analytics" element={<SuperAdminAnalytics />} />
+                    <Route path="/admin/companies" element={<SuperAdminCompanies />} />
+                    <Route path="/admin/jobs" element={<SuperAdminJobs />} />
+                    <Route path="/admin/categories" element={<SuperAdminCategories />} />
+                    <Route path="/admin/users/job-seekers" element={<SuperAdminJobSeekers />} />
+                    <Route path="/admin/users/company-admins" element={<SuperAdminCompanyAdmins />} />
+                    <Route path="/admin/reports" element={<SuperAdminReports />} />
+                    <Route path="/admin/audit-logs" element={<SuperAdminAuditLogs />} />
+                    <Route path="/admin/settings" element={<SuperAdminSettings />} />
                   </Route>
                 </Route>
 
-                {/* Protected Employee Routes */}
+                {/* Protected Employee Routes — Placeholder while Portal is rebuilt */}
                 <Route element={<ProtectedRoute requireAdmin={false} requireEmployee={true} />}>
-                  <Route element={<EmployeeLayout />}>
-                    <Route path="/employee/dashboard" element={<EmployeeDashboard />} />
-                    <Route path="/employee/attendance" element={<AttendanceHistory />} />
-                    <Route path="/employee/leave" element={<Leave />} />
-                  </Route>
+                  <Route path="/employee" element={<EmployeePlaceholder />} />
+                  <Route path="/employee/*" element={<EmployeePlaceholder />} />
                 </Route>
 
                 {/* Protected Job Seeker Routes */}
@@ -136,28 +132,32 @@ function App() {
                   </Route>
                 </Route>
 
-                {/* Protected Employer Routes */}
+                {/* Protected Employer / Company Admin V1 Routes */}
                 <Route element={<ProtectedRoute requireEmployer={true} />}>
                   <Route element={<EmployerLayout />}>
+                    <Route path="/employer" element={<Navigate to="/employer/dashboard" replace />} />
                     <Route path="/employer/dashboard" element={<EmployerDashboard />} />
                     <Route path="/employer/analytics" element={<EmployerAnalytics />} />
                     <Route path="/employer/company" element={<CompanyProfile />} />
-                    <Route path="/employer/team" element={<CompanyTeam />} />
-                    <Route path="/employer/employees" element={<CompanyEmployees />} />
-                    <Route path="/employer/schedules" element={<WorkSchedules />} />
-                    <Route path="/employer/attendance" element={<CompanyAttendance />} />
-                    <Route path="/employer/attendance/corrections" element={<AttendanceCorrections />} />
-                    <Route path="/employer/attendance/roster" element={<WeeklyRosterPlanner />} />
-                    <Route path="/employer/attendance/locations" element={<GeoFenceSettings />} />
                     <Route path="/employer/jobs" element={<MyJobs />} />
                     <Route path="/employer/jobs/new" element={<CreateJob />} />
                     <Route path="/employer/jobs/:id/edit" element={<EditJob />} />
                     <Route path="/employer/jobs/:id/applicants" element={<Applicants />} />
                     <Route path="/employer/applicants" element={<Applicants />} />
+                    <Route path="/employer/applicants/:id" element={<ApplicationDetailView />} />
                     <Route path="/employer/interviews" element={<Interviews />} />
-                    <Route path="/employer/hr" element={<HRDashboard />} />
-                    <Route path="/employer/leave-requests" element={<LeaveRequests />} />
-                    <Route path="/employer/audit" element={<AuditLogs />} />
+                    <Route path="/employer/messages" element={<MessagesPage />} />
+                    <Route path="/employer/settings" element={<AccountSettings />} />
+
+                    {/* Legacy workforce fallback redirects */}
+                    <Route path="/employer/team" element={<Navigate to="/employer/dashboard" replace />} />
+                    <Route path="/employer/employees" element={<Navigate to="/employer/dashboard" replace />} />
+                    <Route path="/employer/schedules" element={<Navigate to="/employer/dashboard" replace />} />
+                    <Route path="/employer/attendance" element={<Navigate to="/employer/dashboard" replace />} />
+                    <Route path="/employer/attendance/*" element={<Navigate to="/employer/dashboard" replace />} />
+                    <Route path="/employer/hr" element={<Navigate to="/employer/dashboard" replace />} />
+                    <Route path="/employer/leave-requests" element={<Navigate to="/employer/dashboard" replace />} />
+                    <Route path="/employer/audit" element={<Navigate to="/employer/dashboard" replace />} />
                   </Route>
                 </Route>
 
@@ -175,8 +175,7 @@ function App() {
           </BrowserRouter>
         </ToastProvider>
       </AuthProvider>
-    </ThemeProvider>
-  </ErrorBoundary>
+    </ErrorBoundary>
   );
 }
 

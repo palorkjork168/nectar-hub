@@ -18,17 +18,6 @@ const EMPLOYMENT_TYPES = [
   { value: "FREELANCE", label: "Freelance" },
 ] as const;
 
-const RECOMMENDED_POSITIONS = [
-  "Senior Full Stack Engineer",
-  "Frontend Developer",
-  "Backend Developer",
-  "DevOps Engineer",
-  "UI/UX Designer",
-  "Product Manager",
-  "Software Engineer",
-  "Mobile Developer",
-];
-
 export default function ExperienceSection({ experiences }: ExperienceSectionProps) {
   const queryClient = useQueryClient();
   const toast = useToast();
@@ -341,7 +330,6 @@ export default function ExperienceSection({ experiences }: ExperienceSectionProp
             </div>
           )}
 
-          {/* Position with Recommendation Chips */}
           <div className="form-group" style={{ marginBottom: "1rem" }}>
             <label className="form-label">
               Position / Job Title <span className="required" style={{ color: "var(--color-danger)" }}>*</span>
@@ -350,31 +338,11 @@ export default function ExperienceSection({ experiences }: ExperienceSectionProp
               type="text"
               value={position}
               onChange={(e) => setPosition(e.target.value)}
-              placeholder="e.g. Senior Frontend Engineer"
+              placeholder="Job title"
               className="input-field"
               style={{ width: "100%" }}
               autoFocus
             />
-            <div style={{ display: "flex", flexWrap: "wrap", gap: "0.3rem", marginTop: "0.35rem" }}>
-              {RECOMMENDED_POSITIONS.map((pos) => (
-                <button
-                  key={pos}
-                  type="button"
-                  onClick={() => setPosition(pos)}
-                  style={{
-                    padding: "0.15rem 0.45rem",
-                    fontSize: "0.68rem",
-                    borderRadius: "4px",
-                    background: position === pos ? "var(--color-primary)" : "var(--color-surface-muted, #f1f5f9)",
-                    color: position === pos ? "#fff" : "var(--color-text)",
-                    border: "1px solid var(--color-border)",
-                    cursor: "pointer",
-                  }}
-                >
-                  {pos}
-                </button>
-              ))}
-            </div>
           </div>
 
           <div className="form-grid two-cols" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem", marginBottom: "1rem" }}>
@@ -386,7 +354,7 @@ export default function ExperienceSection({ experiences }: ExperienceSectionProp
                 type="text"
                 value={companyName}
                 onChange={(e) => setCompanyName(e.target.value)}
-                placeholder="e.g. Acme Corp"
+                placeholder="Company name"
                 className="input-field"
                 style={{ width: "100%" }}
               />
@@ -414,7 +382,7 @@ export default function ExperienceSection({ experiences }: ExperienceSectionProp
               type="text"
               value={location}
               onChange={(e) => setLocation(e.target.value)}
-              placeholder="e.g. Phnom Penh, Cambodia (or Remote)"
+              placeholder="Location"
               className="input-field"
               style={{ width: "100%" }}
             />
@@ -463,7 +431,7 @@ export default function ExperienceSection({ experiences }: ExperienceSectionProp
             <textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Describe your role, achievements, tools used..."
+              placeholder="Responsibilities and achievements"
               className="input-field"
               rows={3}
               style={{ width: "100%", resize: "vertical" }}

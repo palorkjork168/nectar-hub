@@ -152,6 +152,27 @@ const completeInterview = async (req, res, next) => {
   }
 };
 
+const respondToInterview = async (req, res, next) => {
+  try {
+    const { status, reason } = req.body;
+    const interview = await interviewService.respondToInterview(
+      req.params.id,
+      req.user,
+      { status, reason }
+    );
+
+    res.status(200).json({
+      success: true,
+      message: `Interview ${status.toLowerCase()} successfully!`,
+      data: {
+        interview,
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   createInterview,
   getInterviewById,
@@ -161,4 +182,5 @@ module.exports = {
   updateInterview,
   cancelInterview,
   completeInterview,
+  respondToInterview,
 };

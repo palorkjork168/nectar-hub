@@ -17,16 +17,26 @@ const validate = require(
 );
 
 const {
+  requireDownloadTicketOrAuth,
+} = require("../middleware/ticketAuth.middleware");
+
+const {
   createApplicationSchema,
   updateApplicationStatusSchema,
   hireApplicantSchema,
-} = require(
-  "../validators/application.validator"
-);
+} = require("../validators/application.validator");
 
 const router = express.Router();
 
-// Job seeker applies for a job
+// Apply for a job (supports both /:jobId/apply and /jobs/:jobId/apply)
+router.post(
+  "/:jobId/apply",
+  authenticate,
+  authorize("JOB_SEEKER"),
+  validate(createApplicationSchema),
+  applicationController.applyForJob
+);
+
 router.post(
   "/jobs/:jobId/apply",
   authenticate,
@@ -35,11 +45,41 @@ router.post(
   applicationController.applyForJob
 );
 
+// Generate short-lived, single-use download ticket for CV viewing
+router.post(
+  "/:id/cv-ticket",
+  authenticate,
+  applicationController.generateApplicationCVTicket
+);
+
+// Secure CV download proxy endpoint (supports single-use ticket or Bearer authentication)
+router.get(
+  "/:id/cv",
+  requireDownloadTicketOrAuth("application_cv", (req) => req.params.id),
+  applicationController.downloadApplicationCV
+);
+
 // Get my applications
 router.get(
   "/my",
   authenticate,
   applicationController.getMyApplications
+);
+
+// Job seeker withdraws application
+router.patch(
+  "/:id/withdraw",
+  authenticate,
+  authorize("JOB_SEEKER", "ADMIN"),
+  applicationController.withdrawApplication
+);
+
+// Employer or Admin views all applications across jobs
+router.get(
+  "/all",
+  authenticate,
+  authorize("EMPLOYER", "ADMIN", "RECRUITER", "HR"),
+  applicationController.getAllApplications
 );
 
 // Employer views applicants for a job
@@ -59,10 +99,18 @@ router.patch(
   applicationController.updateApplicationStatus
 );
 
+// Employer or Admin views single application detail
+router.get(
+  "/:id",
+  authenticate,
+  authorize("EMPLOYER", "ADMIN", "RECRUITER", "HR"),
+  applicationController.getApplicantDetails
+);
+
 router.get(
   "/:id/applicant",
   authenticate,
-  authorize("EMPLOYER", "ADMIN", "RECRUITER"),
+  authorize("EMPLOYER", "ADMIN", "RECRUITER", "HR"),
   applicationController.getApplicantDetails
 );
 
@@ -74,6 +122,5 @@ router.post(
   validate(hireApplicantSchema),
   applicationController.hireApplicant
 );
-
 
 module.exports = router;

@@ -12,8 +12,15 @@ const {
   Role,
   Department,
   Position,
+  Interview,
+  Message,
+  CompanyUserRole,
+  Permission,
 } = require("../models");
+const { Op } = require("sequelize");
 const sequelize = require("../config/database");
+const cloudinary = require("../config/cloudinary");
+const auditService = require("./audit.service");
 const authorizationService = require("./authorization.service");
 const notificationService = require("./notification.service");
 const employmentService = require("./employment.service");
@@ -58,11 +65,57 @@ const applyForJob = async (
     throw error;
   }
 
+  const fullUser = await User.findByPk(user.id, {
+    include: [
+      { model: UserProfile },
+      { model: UserSkill },
+      { model: Education },
+      { model: Experience },
+    ],
+  });
+
+  const candidate_snapshot = {
+    name: `${fullUser.first_name || ""} ${fullUser.last_name || ""}`.trim() || fullUser.email,
+    email: fullUser.email,
+    phone: fullUser.phone || null,
+    avatar_url: fullUser.avatar_url || null,
+    bio: fullUser.UserProfile?.bio || null,
+    location: fullUser.UserProfile?.location || null,
+    website: fullUser.UserProfile?.website || null,
+    skills: fullUser.UserSkills?.map((s) => s.skill_name) || [],
+    education: fullUser.Education?.map((e) => ({
+      institution: e.institution,
+      degree: e.degree,
+      field_of_study: e.field_of_study,
+      start_date: e.start_date,
+      end_date: e.end_date,
+    })) || [],
+    experience: fullUser.Experiences?.map((e) => ({
+      company: e.company,
+      position: e.position,
+      start_date: e.start_date,
+      end_date: e.end_date,
+      description: e.description,
+    })) || [],
+  };
+
+  const initialTimeline = [
+    {
+      stage: "APPLIED",
+      changed_at: new Date().toISOString(),
+      changed_by: user.id,
+      notes: "Application submitted",
+    },
+  ];
+
   const application = await Application.create({
     job_id: jobId,
     user_id: user.id,
     cover_letter: applicationData.cover_letter || null,
     cv_url: applicationData.cv_url || null,
+    candidate_snapshot,
+    timeline: initialTimeline,
+    custom_data: applicationData.custom_data || null,
   });
 
   // Notify company owner & recruiters
@@ -218,7 +271,8 @@ const applications = await Application.findAll({
 const updateApplicationStatus = async (
   applicationId,
   user,
-  status
+  status,
+  options = {}
 ) => {
   const application = await Application.findByPk(
     applicationId,
@@ -229,7 +283,7 @@ const updateApplicationStatus = async (
           include: [
             {
               model: Company,
-              attributes: ["id", "name", "owner_id"],
+              attributes: ["id", "name", "owner_id", "status"],
             },
           ],
         },
@@ -245,6 +299,14 @@ const updateApplicationStatus = async (
   if (!application) {
     const error = new Error("Application not found");
     error.statusCode = 404;
+    throw error;
+  }
+
+  if (application.Job?.Company?.status !== "ACTIVE") {
+    const error = new Error(
+      `Cannot update applicant status while company status is ${application.Job?.Company?.status}. Your company account must be approved first.`
+    );
+    error.statusCode = 403;
     throw error;
   }
 
@@ -264,9 +326,27 @@ const updateApplicationStatus = async (
 
   const oldStatus = application.status;
   if (oldStatus !== status) {
-    await application.update({
-      status,
+    const currentTimeline = Array.isArray(application.timeline)
+      ? [...application.timeline]
+      : [];
+
+    currentTimeline.push({
+      stage: status,
+      changed_at: new Date().toISOString(),
+      changed_by: user.id,
+      notes: options.rejection_reason || options.notes || null,
     });
+
+    const updateFields = {
+      status,
+      timeline: currentTimeline,
+    };
+
+    if (status === "REJECTED") {
+      updateFields.rejection_reason = options.rejection_reason || null;
+    }
+
+    await application.update(updateFields);
 
     // Notify candidate about status update
     try {
@@ -321,6 +401,71 @@ const updateApplicationStatus = async (
   return application;
 };
 
+const withdrawApplication = async (applicationId, user) => {
+  const application = await Application.findByPk(applicationId, {
+    include: [
+      {
+        model: Job,
+        include: [{ model: Company, attributes: ["id", "name", "owner_id"] }],
+      },
+    ],
+  });
+
+  if (!application) {
+    const error = new Error("Application not found");
+    error.statusCode = 404;
+    throw error;
+  }
+
+  if (application.user_id !== user.id) {
+    const error = new Error("You can only withdraw your own applications");
+    error.statusCode = 403;
+    throw error;
+  }
+
+  if (["HIRED", "REJECTED", "WITHDRAWN"].includes(application.status)) {
+    const error = new Error(`Cannot withdraw an application that is already ${application.status}`);
+    error.statusCode = 400;
+    throw error;
+  }
+
+  const currentTimeline = Array.isArray(application.timeline) ? [...application.timeline] : [];
+  currentTimeline.push({
+    stage: "WITHDRAWN",
+    changed_at: new Date().toISOString(),
+    changed_by: user.id,
+    notes: "Withdrawn by candidate",
+  });
+
+  await application.update({
+    status: "WITHDRAWN",
+    timeline: currentTimeline,
+  });
+
+  // Notify employer
+  const employerUserId = application.Job?.Company?.owner_id;
+  if (employerUserId) {
+    try {
+      await notificationService.notifyUser({
+        userId: employerUserId,
+        type: NOTIFICATION_TYPES.APPLICATION_STATUS_UPDATED || "application",
+        title: "Application Withdrawn",
+        message: `${user.first_name || "A candidate"} has withdrawn their application for ${application.Job?.title || "your job"}.`,
+        link: `/employer/applicants/${application.id}`,
+        metadata: {
+          application_id: application.id,
+          job_id: application.job_id,
+          status: "WITHDRAWN",
+        },
+      });
+    } catch (e) {
+      console.error("Failed to notify employer of application withdrawal:", e.message);
+    }
+  }
+
+  return application;
+};
+
 const getApplicantDetails = async (applicationId, user) => {
   const application = await Application.findOne({
     where: {
@@ -332,7 +477,7 @@ const getApplicantDetails = async (applicationId, user) => {
         include: [
           {
             model: Company,
-            attributes: ["id", "owner_id"],
+            attributes: ["id", "owner_id", "status"],
           },
         ],
       },
@@ -344,6 +489,8 @@ const getApplicantDetails = async (applicationId, user) => {
           "first_name",
           "last_name",
           "email",
+          "phone",
+          "avatar_url",
         ],
         include: [
           {
@@ -365,6 +512,27 @@ const getApplicantDetails = async (applicationId, user) => {
           },
         ],
       },
+      {
+        model: Interview,
+        as: "interviews",
+        required: false,
+      },
+      {
+        model: Message,
+        as: "messages",
+        required: false,
+        include: [
+          {
+            model: User,
+            as: "sender",
+            attributes: ["id", "first_name", "last_name", "avatar_url"],
+          },
+        ],
+      },
+    ],
+    order: [
+      [{ model: Interview, as: "interviews" }, "scheduled_at", "DESC"],
+      [{ model: Message, as: "messages" }, "created_at", "ASC"],
     ],
   });
 
@@ -612,11 +780,245 @@ const hireApplicant = async (applicationId, user, hiringData = {}) => {
   };
 };
 
+const getAllApplications = async (user, query = {}) => {
+  const isAdmin = authorizationService.isAdmin(user);
+  let jobFilter = {};
+
+  if (!isAdmin) {
+    // 1. Owned companies
+    const ownedCompanies = await Company.findAll({
+      where: { owner_id: user.id },
+      attributes: ["id"],
+    });
+    const ownedCompanyIds = ownedCompanies.map((c) => c.id);
+
+    // 2. Assigned companies via CompanyUserRole with applicants.view permission
+    const assignedRoles = await CompanyUserRole.findAll({
+      where: { user_id: user.id },
+      include: [
+        {
+          model: Role,
+          as: "role",
+          required: true,
+          include: [
+            {
+              model: Permission,
+              as: "permissions",
+              where: { name: "applicants.view" },
+              required: true,
+              through: { attributes: [] },
+            },
+          ],
+        },
+      ],
+      attributes: ["company_id"],
+    });
+    const assignedCompanyIds = assignedRoles.map((r) => r.company_id);
+
+    const authorizedCompanyIds = Array.from(
+      new Set([...ownedCompanyIds, ...assignedCompanyIds].filter(Boolean))
+    );
+
+    if (authorizedCompanyIds.length === 0) {
+      return [];
+    }
+
+    jobFilter = { company_id: { [Op.in]: authorizedCompanyIds } };
+  }
+
+  if (query.job_id && query.job_id !== "ALL") {
+    jobFilter.id = query.job_id;
+  }
+
+  const applicationWhere = {};
+  if (query.status && query.status !== "ALL") {
+    applicationWhere.status = query.status;
+  }
+
+  const applications = await Application.findAll({
+    where: applicationWhere,
+    order: [["created_at", "DESC"]],
+    include: [
+      {
+        model: Job,
+        where: jobFilter,
+        attributes: ["id", "title", "location", "employment_type", "status", "company_id"],
+        include: [
+          {
+            model: Company,
+            attributes: ["id", "name", "logo_url"],
+          },
+        ],
+      },
+      {
+        model: User,
+        as: "applicant",
+        attributes: ["id", "first_name", "last_name", "email", "phone", "avatar_url"],
+      },
+    ],
+  });
+
+  return applications;
+};
+
+/**
+ * Verify authorization for inspecting an application's CV.
+ * Enforces:
+ * 1. Candidate owner can access their own CV.
+ * 2. Assigned company recruiters/employers with applicants.view can access CV.
+ * 3. Super Admins CANNOT access routinely; requires mandatory x-moderation-reason and logs an audit trail.
+ */
+const verifyApplicationCVAccess = async (applicationId, user, req) => {
+  const application = await Application.findByPk(applicationId, {
+    include: [
+      {
+        model: Job,
+        attributes: ["id", "company_id", "title"],
+        include: [{ model: Company, attributes: ["id", "name"] }],
+      },
+    ],
+  });
+
+  if (!application) {
+    const error = new Error("Application not found");
+    error.statusCode = 404;
+    throw error;
+  }
+
+  // Authorization check
+  const isCandidateOwner = application.user_id === user.id;
+  const isSuperAdmin = authorizationService.isAdmin(user);
+
+  let hasRecruiterPerm = false;
+  if (!isCandidateOwner && !isSuperAdmin && application.Job?.company_id) {
+    hasRecruiterPerm = await authorizationService.hasCompanyPermission(
+      user,
+      application.Job.company_id,
+      "applicants.view"
+    );
+  }
+
+  if (isSuperAdmin && !isCandidateOwner) {
+    // Requirement 3: Super Admin exceptional moderation access requires documented reason
+    const moderationReason =
+      req.headers["x-moderation-reason"] ||
+      req.query?.moderation_reason ||
+      req.body?.moderation_reason;
+
+    if (!moderationReason || String(moderationReason).trim().length < 5) {
+      const error = new Error(
+        "Super Admin exceptional candidate CV inspection requires a mandatory justification reason via x-moderation-reason header or query."
+      );
+      error.statusCode = 403;
+      throw error;
+    }
+
+    auditService.recordAuditEvent({
+      companyId: application.Job?.company_id || null,
+      actorUserId: user.id,
+      action: "SUPER_ADMIN_CV_INSPECTED",
+      entityType: "Application",
+      entityId: application.id,
+      description: `Super Admin inspected candidate CV for application ${application.id}. Justification: ${moderationReason}`,
+      metadata: {
+        applicationId: application.id,
+        candidateId: application.user_id,
+        moderationReason: String(moderationReason).trim(),
+      },
+      req,
+    });
+  } else if (!isCandidateOwner && !hasRecruiterPerm) {
+    const error = new Error("You do not have permission to access this candidate CV");
+    error.statusCode = 403;
+    throw error;
+  }
+
+  return application;
+};
+
+/**
+ * Generate a short-lived (60s), single-use download ticket for an application CV.
+ */
+const generateApplicationCVTicket = async (applicationId, user, req) => {
+  const application = await verifyApplicationCVAccess(applicationId, user, req);
+  const { generateDownloadTicket } = require("../utils/downloadTicket");
+  const ticket = generateDownloadTicket({
+    userId: user.id,
+    resourceType: "application_cv",
+    resourceId: application.id,
+    expiresInSeconds: 60,
+  });
+  return ticket;
+};
+
+/**
+ * Securely stream or generate signed download URL for an application CV.
+ */
+const getApplicationCV = async (applicationId, user, req, res) => {
+  let application;
+  if (req.authenticatedViaTicket) {
+    application = await Application.findByPk(applicationId, {
+      include: [
+        {
+          model: Job,
+          attributes: ["id", "company_id", "title"],
+          include: [{ model: Company, attributes: ["id", "name"] }],
+        },
+      ],
+    });
+    if (!application) {
+      const error = new Error("Application not found");
+      error.statusCode = 404;
+      throw error;
+    }
+  } else {
+    application = await verifyApplicationCVAccess(applicationId, user, req);
+  }
+
+  // Resolve CV file URL
+  let targetUrl = application.cv_url;
+  if (!targetUrl) {
+    const profile = await UserProfile.findOne({ where: { user_id: application.user_id } });
+    targetUrl = profile?.resume_url;
+  }
+
+  if (!targetUrl) {
+    const error = new Error("No CV attached to this application");
+    error.statusCode = 404;
+    throw error;
+  }
+
+  // If Cloudinary URL, generate a time-limited signed authenticated download URL
+  if (targetUrl.includes("cloudinary.com") || targetUrl.includes("sakol-universe/resumes")) {
+    const match = targetUrl.match(/sakol-universe\/resumes\/[^/?#]+/);
+    const publicId = match ? match[0] : "sakol-universe/resumes/resume";
+
+    const signedUrl = cloudinary.utils.private_download_url(
+      publicId,
+      "pdf",
+      {
+        resource_type: "raw",
+        type: "authenticated",
+        expires_at: Math.floor(Date.now() / 1000) + 900, // 15 minutes TTL
+      }
+    );
+
+    return res.redirect(signedUrl);
+  }
+
+  // If external non-Cloudinary URL, redirect safely
+  return res.redirect(targetUrl);
+};
+
 module.exports = {
   applyForJob,
   getMyApplications,
   getJobApplications,
+  getAllApplications,
   updateApplicationStatus,
+  withdrawApplication,
   getApplicantDetails,
   hireApplicant,
+  getApplicationCV,
+  generateApplicationCVTicket,
 };

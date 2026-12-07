@@ -643,6 +643,77 @@ const completeInterview = async (
   return interview;
 };
 
+const respondToInterview = async (interviewId, user, { status, reason }) => {
+  const interview = await Interview.findByPk(interviewId, {
+    include: [
+      {
+        model: Application,
+        as: "application",
+        include: [
+          {
+            model: Job,
+            include: [{ model: Company, attributes: ["id", "name", "owner_id"] }],
+          },
+        ],
+      },
+    ],
+  });
+
+  if (!interview) {
+    const error = new Error("Interview not found");
+    error.statusCode = 404;
+    throw error;
+  }
+
+  if (interview.application?.user_id !== user.id) {
+    const error = new Error("You can only respond to your own interviews");
+    error.statusCode = 403;
+    throw error;
+  }
+
+  if (!["ACCEPTED", "DECLINED"].includes(status)) {
+    const error = new Error("Status must be ACCEPTED or DECLINED");
+    error.statusCode = 400;
+    throw error;
+  }
+
+  if (interview.status === "CANCELLED" || interview.status === "COMPLETED") {
+    const error = new Error(`Cannot respond to a ${interview.status.toLowerCase()} interview`);
+    error.statusCode = 400;
+    throw error;
+  }
+
+  await interview.update({
+    status,
+    decline_reason: status === "DECLINED" ? reason : null,
+  });
+
+  const employerUserId = interview.application?.Job?.Company?.owner_id;
+  if (employerUserId) {
+    const candidateName = `${user.first_name || ""} ${user.last_name || ""}`.trim() || "Candidate";
+    const jobTitle = interview.application?.Job?.title || "your job listing";
+    try {
+      await notificationService.notifyUser({
+        userId: employerUserId,
+        type: NOTIFICATION_TYPES.APPLICATION_STATUS_UPDATED || "interview",
+        title: status === "ACCEPTED" ? "Interview Accepted" : "Interview Declined",
+        message: `${candidateName} has ${status.toLowerCase()} the interview for ${jobTitle}${status === "DECLINED" && reason ? `: "${reason}"` : "."}`,
+        link: "/employer/interviews",
+        metadata: {
+          interview_id: interview.id,
+          application_id: interview.application_id,
+          status,
+          decline_reason: reason,
+        },
+      });
+    } catch (e) {
+      console.error("Failed to notify employer of interview response:", e.message);
+    }
+  }
+
+  return interview;
+};
+
 module.exports = {
   createInterview,
   getInterviewById,
@@ -652,4 +723,5 @@ module.exports = {
   updateInterview,
   cancelInterview,
   completeInterview,
+  respondToInterview,
 };

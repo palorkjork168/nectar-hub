@@ -23,6 +23,7 @@ const testSuites = [
   "test_attendance_correction_flow.js",
   "test_attendance_phase2_control_center.js",
   "test_attendance_phase3_roster_geofence.js",
+  "test_security_remediation_suite.js",
 ];
 
 

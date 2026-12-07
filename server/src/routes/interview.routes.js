@@ -79,4 +79,12 @@ router.patch(
 );
 
 
+// Candidate responds to interview (Accept / Decline)
+router.patch(
+  "/:id/respond",
+  authenticate,
+  authorize("JOB_SEEKER", "ADMIN"),
+  interviewController.respondToInterview
+);
+
 module.exports = router;

@@ -1,465 +1,611 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useSearchParams, Link } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "../../services/api";
-import type { Job, GetMyJobsResponse } from "../../types/job";
-import type { ApplicationStatus } from "../../types/profile";
-import ApplicantDetailsModal from "../../components/employer/ApplicantDetailsModal";
+import type { Job, GetMyJobsResponse, ApplicationStatus } from "../../types/job";
 import {
   Users,
-  FileText,
-  Calendar,
+  Search,
   Eye,
-  CheckCircle2,
   Clock,
-  HelpCircle,
-  XCircle,
+  Briefcase,
   Loader2,
   AlertCircle,
-  Briefcase,
+  LayoutGrid,
+  List,
+  ChevronRight,
+  MapPin,
+  FileText,
+  Calendar,
+  Filter,
 } from "lucide-react";
 import BackButton from "../../components/common/BackButton";
+import Pagination from "../../components/common/Pagination";
+import { SkeletonTableRow } from "../../components/common/Skeleton";
 import { useToast } from "../../contexts/ToastContext";
+
+interface ApplicationListItem {
+  id: string;
+  status: ApplicationStatus;
+  created_at?: string;
+  createdAt?: string;
+  cover_letter?: string;
+  cv_url?: string;
+  applicant?: {
+    id: string;
+    first_name: string;
+    last_name: string;
+    email: string;
+    phone?: string;
+    avatar_url?: string;
+  };
+  candidate_snapshot?: {
+    name?: string;
+    email?: string;
+    skills?: string[];
+  };
+  Job?: {
+    id: string;
+    title: string;
+    location: string;
+    employment_type: string;
+    company_id?: string;
+  };
+  interviews?: any[];
+}
 
 export default function Applicants() {
   const toast = useToast();
   const [searchParams, setSearchParams] = useSearchParams();
   const queryClient = useQueryClient();
 
-  const selectedJobId = searchParams.get("jobId") || "";
+  const selectedJobId = searchParams.get("jobId") || "ALL";
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
-  const [activeApplicantId, setActiveApplicantId] = useState<string | null>(null);
+  const [search, setSearch] = useState("");
+  const [viewMode, setViewMode] = useState<"table" | "kanban">("table");
 
-  // Fetch employer's jobs for the job selector
-  const { data: myJobs, isLoading: loadingJobs } = useQuery<Job[]>({
+  // Pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+
+  // 1. Fetch available jobs for filtering
+  const { data: myJobs = [] } = useQuery<Job[]>({
     queryKey: ["myJobs"],
     queryFn: async () => {
       const res = await api.get<GetMyJobsResponse>("/jobs/my");
-      return res.data.data.jobs;
+      return res.data?.data?.jobs || [];
     },
+    staleTime: 60 * 1000,
   });
 
-  // Effective job ID to query applicants for:
-  // If `selectedJobId` is set, use it; otherwise default to first job if available
-  const effectiveJobId = selectedJobId || (myJobs && myJobs.length > 0 ? myJobs[0].id : "");
-
-  // Fetch applicants for the effective job
+  // 2. Fetch all applications
   const {
-    data: applications,
-    isLoading: loadingApplicants,
-    error: applicantError,
-  } = useQuery<any[]>({
-    queryKey: ["jobApplications", effectiveJobId],
+    data: allApplications = [],
+    isLoading,
+    isError,
+  } = useQuery<ApplicationListItem[]>({
+    queryKey: ["allApplications", selectedJobId],
     queryFn: async () => {
-      const res = await api.get(`/applications/job/${effectiveJobId}`);
-      return res.data.data.applications;
+      const url = selectedJobId !== "ALL" ? `/applications/all?job_id=${selectedJobId}` : "/applications/all";
+      const res = await api.get(url);
+      return res.data?.data?.applications || [];
     },
-    enabled: Boolean(effectiveJobId),
+    staleTime: 30 * 1000,
   });
 
-  // Quick Status update mutation
+  // Status mutation
   const statusMutation = useMutation({
     mutationFn: async ({ appId, newStatus }: { appId: string; newStatus: ApplicationStatus }) => {
       const res = await api.patch(`/applications/${appId}/status`, { status: newStatus });
       return res.data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["jobApplications", effectiveJobId] });
+      queryClient.invalidateQueries({ queryKey: ["allApplications"] });
       queryClient.invalidateQueries({ queryKey: ["employerDashboard"] });
-      queryClient.invalidateQueries({ queryKey: ["myJobs"] });
+      toast.success("Application status updated");
     },
     onError: (err: any) => {
       toast.error(err.response?.data?.message || "Failed to update status");
     },
   });
 
-  const handleJobSelectChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const newJobId = e.target.value;
-    if (newJobId) {
-      setSearchParams({ jobId: newJobId });
-    } else {
-      setSearchParams({});
-    }
-  };
+  // Filtered applications
+  const filteredApplications = useMemo(() => {
+    return allApplications.filter((app) => {
+      const matchesJob = selectedJobId === "ALL" || app.Job?.id === selectedJobId;
+      const matchesStatus = statusFilter === "ALL" || app.status === statusFilter;
+      const q = search.toLowerCase();
+      const applicantName =
+        app.candidate_snapshot?.name ||
+        `${app.applicant?.first_name || ""} ${app.applicant?.last_name || ""}`.trim();
+      const applicantEmail = app.candidate_snapshot?.email || app.applicant?.email || "";
+      const jobTitle = app.Job?.title || "";
 
-  const filteredApplications = (applications || []).filter((app) => {
-    if (statusFilter === "ALL") return true;
-    return app.status === statusFilter;
-  });
+      const matchesSearch =
+        applicantName.toLowerCase().includes(q) ||
+        applicantEmail.toLowerCase().includes(q) ||
+        jobTitle.toLowerCase().includes(q);
+
+      return matchesJob && matchesStatus && matchesSearch;
+    });
+  }, [allApplications, selectedJobId, statusFilter, search]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredApplications.length / pageSize));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedApplications = useMemo(() => {
+    const start = (safePage - 1) * pageSize;
+    return filteredApplications.slice(start, start + pageSize);
+  }, [filteredApplications, safePage, pageSize]);
 
   const getStatusBadge = (status: string) => {
     switch (status) {
-      case "PENDING":
-        return (
-          <span style={{ display: "inline-flex", alignItems: "center", gap: "0.3rem", fontSize: "0.75rem", fontWeight: 600, padding: "0.2rem 0.6rem", borderRadius: "9999px", backgroundColor: "rgba(245, 158, 11, 0.12)", color: "#b45309", border: "1px solid rgba(245, 158, 11, 0.3)" }}>
-            <Clock size={12} /> Pending Review
-          </span>
-        );
-      case "REVIEWING":
-        return (
-          <span style={{ display: "inline-flex", alignItems: "center", gap: "0.3rem", fontSize: "0.75rem", fontWeight: 600, padding: "0.2rem 0.6rem", borderRadius: "9999px", backgroundColor: "rgba(37, 99, 235, 0.12)", color: "#1d4ed8", border: "1px solid rgba(37, 99, 235, 0.3)" }}>
-            <Eye size={12} /> In Review
-          </span>
-        );
-      case "INTERVIEW":
-        return (
-          <span style={{ display: "inline-flex", alignItems: "center", gap: "0.3rem", fontSize: "0.75rem", fontWeight: 600, padding: "0.2rem 0.6rem", borderRadius: "9999px", backgroundColor: "rgba(124, 58, 237, 0.12)", color: "#6d28d9", border: "1px solid rgba(124, 58, 237, 0.3)" }}>
-            <HelpCircle size={12} /> Interview
-          </span>
-        );
+      case "HIRED":
       case "ACCEPTED":
-        return (
-          <span style={{ display: "inline-flex", alignItems: "center", gap: "0.3rem", fontSize: "0.75rem", fontWeight: 600, padding: "0.2rem 0.6rem", borderRadius: "9999px", backgroundColor: "rgba(255, 225, 124, 0.12)", color: "var(--color-primary-text)", border: "1px solid rgba(255, 225, 124, 0.3)" }}>
-            <CheckCircle2 size={12} /> Accepted
-          </span>
-        );
+        return <span style={{ padding: "0.2rem 0.6rem", borderRadius: "999px", background: "rgba(34, 197, 94, 0.12)", color: "#16a34a", fontWeight: 700, fontSize: "0.75rem" }}>Hired</span>;
+      case "OFFERED":
+        return <span style={{ padding: "0.2rem 0.6rem", borderRadius: "999px", background: "rgba(16, 185, 129, 0.12)", color: "#10b981", fontWeight: 700, fontSize: "0.75rem" }}>Offered</span>;
+      case "INTERVIEW":
+        return <span style={{ padding: "0.2rem 0.6rem", borderRadius: "999px", background: "rgba(37, 99, 235, 0.12)", color: "#2563eb", fontWeight: 700, fontSize: "0.75rem" }}>Interview</span>;
+      case "SHORTLISTED":
+        return <span style={{ padding: "0.2rem 0.6rem", borderRadius: "999px", background: "rgba(124, 58, 237, 0.12)", color: "#7c3aed", fontWeight: 700, fontSize: "0.75rem" }}>Shortlisted</span>;
+      case "REVIEWING":
+        return <span style={{ padding: "0.2rem 0.6rem", borderRadius: "999px", background: "rgba(245, 158, 11, 0.12)", color: "#d97706", fontWeight: 700, fontSize: "0.75rem" }}>Reviewing</span>;
       case "REJECTED":
-        return (
-          <span style={{ display: "inline-flex", alignItems: "center", gap: "0.3rem", fontSize: "0.75rem", fontWeight: 600, padding: "0.2rem 0.6rem", borderRadius: "9999px", backgroundColor: "rgba(239, 68, 68, 0.12)", color: "#dc2626", border: "1px solid rgba(239, 68, 68, 0.3)" }}>
-            <XCircle size={12} /> Declined
-          </span>
-        );
+        return <span style={{ padding: "0.2rem 0.6rem", borderRadius: "999px", background: "rgba(239, 68, 68, 0.12)", color: "#dc2626", fontWeight: 700, fontSize: "0.75rem" }}>Rejected</span>;
       default:
-        return <span className="badge badge-gray">{status}</span>;
+        return <span style={{ padding: "0.2rem 0.6rem", borderRadius: "999px", background: "var(--color-bg-secondary, rgba(0,0,0,0.06))", color: "var(--color-text-secondary)", fontWeight: 700, fontSize: "0.75rem" }}>{status}</span>;
     }
   };
 
-  const formatDate = (dateStr: string) => {
-    try {
-      return new Date(dateStr).toLocaleDateString(undefined, {
-        year: "numeric",
-        month: "short",
-        day: "numeric",
-      });
-    } catch {
-      return dateStr;
-    }
-  };
-
-  const selectedJob = (myJobs || []).find((j) => j.id === effectiveJobId);
+  const kanbanColumns: Array<{ id: ApplicationStatus; title: string; color: string }> = [
+    { id: "APPLIED", title: "Applied / New", color: "#6b7280" },
+    { id: "REVIEWING", title: "Reviewing", color: "#d97706" },
+    { id: "SHORTLISTED", title: "Shortlisted", color: "#7c3aed" },
+    { id: "INTERVIEW", title: "Interview", color: "#2563eb" },
+    { id: "OFFERED", title: "Offered", color: "#10b981" },
+    { id: "HIRED", title: "Hired", color: "#16a34a" },
+  ];
 
   return (
-    <div className="dashboard-container">
-      {/* Back Navigation */}
-      <BackButton label="Back to My Jobs" fallback="/employer/jobs" />
-
+    <div className="dashboard-content-wrap fade-in" style={{ padding: "1.75rem" }}>
       {/* Header */}
-      <div className="dashboard-header" style={{ marginBottom: "1.5rem" }}>
+      <div className="dashboard-header-block" style={{ marginBottom: "1.5rem" }}>
         <div>
-          <h1 className="dashboard-title">Applicant Management</h1>
-          <p className="dashboard-subtitle">
-            Screen candidates, inspect resumes, and advance applicants through the hiring pipeline
+          <BackButton />
+          <h1 className="dashboard-title" style={{ fontSize: "1.625rem", fontWeight: 800, margin: "0.5rem 0 0.25rem" }}>
+            Candidate Pipeline
+          </h1>
+          <p className="dashboard-subtitle" style={{ fontSize: "0.875rem", color: "var(--color-text-secondary)", margin: 0 }}>
+            Screen talent, review credentials, schedule interviews, and extend offers.
           </p>
+        </div>
+
+        {/* View Switcher */}
+        <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
+          <div
+            style={{
+              display: "inline-flex",
+              borderRadius: "8px",
+              border: "1px solid var(--color-border)",
+              background: "var(--color-surface)",
+              padding: "0.2rem",
+            }}
+          >
+            <button
+              type="button"
+              onClick={() => setViewMode("table")}
+              title="Table View"
+              aria-label="Switch to Table view"
+              style={{
+                padding: "0.35rem 0.65rem",
+                borderRadius: "6px",
+                border: "none",
+                background: viewMode === "table" ? "var(--color-primary, #ffe17c)" : "transparent",
+                color: viewMode === "table" ? "#111827" : "var(--color-text-secondary)",
+                fontWeight: 700,
+                fontSize: "0.8125rem",
+                cursor: "pointer",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "0.35rem",
+              }}
+            >
+              <List size={15} />
+              <span>Table</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode("kanban")}
+              title="Kanban Board View"
+              aria-label="Switch to Kanban Board view"
+              style={{
+                padding: "0.35rem 0.65rem",
+                borderRadius: "6px",
+                border: "none",
+                background: viewMode === "kanban" ? "var(--color-primary, #ffe17c)" : "transparent",
+                color: viewMode === "kanban" ? "#111827" : "var(--color-text-secondary)",
+                fontWeight: 700,
+                fontSize: "0.8125rem",
+                cursor: "pointer",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "0.35rem",
+              }}
+            >
+              <LayoutGrid size={15} />
+              <span>Pipeline</span>
+            </button>
+          </div>
         </div>
       </div>
 
-      {/* Filter and Job Selection Bar */}
+      {/* Filter Row */}
       <div
-        className="card"
         style={{
-          marginBottom: "1.5rem",
-          padding: "1rem 1.25rem",
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
           flexWrap: "wrap",
           gap: "1rem",
+          marginBottom: "1.25rem",
         }}
       >
-        {/* Job Selector */}
-        <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", flexWrap: "wrap", flex: "1 1 300px" }}>
-          <label style={{ fontSize: "0.875rem", fontWeight: 600, color: "var(--text-main)", whiteSpace: "nowrap" }}>
-            Select Position:
-          </label>
+        <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap", alignItems: "center" }}>
+          {/* Job Filter */}
           <select
-            value={effectiveJobId}
-            onChange={handleJobSelectChange}
-            className="input-field"
-            style={{ maxWidth: "360px", flex: 1 }}
-            disabled={loadingJobs || !myJobs || myJobs.length === 0}
+            className="input"
+            value={selectedJobId}
+            onChange={(e) => {
+              const val = e.target.value;
+              setSearchParams(val === "ALL" ? {} : { jobId: val });
+              setCurrentPage(1);
+            }}
+            style={{ fontSize: "0.8125rem", height: "36px", minWidth: "180px" }}
           >
-            {!myJobs || myJobs.length === 0 ? (
-              <option value="">No jobs created yet</option>
-            ) : (
-              myJobs.map((job) => (
-                <option key={job.id} value={job.id}>
-                  {job.title} ({job.Applications?.length || 0} applicants) [{job.status}]
-                </option>
-              ))
-            )}
+            <option value="ALL">All Jobs ({myJobs.length})</option>
+            {myJobs.map((j) => (
+              <option key={j.id} value={j.id}>
+                {j.title}
+              </option>
+            ))}
           </select>
+
+          {/* Stage Filter (for table view) */}
+          {viewMode === "table" && (
+            <select
+              className="input"
+              value={statusFilter}
+              onChange={(e) => {
+                setStatusFilter(e.target.value);
+                setCurrentPage(1);
+              }}
+              style={{ fontSize: "0.8125rem", height: "36px" }}
+            >
+              <option value="ALL">All Stages</option>
+              <option value="APPLIED">Applied</option>
+              <option value="REVIEWING">Reviewing</option>
+              <option value="SHORTLISTED">Shortlisted</option>
+              <option value="INTERVIEW">Interview</option>
+              <option value="OFFERED">Offered</option>
+              <option value="HIRED">Hired</option>
+              <option value="REJECTED">Rejected</option>
+            </select>
+          )}
         </div>
 
-        {/* Status Filter Tabs */}
-        <div style={{ display: "flex", gap: "0.35rem", flexWrap: "wrap" }}>
-          {[
-            { label: "All", value: "ALL" },
-            { label: "Pending", value: "PENDING" },
-            { label: "Reviewing", value: "REVIEWING" },
-            { label: "Interview", value: "INTERVIEW" },
-            { label: "Accepted", value: "ACCEPTED" },
-            { label: "Declined", value: "REJECTED" },
-          ].map((tab) => (
-            <button
-              key={tab.value}
-              type="button"
-              onClick={() => setStatusFilter(tab.value)}
-              className={`btn ${statusFilter === tab.value ? "btn-primary" : "btn-secondary"}`}
-              style={{ fontSize: "0.75rem", padding: "0.3rem 0.6rem" }}
-            >
-              {tab.label}
-            </button>
-          ))}
+        {/* Search */}
+        <div style={{ position: "relative", minWidth: "220px" }}>
+          <Search
+            size={15}
+            style={{
+              position: "absolute",
+              left: "0.75rem",
+              top: "50%",
+              transform: "translateY(-50%)",
+              color: "var(--color-text-muted)",
+            }}
+          />
+          <input
+            type="text"
+            className="input"
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setCurrentPage(1);
+            }}
+            placeholder="Search candidate or job..."
+            style={{ paddingLeft: "2.25rem", fontSize: "0.8125rem", height: "36px" }}
+          />
         </div>
       </div>
 
-      {/* Loading States */}
-      {(loadingJobs || loadingApplicants) && (
-        <div style={{ textAlign: "center", padding: "4rem 1.5rem" }}>
-          <Loader2 className="animate-spin" size={24} style={{ color: "var(--primary)" }} />
-          <div style={{ marginTop: "0.5rem", color: "var(--text-muted)", fontSize: "0.875rem" }}>
-            Loading candidate applications...
-          </div>
-        </div>
-      )}
-
-      {applicantError && (
+      {/* Kanban Board View */}
+      {viewMode === "kanban" && (
         <div
           style={{
-            padding: "1rem 1.25rem",
-            backgroundColor: "var(--danger-bg)",
-            color: "var(--danger-text)",
-            borderRadius: "var(--radius-lg)",
-            display: "flex",
-            alignItems: "center",
-            gap: "0.5rem",
-            marginBottom: "1.5rem",
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
+            gap: "1rem",
+            alignItems: "flex-start",
+            overflowX: "auto",
+            paddingBottom: "1.5rem",
           }}
         >
-          <AlertCircle size={18} />
-          <span>Failed to load applicants. Please confirm you own this job posting.</span>
+          {kanbanColumns.map((col) => {
+            const colApps = filteredApplications.filter((a) => {
+              if (col.id === "APPLIED") return a.status === "APPLIED" || a.status === ("PENDING" as any);
+              if (col.id === "HIRED") return a.status === "HIRED" || a.status === ("ACCEPTED" as any);
+              return a.status === col.id;
+            });
+
+            return (
+              <div
+                key={col.id}
+                style={{
+                  background: "var(--color-surface)",
+                  border: "1px solid var(--color-border)",
+                  borderRadius: "12px",
+                  padding: "1rem",
+                  minHeight: "400px",
+                }}
+              >
+                {/* Column Header */}
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.875rem" }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}>
+                    <div style={{ width: "8px", height: "8px", borderRadius: "50%", background: col.color }} />
+                    <span style={{ fontSize: "0.8125rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.04em" }}>
+                      {col.title}
+                    </span>
+                  </div>
+                  <span
+                    style={{
+                      fontSize: "0.6875rem",
+                      fontWeight: 700,
+                      padding: "0.15rem 0.45rem",
+                      borderRadius: "999px",
+                      background: "var(--color-bg-secondary, rgba(0,0,0,0.06))",
+                    }}
+                  >
+                    {colApps.length}
+                  </span>
+                </div>
+
+                {/* Column Cards */}
+                <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
+                  {colApps.length === 0 ? (
+                    <div style={{ textAlign: "center", padding: "2rem 0.5rem", color: "var(--color-text-muted)", fontSize: "0.75rem" }}>
+                      No candidates in {col.title.toLowerCase()}
+                    </div>
+                  ) : (
+                    colApps.map((app) => {
+                      const name =
+                        app.candidate_snapshot?.name ||
+                        `${app.applicant?.first_name || ""} ${app.applicant?.last_name || ""}`.trim() ||
+                        "Candidate";
+                      const dateStr = app.created_at || app.createdAt;
+                      const date = dateStr ? new Date(dateStr).toLocaleDateString() : "";
+
+                      return (
+                        <div
+                          key={app.id}
+                          style={{
+                            padding: "0.875rem",
+                            borderRadius: "10px",
+                            border: "1px solid var(--color-border)",
+                            background: "var(--color-surface)",
+                            boxShadow: "0 1px 4px rgba(0,0,0,0.02)",
+                            display: "flex",
+                            flexDirection: "column",
+                            gap: "0.5rem",
+                          }}
+                        >
+                          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+                            <Link
+                              to={`/employer/applicants/${app.id}`}
+                              style={{
+                                fontWeight: 700,
+                                fontSize: "0.875rem",
+                                color: "var(--color-text-primary)",
+                                textDecoration: "none",
+                              }}
+                            >
+                              {name}
+                            </Link>
+                            <span style={{ fontSize: "0.6875rem", color: "var(--color-text-muted)" }}>{date}</span>
+                          </div>
+
+                          <div style={{ fontSize: "0.75rem", color: "var(--color-text-secondary)" }}>
+                            {app.Job?.title}
+                          </div>
+
+                          {/* Action footer */}
+                          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "0.25rem", paddingTop: "0.5rem", borderTop: "1px solid var(--color-border)" }}>
+                            <Link
+                              to={`/employer/applicants/${app.id}`}
+                              style={{
+                                fontSize: "0.75rem",
+                                fontWeight: 600,
+                                color: "var(--color-primary-text)",
+                                textDecoration: "none",
+                                display: "inline-flex",
+                                alignItems: "center",
+                                gap: "0.2rem",
+                              }}
+                            >
+                              <span>Review</span>
+                              <ChevronRight size={12} />
+                            </Link>
+
+                            <select
+                              value={app.status}
+                              onChange={(e) => statusMutation.mutate({ appId: app.id, newStatus: e.target.value as ApplicationStatus })}
+                              style={{
+                                fontSize: "0.6875rem",
+                                padding: "0.15rem 0.35rem",
+                                borderRadius: "4px",
+                                border: "1px solid var(--color-border)",
+                                background: "none",
+                              }}
+                            >
+                              <option value="APPLIED">Applied</option>
+                              <option value="REVIEWING">Reviewing</option>
+                              <option value="SHORTLISTED">Shortlisted</option>
+                              <option value="INTERVIEW">Interview</option>
+                              <option value="OFFERED">Offered</option>
+                              <option value="HIRED">Hired</option>
+                              <option value="REJECTED">Reject</option>
+                            </select>
+                          </div>
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+              </div>
+            );
+          })}
         </div>
       )}
 
-      {/* Empty State: No Jobs */}
-      {!loadingJobs && (!myJobs || myJobs.length === 0) && (
-        <div className="card" style={{ textAlign: "center", padding: "3.5rem 1.5rem", alignItems: "center" }}>
-          <Briefcase size={36} style={{ color: "var(--text-light)", marginBottom: "0.5rem" }} />
-          <h3 style={{ margin: "0 0 0.5rem 0", fontSize: "1.125rem", color: "var(--text-main)" }}>
-            No Job Postings Available
-          </h3>
-          <p style={{ margin: "0 0 1.25rem 0", color: "var(--text-muted)", maxWidth: "420px", fontSize: "0.875rem" }}>
-            Post and publish your first job listing to start receiving candidate applications.
-          </p>
-          <Link to="/employer/jobs/new" className="btn btn-primary">
-            Post a Job
-          </Link>
-        </div>
-      )}
-
-      {/* Empty State: No Applicants for Job */}
-      {!loadingApplicants && myJobs && myJobs.length > 0 && filteredApplications.length === 0 && (
-        <div className="card" style={{ textAlign: "center", padding: "3.5rem 1.5rem", alignItems: "center" }}>
-          <Users size={36} style={{ color: "var(--text-light)", marginBottom: "0.5rem" }} />
-          <h3 style={{ margin: "0 0 0.5rem 0", fontSize: "1.125rem", color: "var(--text-main)" }}>
-            {statusFilter === "ALL" ? "No Applicants for this Position Yet" : `No ${statusFilter.toLowerCase()} applicants`}
-          </h3>
-          <p style={{ margin: "0 0 1rem 0", color: "var(--text-muted)", maxWidth: "420px", fontSize: "0.875rem" }}>
-            When job seekers apply to "{selectedJob?.title || "this job"}", their profiles and cover letters will appear here.
-          </p>
-        </div>
-      )}
-
-      {/* Applicants Table */}
-      {!loadingApplicants && filteredApplications.length > 0 && (
-        <div className="table-container">
-          <table className="table">
+      {/* Table View */}
+      {viewMode === "table" && (
+        <div
+          className="table-container"
+          style={{
+            background: "var(--color-surface)",
+            border: "1px solid var(--color-border)",
+            borderRadius: "12px",
+            overflow: "hidden",
+          }}
+        >
+          <table className="table" style={{ width: "100%", margin: 0 }}>
             <thead>
-              <tr>
-                <th>Candidate</th>
-                <th>Applied Date</th>
-                <th>Status</th>
-                <th>Cover Letter</th>
-                <th>Resume</th>
-                <th style={{ textAlign: "right" }}>Quick Status / Review</th>
+              <tr style={{ background: "var(--color-bg-secondary, rgba(0,0,0,0.02))", borderBottom: "1px solid var(--color-border)" }}>
+                <th style={{ padding: "0.75rem 1rem", textAlign: "left", fontSize: "0.75rem", fontWeight: 700, textTransform: "uppercase", color: "var(--color-text-secondary)" }}>
+                  Candidate
+                </th>
+                <th style={{ padding: "0.75rem 1rem", textAlign: "left", fontSize: "0.75rem", fontWeight: 700, textTransform: "uppercase", color: "var(--color-text-secondary)" }}>
+                  Target Role
+                </th>
+                <th style={{ padding: "0.75rem 1rem", textAlign: "left", fontSize: "0.75rem", fontWeight: 700, textTransform: "uppercase", color: "var(--color-text-secondary)" }}>
+                  Stage
+                </th>
+                <th style={{ padding: "0.75rem 1rem", textAlign: "left", fontSize: "0.75rem", fontWeight: 700, textTransform: "uppercase", color: "var(--color-text-secondary)" }}>
+                  Applied Date
+                </th>
+                <th style={{ padding: "0.75rem 1rem", textAlign: "right", fontSize: "0.75rem", fontWeight: 700, textTransform: "uppercase", color: "var(--color-text-secondary)" }}>
+                  Actions
+                </th>
               </tr>
             </thead>
             <tbody>
-              {filteredApplications.map((app) => {
-                const applicant = app.applicant;
-                const profile = applicant?.UserProfile;
-                const resumeUrl = app.cv_url || profile?.resume_url;
+              {isLoading ? (
+                <>
+                  <SkeletonTableRow cols={5} />
+                  <SkeletonTableRow cols={5} />
+                  <SkeletonTableRow cols={5} />
+                </>
+              ) : paginatedApplications.length === 0 ? (
+                <tr>
+                  <td colSpan={5} style={{ textAlign: "center", padding: "3rem 1rem", color: "var(--color-text-secondary)" }}>
+                    <Users size={36} style={{ margin: "0 auto 0.75rem", opacity: 0.3 }} />
+                    <div style={{ fontWeight: 600, fontSize: "0.9375rem" }}>No applications found</div>
+                    <div style={{ fontSize: "0.8125rem", color: "var(--color-text-muted)", marginTop: "0.25rem" }}>
+                      {search ? "No candidates match your search filter." : "Applicants who apply to your published jobs will appear here."}
+                    </div>
+                  </td>
+                </tr>
+              ) : (
+                paginatedApplications.map((app) => {
+                  const candidateName =
+                    app.candidate_snapshot?.name ||
+                    `${app.applicant?.first_name || ""} ${app.applicant?.last_name || ""}`.trim() ||
+                    "Candidate";
+                  const candidateEmail = app.candidate_snapshot?.email || app.applicant?.email || "";
+                  const dateStr = app.created_at || app.createdAt;
+                  const date = dateStr ? new Date(dateStr).toLocaleDateString() : "-";
 
-                return (
-                  <tr key={app.id}>
-                    <td>
-                      <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
-                        <div
-                          style={{
-                            width: "38px",
-                            height: "38px",
-                            borderRadius: "50%",
-                            backgroundColor: "var(--primary-bg)",
-                            color: "var(--primary)",
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            fontWeight: 700,
-                            fontSize: "0.8125rem",
-                            overflow: "hidden",
-                            flexShrink: 0,
-                          }}
-                        >
-                          {profile?.avatar_url ? (
-                            <img src={profile.avatar_url} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-                          ) : (
-                            `${applicant?.first_name?.charAt(0) || ""}${applicant?.last_name?.charAt(0) || ""}`.toUpperCase()
+                  return (
+                    <tr key={app.id} style={{ borderBottom: "1px solid var(--color-border)" }}>
+                      <td style={{ padding: "0.875rem 1rem" }}>
+                        <div>
+                          <Link
+                            to={`/employer/applicants/${app.id}`}
+                            style={{
+                              fontWeight: 700,
+                              color: "var(--color-text-primary)",
+                              textDecoration: "none",
+                              fontSize: "0.875rem",
+                            }}
+                          >
+                            {candidateName}
+                          </Link>
+                          {candidateEmail && (
+                            <div style={{ fontSize: "0.75rem", color: "var(--color-text-muted)", marginTop: "0.15rem" }}>
+                              {candidateEmail}
+                            </div>
                           )}
                         </div>
-                        <div>
-                          <button
-                            type="button"
-                            onClick={() => setActiveApplicantId(app.id)}
-                            style={{
-                              background: "none",
-                              border: "none",
-                              padding: 0,
-                              fontWeight: 600,
-                              color: "var(--text-main)",
-                              fontSize: "0.9375rem",
-                              cursor: "pointer",
-                              textAlign: "left",
-                            }}
-                            onMouseEnter={(e) => (e.currentTarget.style.color = "var(--primary)")}
-                            onMouseLeave={(e) => (e.currentTarget.style.color = "var(--text-main)")}
-                          >
-                            {applicant?.first_name} {applicant?.last_name}
-                          </button>
-                          <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginTop: "0.15rem" }}>
-                            {profile?.professional_title || applicant?.email}
-                          </div>
+                      </td>
+
+                      <td style={{ padding: "0.875rem 1rem" }}>
+                        <div style={{ fontWeight: 600, fontSize: "0.8125rem" }}>{app.Job?.title}</div>
+                        <div style={{ fontSize: "0.75rem", color: "var(--color-text-muted)" }}>
+                          {app.Job?.location}
                         </div>
-                      </div>
-                    </td>
+                      </td>
 
-                    <td>
-                      <div style={{ display: "flex", alignItems: "center", gap: "0.3rem", fontSize: "0.8125rem", color: "var(--text-muted)" }}>
-                        <Calendar size={13} />
-                        <span>{formatDate(app.created_at)}</span>
-                      </div>
-                    </td>
-
-                    <td>
-                      <div style={{ display: "flex", flexDirection: "column", gap: "0.25rem", alignItems: "flex-start" }}>
+                      <td style={{ padding: "0.875rem 1rem" }}>
                         {getStatusBadge(app.status)}
-                        {app.status === "ACCEPTED" && applicant?.employeeProfile && (
-                          <span
+                      </td>
+
+                      <td style={{ padding: "0.875rem 1rem", fontSize: "0.8125rem", color: "var(--color-text-secondary)" }}>
+                        {date}
+                      </td>
+
+                      <td style={{ padding: "0.875rem 1rem", textAlign: "right" }}>
+                        <div style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem" }}>
+                          <Link
+                            to={`/employer/applicants/${app.id}`}
+                            className="btn btn-secondary"
                             style={{
-                              fontSize: "0.6875rem",
+                              fontSize: "0.75rem",
+                              padding: "0.35rem 0.65rem",
                               fontWeight: 600,
-                              color: "var(--success)",
                               display: "inline-flex",
                               alignItems: "center",
                               gap: "0.25rem",
-                              padding: "0.1rem 0.4rem",
-                              backgroundColor: "rgba(255, 225, 124, 0.1)",
-                              borderRadius: "4px",
                             }}
                           >
-                            <CheckCircle2 size={11} /> Hired
-                          </span>
-                        )}
-                      </div>
-                    </td>
-
-                    <td>
-                      {app.cover_letter ? (
-                        <button
-                          type="button"
-                          onClick={() => setActiveApplicantId(app.id)}
-                          className="btn btn-ghost"
-                          style={{ fontSize: "0.75rem", padding: "0.2rem 0.5rem" }}
-                        >
-                          <FileText size={12} /> View Note
-                        </button>
-                      ) : (
-                        <span style={{ fontSize: "0.75rem", color: "var(--text-light)" }}>None</span>
-                      )}
-                    </td>
-
-                    <td>
-                      {resumeUrl ? (
-                        <a
-                          href={resumeUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="btn btn-ghost"
-                          style={{ fontSize: "0.75rem", padding: "0.2rem 0.5rem" }}
-                        >
-                          <FileText size={12} /> PDF Resume
-                        </a>
-                      ) : (
-                        <span style={{ fontSize: "0.75rem", color: "var(--text-light)" }}>No file</span>
-                      )}
-                    </td>
-
-                    <td style={{ textAlign: "right" }}>
-                      <div style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
-                        {/* Quick status selector */}
-                        <select
-                          value={app.status}
-                          onChange={(e) =>
-                            statusMutation.mutate({
-                              appId: app.id,
-                              newStatus: e.target.value as ApplicationStatus,
-                            })
-                          }
-                          disabled={statusMutation.isPending}
-                          style={{
-                            fontSize: "0.75rem",
-                            padding: "0.25rem 0.45rem",
-                            borderRadius: "var(--radius-sm)",
-                            border: "1px solid var(--border-color)",
-                            backgroundColor: "var(--surface)",
-                            cursor: "pointer",
-                          }}
-                        >
-                          <option value="PENDING">PENDING</option>
-                          <option value="REVIEWING">REVIEWING</option>
-                          <option value="INTERVIEW">INTERVIEW</option>
-                          <option value="ACCEPTED">ACCEPTED</option>
-                          <option value="REJECTED">REJECTED</option>
-                        </select>
-
-                        {/* View Full Candidate Profile Drawer/Modal */}
-                        <button
-                          type="button"
-                          onClick={() => setActiveApplicantId(app.id)}
-                          className="btn btn-primary"
-                          style={{ fontSize: "0.75rem", padding: "0.3rem 0.6rem", gap: "0.25rem" }}
-                        >
-                          <Eye size={12} />
-                          <span>Review Profile</span>
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
+                            <Eye size={13} />
+                            <span>View</span>
+                          </Link>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
             </tbody>
           </table>
-        </div>
-      )}
 
-      {/* Applicant Details Modal */}
-      {activeApplicantId && (
-        <ApplicantDetailsModal
-          applicationId={activeApplicantId}
-          onClose={() => setActiveApplicantId(null)}
-          onStatusUpdated={() => {
-            queryClient.invalidateQueries({ queryKey: ["jobApplications", effectiveJobId] });
-          }}
-        />
+          {filteredApplications.length > 0 && (
+            <div style={{ padding: "0.75rem 1rem", borderTop: "1px solid var(--color-border)" }}>
+              <Pagination
+                currentPage={safePage}
+                totalPages={totalPages}
+                totalItems={filteredApplications.length}
+                pageSize={pageSize}
+                onPageChange={(p) => setCurrentPage(p)}
+                onPageSizeChange={(s) => {
+                  setPageSize(s);
+                  setCurrentPage(1);
+                }}
+                pageSizeOptions={[10, 20, 50]}
+              />
+            </div>
+          )}
+        </div>
       )}
     </div>
   );

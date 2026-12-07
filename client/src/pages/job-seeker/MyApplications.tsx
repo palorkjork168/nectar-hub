@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
-import api from "../../services/api";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import api, { openSecureCV } from "../../services/api";
 import type { JobApplicationItem, GetMyApplicationsResponse, ApplicationStatus } from "../../types/profile";
+import { useToast } from "../../contexts/ToastContext";
 import {
   FileText,
   Building2,
@@ -18,13 +19,33 @@ import {
 } from "lucide-react";
 import BackButton from "../../components/common/BackButton";
 import { SkeletonTableRow } from "../../components/common/Skeleton";
+import letterMark from "../../assets/logo/letterMark.png";
 
 export default function MyApplications() {
+  const queryClient = useQueryClient();
+  const toast = useToast();
+  const [withdrawingId, setWithdrawingId] = useState<string | null>(null);
   const [selectedCoverLetter, setSelectedCoverLetter] = useState<{
     jobTitle: string;
     companyName: string;
     text: string;
   } | null>(null);
+
+  const withdrawMutation = useMutation({
+    mutationFn: async (id: string) => {
+      const res = await api.patch(`/applications/${id}/withdraw`);
+      return res.data;
+    },
+    onSuccess: () => {
+      toast.success("Application withdrawn successfully");
+      queryClient.invalidateQueries({ queryKey: ["myApplications"] });
+      setWithdrawingId(null);
+    },
+    onError: (err: any) => {
+      toast.error(err.response?.data?.message || "Failed to withdraw application");
+      setWithdrawingId(null);
+    },
+  });
 
   const { data: applications, isLoading, error } = useQuery<JobApplicationItem[]>({
     queryKey: ["myApplications"],
@@ -300,9 +321,20 @@ export default function MyApplications() {
                               src={app.Job.Company.logo_url}
                               alt={companyName}
                               style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                              onError={(e) => {
+                                e.currentTarget.onerror = null;
+                                e.currentTarget.src = letterMark;
+                                e.currentTarget.style.width = "20px";
+                                e.currentTarget.style.height = "20px";
+                                e.currentTarget.style.objectFit = "contain";
+                              }}
                             />
                           ) : (
-                            companyName.slice(0, 2).toUpperCase()
+                            <img
+                              src={letterMark}
+                              alt={companyName}
+                              style={{ width: "20px", height: "20px", objectFit: "contain" }}
+                            />
                           )}
                         </div>
                         <div>
@@ -360,30 +392,53 @@ export default function MyApplications() {
 
                     <td>
                       {app.cv_url ? (
-                        <a
-                          href={app.cv_url}
-                          target="_blank"
-                          rel="noreferrer"
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            try {
+                              await openSecureCV(app.id);
+                            } catch (err) {
+                              console.error("Failed to open secure CV:", err);
+                            }
+                          }}
                           className="btn btn-ghost"
-                          style={{ fontSize: "0.75rem", padding: "0.25rem 0.5rem", gap: "0.25rem" }}
+                          style={{ fontSize: "0.75rem", padding: "0.25rem 0.5rem", gap: "0.25rem", cursor: "pointer" }}
                         >
                           <FileText size={13} />
                           <span>View PDF</span>
                           <ExternalLink size={11} />
-                        </a>
+                        </button>
                       ) : (
                         <span style={{ fontSize: "0.75rem", color: "var(--text-light)" }}>Attached</span>
                       )}
                     </td>
 
                     <td style={{ textAlign: "right" }}>
-                      <Link
-                        to={`/jobs/${app.job_id}`}
-                        className="btn btn-secondary"
-                        style={{ fontSize: "0.75rem", padding: "0.3rem 0.6rem" }}
-                      >
-                        View Job
-                      </Link>
+                      <div style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem" }}>
+                        <Link
+                          to={`/jobs/${app.job_id}`}
+                          className="btn btn-secondary"
+                          style={{ fontSize: "0.75rem", padding: "0.3rem 0.6rem" }}
+                        >
+                          View Job
+                        </Link>
+                        {!["HIRED", "REJECTED", "WITHDRAWN"].includes(app.status) && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (window.confirm("Are you sure you want to withdraw this application?")) {
+                                setWithdrawingId(app.id);
+                                withdrawMutation.mutate(app.id);
+                              }
+                            }}
+                            disabled={withdrawingId === app.id}
+                            className="btn btn-ghost"
+                            style={{ fontSize: "0.75rem", padding: "0.3rem 0.6rem", color: "#dc2626" }}
+                          >
+                            {withdrawingId === app.id ? "Withdrawing..." : "Withdraw"}
+                          </button>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 );

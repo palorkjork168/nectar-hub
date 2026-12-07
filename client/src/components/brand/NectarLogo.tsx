@@ -1,7 +1,13 @@
 import React from "react";
+import combinationVertical from "../../assets/logo/combinationVertical.png";
+import combinationHorizontal from "../../assets/logo/combinationHorizontal.png";
+import letterMark from "../../assets/logo/letterMark.png";
+
+export { combinationVertical, combinationHorizontal, letterMark };
 
 interface NectarLogoProps {
   size?: number;
+  variant?: "mark" | "vertical" | "horizontal";
   showText?: boolean;
   subtitle?: string;
   tagline?: string;
@@ -9,70 +15,107 @@ interface NectarLogoProps {
   style?: React.CSSProperties;
 }
 
-export function NectarIcon({ size = 24 }: { size?: number }) {
+/**
+ * Clean stylized "N" LetterMark icon for circular / square badges,
+ * cards, avatars, and tight spaces.
+ */
+export function NectarIcon({
+  size = 24,
+  className = "",
+  style,
+}: {
+  size?: number;
+  className?: string;
+  style?: React.CSSProperties;
+}) {
   return (
-    <svg
+    <img
+      src={letterMark}
+      alt="Nectar Hub"
       width={size}
       height={size}
-      viewBox="0 0 32 32"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      style={{ display: "block", flexShrink: 0 }}
-      aria-hidden="true"
-    >
-      <defs>
-        <linearGradient id="nectarGrad" x1="4" y1="4" x2="28" y2="28" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#f59e0b" />
-          <stop offset="50%" stopColor="#ffe17c" />
-          <stop offset="100%" stopColor="#ffe17c" />
-        </linearGradient>
-        <linearGradient id="nectarCore" x1="12" y1="10" x2="20" y2="22" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#fbbf24" />
-          <stop offset="100%" stopColor="#ffe17c" />
-        </linearGradient>
-      </defs>
-      
-      {/* Outer Honeycomb Geometry */}
-      <path
-        d="M16 2.5L28 9.4V22.6L16 29.5L4 22.6V9.4L16 2.5Z"
-        stroke="url(#nectarGrad)"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        fill="rgba(255, 225, 124, 0.08)"
-      />
-
-      {/* Internal Connection Bridges (Workplace Network) */}
-      <path
-        d="M16 7.5V12M24 12L20 14.5M24 20L20 17.5M16 24.5V20M8 20L12 17.5M8 12L12 14.5"
-        stroke="url(#nectarGrad)"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        opacity="0.85"
-      />
-
-      {/* Central Nectar Droplet / Connected Hub Node */}
-      <circle cx="16" cy="16" r="3.75" fill="url(#nectarCore)" />
-      
-      {/* Network Nodes */}
-      <circle cx="16" cy="5.5" r="1.5" fill="#f59e0b" />
-      <circle cx="25.5" cy="11" r="1.5" fill="#ffe17c" />
-      <circle cx="25.5" cy="21" r="1.5" fill="#ffe17c" />
-      <circle cx="16" cy="26.5" r="1.5" fill="#ffe17c" />
-      <circle cx="6.5" cy="21" r="1.5" fill="#ffe17c" />
-      <circle cx="6.5" cy="11" r="1.5" fill="#f59e0b" />
-    </svg>
+      className={`nectar-lettermark-icon ${className}`}
+      style={{
+        display: "block",
+        width: `${size}px`,
+        height: `${size}px`,
+        objectFit: "contain",
+        flexShrink: 0,
+        ...style,
+      }}
+      loading="eager"
+    />
   );
 }
 
+/**
+ * Standard Nectar Hub brand component supporting lockup variants:
+ * - "vertical" (default): Combination mark with horizontal typography
+ * - "horizontal": Vertically stacked mark + typography
+ * - "mark": Standalone letter mark with optional text label
+ */
 export default function NectarLogo({
   size = 28,
+  variant = "vertical",
   showText = true,
   subtitle,
   tagline,
   className = "",
   style,
 }: NectarLogoProps) {
+  if (variant === "vertical") {
+    return (
+      <div
+        className={`nectar-brand-lockup nectar-brand-vertical ${className}`}
+        style={{
+          display: "inline-flex",
+          alignItems: "center",
+          textDecoration: "none",
+          ...style,
+        }}
+      >
+        <img
+          src={combinationVertical}
+          alt="Nectar Hub"
+          style={{
+            height: `${size + 10}px`,
+            width: "auto",
+            objectFit: "contain",
+            display: "block",
+          }}
+          loading="eager"
+        />
+      </div>
+    );
+  }
+
+  if (variant === "horizontal") {
+    return (
+      <div
+        className={`nectar-brand-lockup nectar-brand-horizontal ${className}`}
+        style={{
+          display: "inline-flex",
+          flexDirection: "column",
+          alignItems: "center",
+          textDecoration: "none",
+          ...style,
+        }}
+      >
+        <img
+          src={combinationHorizontal}
+          alt="Nectar Hub"
+          style={{
+            height: `${size * 2}px`,
+            width: "auto",
+            objectFit: "contain",
+            display: "block",
+          }}
+          loading="eager"
+        />
+      </div>
+    );
+  }
+
   return (
     <div
       className={`nectar-brand ${className}`}
@@ -90,12 +133,12 @@ export default function NectarLogo({
           width: `${size + 10}px`,
           height: `${size + 10}px`,
           borderRadius: "10px",
-          backgroundColor: "rgba(255, 225, 124, 0.12)",
-          border: "1px solid rgba(255, 225, 124, 0.25)",
+          backgroundColor: "rgba(255, 225, 124, 0.16)",
+          border: "1px solid rgba(255, 225, 124, 0.35)",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          boxShadow: "0 2px 10px rgba(255, 225, 124, 0.15)",
+          boxShadow: "0 2px 8px rgba(245, 158, 11, 0.12)",
           flexShrink: 0,
         }}
       >

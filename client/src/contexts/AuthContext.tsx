@@ -94,13 +94,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const logout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
-    setToken(null);
-    setUser(null);
-    delete api.defaults.headers.common["Authorization"];
-    setIsLoading(false);
+  const logout = async () => {
+    try {
+      await api.post("/auth/logout");
+    } catch {
+      // Ignore network errors on logout to allow offline/local teardown
+    } finally {
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
+      setToken(null);
+      setUser(null);
+      delete api.defaults.headers.common["Authorization"];
+      setIsLoading(false);
+    }
   };
 
   const hasRole = (roleName: string) => {

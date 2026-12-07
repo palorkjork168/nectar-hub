@@ -4,12 +4,13 @@ const createCompany = async (req, res, next) => {
   try {
     const company = await companyService.createCompany(
       req.user.id,
-      req.body
+      req.body,
+      req
     );
 
     res.status(201).json({
       success: true,
-      message: "Company created successfully!",
+      message: "Company registration submitted for Super Admin review!",
       data: {
         company,
       },
@@ -38,15 +39,40 @@ const getMyCompanies = async (req, res, next) => {
 
 const updateCompany = async (req, res, next) => {
   try {
-    const company = await companyService.updateCompany(
+    const { company, requiresReVerification } = await companyService.updateCompany(
       req.params.id,
       req.user,
-      req.body
+      req.body,
+      req
     );
 
     res.status(200).json({
       success: true,
-      message: "Company updated successfully!",
+      message: requiresReVerification
+        ? "Sensitive details updated. Company has been queued for Super Admin re-verification."
+        : "Company updated successfully!",
+      data: {
+        company,
+        requiresReVerification,
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const resubmitCompany = async (req, res, next) => {
+  try {
+    const company = await companyService.resubmitCompany(
+      req.params.id,
+      req.user,
+      req.body,
+      req
+    );
+
+    res.status(200).json({
+      success: true,
+      message: "Company details corrected and resubmitted for Super Admin approval!",
       data: {
         company,
       },
@@ -60,4 +86,5 @@ module.exports = {
   createCompany,
   getMyCompanies,
   updateCompany,
+  resubmitCompany,
 };

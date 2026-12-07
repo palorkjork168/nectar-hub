@@ -12,14 +12,14 @@ import {
   LogOut,
   Menu,
   X,
-  Sparkles,
 } from "lucide-react";
 import NotificationBell from "../components/notifications/NotificationBell";
-import ThemeToggle from "../components/common/ThemeToggle";
 import PageTransition from "../components/common/PageTransition";
 import { NectarIcon } from "../components/brand/NectarLogo";
+import { useWebsiteMotion } from "../hooks/useScrollReveal";
 
 export default function JobSeekerLayout() {
+  useWebsiteMotion();
   const { user, logout } = useAuth();
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -123,9 +123,17 @@ export default function JobSeekerLayout() {
         {/* Sidebar Footer */}
         <div className="sidebar-footer">
           <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", minWidth: 0 }}>
-            <div className="user-avatar-placeholder" style={{ width: "36px", height: "36px", fontSize: "0.875rem" }}>
-              {getInitials(user?.first_name, user?.last_name)}
-            </div>
+            {user?.avatar_url ? (
+              <img
+                src={user.avatar_url}
+                alt={`${user.first_name || ""} ${user.last_name || ""}`}
+                style={{ width: "36px", height: "36px", borderRadius: "50%", objectFit: "cover", flexShrink: 0 }}
+              />
+            ) : (
+              <div className="user-avatar-placeholder" style={{ width: "36px", height: "36px", fontSize: "0.875rem", flexShrink: 0 }}>
+                {getInitials(user?.first_name, user?.last_name)}
+              </div>
+            )}
             <div style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
               <span style={{ fontSize: "0.875rem", fontWeight: 700, color: "var(--color-text)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                 {user?.first_name || "Job"} {user?.last_name || "Seeker"}
@@ -172,7 +180,6 @@ export default function JobSeekerLayout() {
               <Search size={14} />
               <span>Explore Roles</span>
             </Link>
-            <ThemeToggle />
             <NotificationBell />
           </div>
         </header>

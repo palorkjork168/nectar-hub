@@ -186,6 +186,9 @@ async function runAdvancedRBACTests() {
     assert(compBRes.ok, "Company B created by Employer B");
     const companyB = compBRes.data.data.company;
 
+    // In V1, newly registered companies are PENDING; activate them for test suite
+    await Company.update({ status: "ACTIVE" }, { where: { id: [companyA.id, companyB.id] } });
+
 
     // Establish Employment Records:
     // User X employed at Company A and Company B

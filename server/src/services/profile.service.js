@@ -140,6 +140,43 @@ const deleteSkill = async (
   return true;
 };
 
+
+const syncSkills = async (userId, skillsList) => {
+  const transaction = await UserSkill.sequelize.transaction();
+  try {
+    await UserSkill.destroy({ where: { user_id: userId }, transaction });
+
+    if (Array.isArray(skillsList) && skillsList.length > 0) {
+      const seen = new Set();
+      const records = [];
+
+      for (const item of skillsList) {
+        if (!item || !item.skill_name || typeof item.skill_name !== "string") continue;
+        const trimmedName = item.skill_name.trim();
+        const lower = trimmedName.toLowerCase();
+        if (!trimmedName || seen.has(lower)) continue;
+        seen.add(lower);
+
+        records.push({
+          user_id: userId,
+          skill_name: trimmedName,
+          level: item.level || "INTERMEDIATE",
+        });
+      }
+
+      if (records.length > 0) {
+        await UserSkill.bulkCreate(records, { transaction });
+      }
+    }
+
+    await transaction.commit();
+    return await UserSkill.findAll({ where: { user_id: userId } });
+  } catch (error) {
+    await transaction.rollback();
+    throw error;
+  }
+};
+
 const createEducation = async (
   userId,
   educationData
@@ -314,6 +351,8 @@ const uploadAvatar = async (
     avatar_public_id: file.filename,
   });
 
+  await User.update({ avatar_url: file.path }, { where: { id: userId } });
+
   return profile;
 };
 
@@ -359,6 +398,7 @@ module.exports = {
   createSkill,
   updateSkill,
   deleteSkill,
+  syncSkills,
 
   createEducation,
   updateEducation,

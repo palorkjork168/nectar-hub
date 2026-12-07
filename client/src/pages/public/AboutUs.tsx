@@ -1,90 +1,202 @@
+import { ArrowUpRight, BriefcaseBusiness, ClipboardCheck, Compass, Minus, Plus, Search, Target, UsersRound } from "lucide-react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Target, ShieldCheck, Award, ArrowUpRight, Sparkles } from "lucide-react";
+import architectPortrait from "../../assets/team/image-Photoroom (1).png";
+import designerPortrait from "../../assets/team/image-Photoroom (2).png";
+import operationsPortrait from "../../assets/team/image-Photoroom (3).png";
+import { useAuth } from "../../contexts/AuthContext";
+import "../../styles/about.css";
+
+const teamMembers = [
+  {
+    title: "Lead Architect",
+    focus: "System & Infrastructure",
+    bio: "Builds the systems behind Nectar Hub, from the platform architecture to the data that moves through it.",
+    image: architectPortrait,
+  },
+  {
+    title: "Product Designer",
+    focus: "UI / UX & Experience",
+    bio: "Designs the interfaces and everyday workflows job seekers and employers use.",
+    image: designerPortrait,
+  },
+  {
+    title: "Head of Operations",
+    focus: "Talent & Partnerships",
+    bio: "Supports employer onboarding and coordinates operations and partnerships.",
+    image: operationsPortrait,
+  },
+];
+
+const capabilities = [
+  {
+    id: "find",
+    audience: "Job seekers",
+    title: "Find open roles",
+    detail: "Search by keyword and location to find opportunities that fit what you’re looking for.",
+    icon: Search,
+  },
+  {
+    id: "track",
+    audience: "Job seekers",
+    title: "Track applications",
+    detail: "Apply with your profile and see where each application stands, including upcoming interviews.",
+    icon: ClipboardCheck,
+  },
+  {
+    id: "publish",
+    audience: "Employers",
+    title: "Post a job",
+    detail: "Share the role, its requirements, and what candidates should submit when they apply.",
+    icon: BriefcaseBusiness,
+  },
+  {
+    id: "review",
+    audience: "Employers",
+    title: "Review candidates",
+    detail: "Review applications, build a shortlist, and schedule interviews in one place.",
+    icon: UsersRound,
+  },
+] as const;
+
+type Capability = (typeof capabilities)[number]["id"];
 
 export default function AboutUs() {
+  const { isEmployer, isJobSeeker } = useAuth();
+  const [selectedCapability, setSelectedCapability] = useState<Capability | null>();
+  const activeCapability = selectedCapability === undefined ? (isEmployer ? "publish" : "find") : selectedCapability;
+  const capabilityLinks = {
+    find: { to: "/jobs", label: "Browse jobs" },
+    track: isJobSeeker
+      ? { to: "/job-seeker/applications", label: "My applications" }
+      : { to: "/register", label: "Create an account" },
+    publish: isEmployer
+      ? { to: "/employer/jobs/new", label: "Create a job post" }
+      : { to: "/register", label: "Get started" },
+    review: isEmployer
+      ? { to: "/employer/applicants", label: "View applicants" }
+      : { to: "/register", label: "Get started" },
+  };
+
   return (
-    <div className="public-container">
-      {/* Hero Intro */}
-      <div style={{ textAlign: "center", maxWidth: "800px", margin: "0 auto 4rem" }}>
-        <div className="hero-career-pill" style={{ margin: "0 auto 1.25rem" }}>
-          <Sparkles size={14} />
-          <span>About Nectar Hub</span>
+    <div className="about-editorial">
+      <section className="about-opening" aria-labelledby="about-title">
+        <div className="about-opening-inner">
+          <div className="about-intro" data-rev>
+            <h1 id="about-title">About <span>Nectar Hub.</span></h1>
+            <p>Nectar Hub brings job seekers and employers together. We help people find their next role and give teams one place to manage hiring.</p>
+          </div>
         </div>
-        <h1 style={{ fontSize: "clamp(2.25rem, 4vw, 3.5rem)", fontWeight: 900, lineHeight: 1.15, margin: "0 0 1.25rem", letterSpacing: "-0.03em" }}>
-          Connecting Talent & Teams
-        </h1>
-        <p style={{ fontSize: "1.125rem", color: "var(--color-text-secondary)", lineHeight: 1.7, margin: "0 auto" }}>
-          A modern workforce platform empowering professionals to grow and companies to hire, manage, and succeed.
-        </p>
+      </section>
+
+      <div className="about-shell">
+        <section className="about-focus" id="about-story" aria-labelledby="about-focus-title">
+          <div className="about-focus-copy" data-rev>
+            <p className="about-kicker">Our story</p>
+            <h2 id="about-focus-title">Hiring should be easier to follow.</h2>
+            <p>We started with a question. Why is it so hard to know what happens after someone applies?</p>
+          </div>
+          <div className="about-story-map" data-rev>
+            <svg className="about-story-route" viewBox="0 0 1200 208" preserveAspectRatio="none" aria-hidden="true">
+              <path
+                d="M0 107 C31 107 46 139 72 139 C156 139 175 51 272 51 C349 51 375 95 472 95 C566 95 614 120 679 96 C756 69 785 36 872 36 C969 36 1007 18 1080 22 S1167 42 1200 12"
+                pathLength="1"
+                vectorEffect="non-scaling-stroke"
+              />
+            </svg>
+            <ol className="about-story-stops" role="list">
+              <li>
+                <h3>Looking for work</h3>
+                <p>Finding a role is just the start. Once the application goes out, it can be hard to tell where you stand.</p>
+              </li>
+              <li>
+                <h3>Hiring a team</h3>
+                <p>Employers have to keep track of each opening, who applied, and which interviews come next.</p>
+              </li>
+              <li>
+                <h3>Why we built Nectar</h3>
+                <p>We brought those steps into one place so applicants can follow their progress and hiring teams can pick up where they left off.</p>
+              </li>
+            </ol>
+          </div>
+        </section>
       </div>
 
-      {/* Mission & Vision Bento */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: "2rem", marginBottom: "4rem" }}>
-        <div className="card" style={{ padding: "2.5rem", borderRadius: "var(--radius-xl)" }}>
-          <div style={{ width: "48px", height: "48px", borderRadius: "12px", background: "var(--color-primary-soft)", color: "var(--color-primary-text)", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: "1.5rem" }}>
-            <Target size={24} />
+      <section className="about-platform" id="about-platform" aria-labelledby="about-platform-title">
+        <div className="about-shell">
+          <h2 id="about-platform-title" data-rev>What we do<span>.</span></h2>
+          <div className="about-capabilities" data-rev>
+            {capabilities.map(({ id, audience, title, detail, icon: Icon }) => {
+              const active = id === activeCapability;
+              const action = capabilityLinks[id];
+              const detailId = `about-capability-${id}`;
+              return (
+                <article className="about-capability" data-active={active} key={id}>
+                  <h3>
+                    <button type="button" aria-expanded={active} aria-controls={detailId} onClick={() => setSelectedCapability(active ? null : id)}>
+                      <span className="about-capability-header" aria-hidden="true">
+                        <span>{audience}</span>
+                        <span className="about-capability-indicator">{active ? <Minus size={17} /> : <Plus size={17} />}</span>
+                      </span>
+                      <span className="about-capability-art" aria-hidden="true">
+                        <span className="about-capability-sheet">
+                          <Icon size={38} strokeWidth={1.45} />
+                        </span>
+                      </span>
+                      <span className="about-capability-title">{title}</span>
+                    </button>
+                  </h3>
+                  <div className="about-capability-detail" id={detailId} hidden={!active}>
+                    <p>{detail}</p>
+                    <Link to={action.to}>{action.label} <ArrowUpRight size={16} aria-hidden="true" /></Link>
+                  </div>
+                </article>
+              );
+            })}
           </div>
-          <h2 style={{ fontSize: "1.5rem", fontWeight: 800, margin: "0 0 0.75rem" }}>Our Mission</h2>
-          <p style={{ color: "var(--color-text-secondary)", lineHeight: 1.7, margin: 0 }}>
-            Bridge the gap between talent and opportunity through verified hiring, skills training, and modern tools.
-          </p>
         </div>
+      </section>
 
-        <div className="card" style={{ padding: "2.5rem", borderRadius: "var(--radius-xl)" }}>
-          <div style={{ width: "48px", height: "48px", borderRadius: "12px", background: "var(--color-primary-soft)", color: "var(--color-primary-text)", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: "1.5rem" }}>
-            <ShieldCheck size={24} />
+      <div className="about-shell">
+        <section className="about-purpose" id="about-purpose" aria-labelledby="about-purpose-title">
+          <h2 id="about-purpose-title" data-rev>Mission &amp; vision<span>.</span></h2>
+          <div className="about-purpose-grid">
+            <article className="about-purpose-card about-purpose-mission" data-rev>
+              <Target className="about-purpose-art" aria-hidden="true" strokeWidth={.55} />
+              <h3>Our mission</h3>
+              <p>Make hiring easier to follow for applicants and employers.</p>
+            </article>
+            <article className="about-purpose-card about-purpose-vision" data-rev style={{ "--d": "90ms" } as React.CSSProperties}>
+              <Compass className="about-purpose-art" aria-hidden="true" strokeWidth={.55} />
+              <h3>Our vision</h3>
+              <p>A hiring process where everyone knows where they stand and what comes next.</p>
+            </article>
           </div>
-          <h2 style={{ fontSize: "1.5rem", fontWeight: 800, margin: "0 0 0.75rem" }}>Our Standards</h2>
-          <p style={{ color: "var(--color-text-secondary)", lineHeight: 1.7, margin: 0 }}>
-            Every job, company, and candidate profile is authenticated to ensure data integrity, trust, and safety.
-          </p>
-        </div>
+        </section>
 
-        <div className="card" style={{ padding: "2.5rem", borderRadius: "var(--radius-xl)" }}>
-          <div style={{ width: "48px", height: "48px", borderRadius: "12px", background: "rgba(245, 158, 11, 0.12)", color: "#f59e0b", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: "1.5rem" }}>
-            <Award size={24} />
-          </div>
-          <h2 style={{ fontSize: "1.5rem", fontWeight: 800, margin: "0 0 0.75rem" }}>Training & Growth</h2>
-          <p style={{ color: "var(--color-text-secondary)", lineHeight: 1.7, margin: 0 }}>
-            Practical workshops and skill programs designed to meet current market demands.
-          </p>
-        </div>
-      </div>
+        <section className="about-team" id="about-team" aria-labelledby="about-team-title">
+          <header className="about-team-header" data-rev>
+            <h2 id="about-team-title">The people behind Nectar<span>.</span></h2>
+            <p>Engineering, design, and operations work together to build and support the platform.</p>
+          </header>
+          <ul className="about-team-gallery" role="list">
+            {teamMembers.map((member, index) => (
+              <li key={member.title} data-rev style={{ "--d": `${index * 65}ms` } as React.CSSProperties}>
+                <div className="about-team-portrait">
+                  <img src={member.image} alt="" loading="lazy" decoding="async" />
+                </div>
+                <h3>{member.title}</h3>
+                <p className="about-team-focus">{member.focus}</p>
+                <p>{member.bio}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
 
-      {/* Stats Counter Bar */}
-      <div className="card" style={{ padding: "3rem 2rem", borderRadius: "var(--radius-xl)", background: "linear-gradient(135deg, #ffe17c 0%, #ffe17c 60%, #ffe17c 100%)", color: "#ffffff", textAlign: "center", marginBottom: "4rem", boxShadow: "0 16px 36px rgba(255, 225, 124, 0.25)" }}>
-        <h2 style={{ fontSize: "1.85rem", fontWeight: 800, margin: "0 0 2rem", color: "#ffffff" }}>Platform Impact</h2>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "2rem" }}>
-          <div>
-            <div style={{ fontSize: "2.75rem", fontWeight: 900 }}>12,500+</div>
-            <div style={{ opacity: 0.9, fontSize: "0.9375rem" }}>Placements</div>
-          </div>
-          <div>
-            <div style={{ fontSize: "2.75rem", fontWeight: 900 }}>650+</div>
-            <div style={{ opacity: 0.9, fontSize: "0.9375rem" }}>Partners</div>
-          </div>
-          <div>
-            <div style={{ fontSize: "2.75rem", fontWeight: 900 }}>98%</div>
-            <div style={{ opacity: 0.9, fontSize: "0.9375rem" }}>Retention Rate</div>
-          </div>
-          <div>
-            <div style={{ fontSize: "2.75rem", fontWeight: 900 }}>25+</div>
-            <div style={{ opacity: 0.9, fontSize: "0.9375rem" }}>Programs</div>
-          </div>
-        </div>
-      </div>
-
-      {/* CTA Footer */}
-      <div style={{ textAlign: "center" }}>
-        <h3 style={{ fontSize: "1.75rem", fontWeight: 800, margin: "0 0 1rem" }}>Ready to get started?</h3>
-        <div style={{ display: "flex", gap: "1rem", justifyContent: "center", flexWrap: "wrap" }}>
-          <Link to="/jobs" className="btn btn-primary" style={{ padding: "0.85rem 2rem" }}>
-            Browse Jobs <ArrowUpRight size={16} />
-          </Link>
-          <Link to="/register" className="btn btn-secondary" style={{ padding: "0.85rem 2rem" }}>
-            Sign Up
-          </Link>
-        </div>
+        <section className="about-contact" aria-labelledby="about-contact-title" data-rev>
+          <h2 id="about-contact-title">Have a question about Nectar?</h2>
+          <Link to="/contact">Contact Nectar Hub <ArrowUpRight size={18} aria-hidden="true" /></Link>
+        </section>
       </div>
     </div>
   );

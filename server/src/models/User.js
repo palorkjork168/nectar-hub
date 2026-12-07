@@ -58,6 +58,12 @@ const User = sequelize.define(
       defaultValue: true,
       allowNull: false,
     },
+
+    token_version: {
+      type: DataTypes.INTEGER,
+      defaultValue: 0,
+      allowNull: false,
+    },
   },
   {
     tableName: "users",

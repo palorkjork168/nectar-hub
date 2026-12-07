@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "../../services/api";
+import { useEmployerCompany } from "../../contexts/EmployerCompanyContext";
 import type { Company, GetMyCompaniesResponse, CompanySize } from "../../types/job";
 import {
   Building2,
@@ -14,16 +15,25 @@ import {
   Loader2,
   AlertCircle,
   CheckCircle2,
-  X,
   ExternalLink,
+  ShieldCheck,
+  AlertTriangle,
+  Send,
+  FileText,
 } from "lucide-react";
+import BackButton from "../../components/common/BackButton";
+import Modal from "../../components/common/Modal";
+import { useToast } from "../../contexts/ToastContext";
 
 const COMPANY_SIZES: CompanySize[] = ["1-10", "11-50", "51-200", "201-500", "500+"];
 
 export default function CompanyProfile() {
+  const toast = useToast();
   const queryClient = useQueryClient();
+  const { company, isApproved, isLoading } = useEmployerCompany();
+
   const [modalOpen, setModalOpen] = useState(false);
-  const [editingCompany, setEditingCompany] = useState<Company | null>(null);
+  const [resubmitModalOpen, setResubmitModalOpen] = useState(false);
 
   // Form states
   const [name, setName] = useState("");
@@ -36,16 +46,11 @@ export default function CompanyProfile() {
   const [country, setCountry] = useState("Cambodia");
   const [industry, setIndustry] = useState("");
   const [companySize, setCompanySize] = useState<CompanySize | "">("11-50");
+  const [regNumber, setRegNumber] = useState("");
+  const [docUrl, setDocUrl] = useState("");
+  const [contactName, setContactName] = useState("");
+  const [contactPosition, setContactPosition] = useState("");
   const [formError, setFormError] = useState("");
-  const [successMessage, setSuccessMessage] = useState("");
-
-  const { data: companies, isLoading, error } = useQuery<Company[]>({
-    queryKey: ["myCompanies"],
-    queryFn: async () => {
-      const res = await api.get<GetMyCompaniesResponse>("/companies/my");
-      return res.data.data.companies;
-    },
-  });
 
   const resetForm = () => {
     setName("");
@@ -58,7 +63,10 @@ export default function CompanyProfile() {
     setCountry("Cambodia");
     setIndustry("");
     setCompanySize("11-50");
-    setEditingCompany(null);
+    setRegNumber("");
+    setDocUrl("");
+    setContactName("");
+    setContactPosition("");
     setFormError("");
     setModalOpen(false);
   };
@@ -68,18 +76,21 @@ export default function CompanyProfile() {
     setModalOpen(true);
   };
 
-  const openEditModal = (company: Company) => {
-    setEditingCompany(company);
-    setName(company.name);
-    setDescription(company.description || "");
-    setWebsite(company.website || "");
-    setEmail(company.email || "");
-    setPhone(company.phone || "");
-    setAddress(company.address || "");
-    setCity(company.city || "");
-    setCountry(company.country || "Cambodia");
-    setIndustry(company.industry || "");
-    setCompanySize(company.company_size || "11-50");
+  const openEditModal = (comp: Company) => {
+    setName(comp.name);
+    setDescription(comp.description || "");
+    setWebsite(comp.website || "");
+    setEmail(comp.email || "");
+    setPhone(comp.phone || "");
+    setAddress(comp.address || "");
+    setCity(comp.city || "");
+    setCountry(comp.country || "Cambodia");
+    setIndustry(comp.industry || "");
+    setCompanySize(comp.company_size || "11-50");
+    setRegNumber(comp.business_registration_number || "");
+    setDocUrl(comp.business_registration_doc_url || "");
+    setContactName(comp.contact_person_name || "");
+    setContactPosition(comp.contact_person_position || "");
     setFormError("");
     setModalOpen(true);
   };
@@ -90,10 +101,9 @@ export default function CompanyProfile() {
       return res.data;
     },
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["currentEmployerCompany"] });
       queryClient.invalidateQueries({ queryKey: ["myCompanies"] });
-      queryClient.invalidateQueries({ queryKey: ["employerDashboard"] });
-      setSuccessMessage("Company registered successfully!");
-      setTimeout(() => setSuccessMessage(""), 3500);
+      toast.success("Company registered. Submitted for verification.");
       resetForm();
     },
     onError: (err: any) => {
@@ -102,19 +112,40 @@ export default function CompanyProfile() {
   });
 
   const updateMutation = useMutation({
-    mutationFn: async ({ id, payload }: { id: string; payload: any }) => {
-      const res = await api.put(`/companies/${id}`, payload);
+    mutationFn: async (payload: any) => {
+      if (!company?.id) throw new Error("No company");
+      const res = await api.put(`/companies/${company.id}`, payload);
       return res.data;
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ["currentEmployerCompany"] });
       queryClient.invalidateQueries({ queryKey: ["myCompanies"] });
-      queryClient.invalidateQueries({ queryKey: ["employerDashboard"] });
-      setSuccessMessage("Company profile updated successfully!");
-      setTimeout(() => setSuccessMessage(""), 3500);
+      if (data.data?.requires_reverification) {
+        toast.info("Sensitive fields modified. Company status set to PENDING for re-verification.");
+      } else {
+        toast.success("Company profile updated successfully!");
+      }
       resetForm();
     },
     onError: (err: any) => {
       setFormError(err.response?.data?.message || "Failed to update company");
+    },
+  });
+
+  const resubmitMutation = useMutation({
+    mutationFn: async (payload: any) => {
+      if (!company?.id) throw new Error("No company");
+      const res = await api.post(`/companies/${company.id}/resubmit`, payload);
+      return res.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["currentEmployerCompany"] });
+      queryClient.invalidateQueries({ queryKey: ["myCompanies"] });
+      toast.success("Company resubmitted for verification!");
+      setResubmitModalOpen(false);
+    },
+    onError: (err: any) => {
+      toast.error(err.response?.data?.message || "Failed to resubmit");
     },
   });
 
@@ -136,404 +167,539 @@ export default function CompanyProfile() {
       country: country.trim() || "Cambodia",
       industry: industry.trim() || undefined,
       company_size: companySize || undefined,
+      business_registration_number: regNumber.trim() || undefined,
+      business_registration_doc_url: docUrl.trim() || undefined,
+      contact_person_name: contactName.trim() || undefined,
+      contact_person_position: contactPosition.trim() || undefined,
     };
 
-    if (editingCompany) {
-      updateMutation.mutate({ id: editingCompany.id, payload });
+    if (company) {
+      updateMutation.mutate(payload);
     } else {
       createMutation.mutate(payload);
     }
   };
 
-  const isSubmitting = createMutation.isPending || updateMutation.isPending;
+  const isNameOrRegChanged =
+    company &&
+    (name.trim() !== company.name ||
+      regNumber.trim() !== (company.business_registration_number || ""));
 
   return (
-    <div className="dashboard-container">
+    <div className="dashboard-content-wrap fade-in" style={{ padding: "1.75rem", maxWidth: "980px", margin: "0 auto" }}>
       {/* Header */}
-      <div className="dashboard-header" style={{ marginBottom: "1.5rem" }}>
+      <div className="dashboard-header-block" style={{ marginBottom: "1.5rem" }}>
         <div>
-          <h1 className="dashboard-title">Company Profile</h1>
-          <p className="dashboard-subtitle">
-            Manage your company information, brand presence, and hiring identity
+          <BackButton />
+          <h1 className="dashboard-title" style={{ fontSize: "1.625rem", fontWeight: 800, margin: "0.5rem 0 0.25rem" }}>
+            Company Profile
+          </h1>
+          <p className="dashboard-subtitle" style={{ fontSize: "0.875rem", color: "var(--color-text-secondary)", margin: 0 }}>
+            Manage organization credentials, business verification, and brand presentation.
           </p>
         </div>
-        <button onClick={openCreateModal} className="btn btn-primary" style={{ fontSize: "0.875rem" }}>
-          <Plus size={16} /> Register Another Company
-        </button>
+
+        {company && (
+          <button
+            type="button"
+            onClick={() => openEditModal(company)}
+            className="btn btn-primary"
+            style={{
+              fontWeight: 700,
+              fontSize: "0.8125rem",
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "0.4rem",
+              backgroundColor: "var(--color-primary, #ffe17c)",
+              color: "#111827",
+            }}
+          >
+            <Edit3 size={15} />
+            <span>Edit Profile</span>
+          </button>
+        )}
       </div>
 
-      {successMessage && (
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "0.5rem",
-            padding: "0.875rem 1rem",
-            backgroundColor: "var(--success-bg)",
-            color: "var(--success-text)",
-            borderRadius: "var(--radius-md)",
-            marginBottom: "1.5rem",
-            fontSize: "0.875rem",
-          }}
-        >
-          <CheckCircle2 size={16} />
-          <span>{successMessage}</span>
-        </div>
-      )}
-
-      {isLoading && (
+      {isLoading ? (
         <div style={{ textAlign: "center", padding: "4rem 1.5rem" }}>
-          <Loader2 className="animate-spin" size={24} style={{ color: "var(--primary)" }} />
-          <div style={{ marginTop: "0.5rem", color: "var(--text-muted)", fontSize: "0.875rem" }}>
-            Loading your company profile...
+          <Loader2 className="animate-spin" size={24} style={{ color: "var(--color-primary-text)", margin: "0 auto" }} />
+          <div style={{ marginTop: "0.5rem", color: "var(--color-text-muted)", fontSize: "0.875rem" }}>
+            Loading company profile...
           </div>
         </div>
-      )}
-
-      {error && (
+      ) : !company ? (
         <div
           style={{
-            padding: "1rem 1.25rem",
-            backgroundColor: "var(--danger-bg)",
-            color: "var(--danger-text)",
-            borderRadius: "var(--radius-lg)",
-            display: "flex",
-            alignItems: "center",
-            gap: "0.5rem",
-            marginBottom: "1.5rem",
+            background: "var(--color-surface)",
+            border: "1px solid var(--color-border)",
+            borderRadius: "16px",
+            padding: "3.5rem 1.5rem",
+            textAlign: "center",
           }}
         >
-          <AlertCircle size={18} />
-          <span>Failed to load company profiles. Please try again.</span>
-        </div>
-      )}
-
-      {/* No Company Registered Yet */}
-      {!isLoading && (!companies || companies.length === 0) && (
-        <div className="card" style={{ textAlign: "center", padding: "3.5rem 1.5rem", alignItems: "center" }}>
           <div
             style={{
-              width: "64px",
-              height: "64px",
-              borderRadius: "50%",
-              backgroundColor: "var(--primary-bg)",
-              color: "var(--primary)",
+              width: "60px",
+              height: "60px",
+              borderRadius: "14px",
+              background: "rgba(255, 225, 124, 0.2)",
+              color: "#111827",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              marginBottom: "1rem",
+              margin: "0 auto 1.25rem",
             }}
           >
-            <Building2 size={32} />
+            <Building2 size={30} />
           </div>
-          <h3 style={{ margin: "0 0 0.5rem 0", fontSize: "1.25rem", color: "var(--text-main)" }}>
-            No Company Registered Yet
+          <h3 style={{ fontSize: "1.25rem", fontWeight: 800, margin: "0 0 0.5rem" }}>
+            Register Your Company
           </h3>
-          <p style={{ margin: "0 0 1.5rem 0", color: "var(--text-muted)", maxWidth: "450px", fontSize: "0.875rem" }}>
-            To post jobs and receive applicants on Nectar Hub, you must first register your business or organization profile.
+          <p style={{ color: "var(--color-text-secondary)", fontSize: "0.875rem", maxWidth: "420px", margin: "0 auto 1.5rem" }}>
+            Register your company details and business registration number to initiate verification and unlock recruitment tools.
           </p>
-          <button onClick={openCreateModal} className="btn btn-primary">
-            <Plus size={16} /> Register Your Company
+          <button
+            type="button"
+            onClick={openCreateModal}
+            className="btn btn-primary"
+            style={{ fontWeight: 700 }}
+          >
+            <Plus size={16} /> Register Company
           </button>
         </div>
-      )}
-
-      {/* Companies List */}
-      {!isLoading && companies && companies.length > 0 && (
+      ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>
-          {companies.map((comp) => (
-            <div key={comp.id} className="card">
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "1.25rem" }}>
-                <div style={{ display: "flex", gap: "1.25rem", alignItems: "flex-start" }}>
-                  {/* Company Logo or Initials */}
-                  <div
-                    style={{
-                      width: "72px",
-                      height: "72px",
-                      borderRadius: "var(--radius-md)",
-                      backgroundColor: "var(--primary-bg)",
-                      color: "var(--primary)",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      fontWeight: 700,
-                      fontSize: "1.5rem",
-                      overflow: "hidden",
-                      border: "1px solid var(--border-color)",
-                      flexShrink: 0,
-                    }}
-                  >
-                    {comp.logo_url ? (
-                      <img src={comp.logo_url} alt={comp.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-                    ) : (
-                      comp.name.slice(0, 2).toUpperCase()
-                    )}
-                  </div>
-
-                  <div>
-                    <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", flexWrap: "wrap" }}>
-                      <h2 style={{ margin: 0, fontSize: "1.375rem", fontWeight: 700, color: "var(--text-main)" }}>
-                        {comp.name}
-                      </h2>
-                      {comp.status && (
-                        <span
-                          style={{
-                            fontSize: "0.6875rem",
-                            fontWeight: 600,
-                            padding: "0.15rem 0.5rem",
-                            borderRadius: "9999px",
-                            backgroundColor: comp.status === "ACTIVE" ? "rgba(255, 225, 124, 0.12)" : "rgba(245, 158, 11, 0.12)",
-                            color: comp.status === "ACTIVE" ? "var(--color-primary-text)" : "#b45309",
-                            border: `1px solid ${comp.status === "ACTIVE" ? "rgba(255, 225, 124, 0.3)" : "rgba(245, 158, 11, 0.3)"}`,
-                          }}
-                        >
-                          {comp.status}
-                        </span>
-                      )}
-                    </div>
-
-                    <div style={{ fontSize: "0.875rem", color: "var(--primary)", fontWeight: 500, marginTop: "0.2rem" }}>
-                      {comp.industry || "General Industry"}
-                    </div>
-
-                    <div style={{ display: "flex", alignItems: "center", gap: "1.25rem", flexWrap: "wrap", marginTop: "0.75rem", fontSize: "0.8125rem", color: "var(--text-muted)" }}>
-                      {(comp.city || comp.country) && (
-                        <div style={{ display: "flex", alignItems: "center", gap: "0.3rem" }}>
-                          <MapPin size={13} />
-                          <span>{[comp.city, comp.country].filter(Boolean).join(", ")}</span>
-                        </div>
-                      )}
-                      {comp.website && (
-                        <a
-                          href={comp.website}
-                          target="_blank"
-                          rel="noreferrer"
-                          style={{ display: "flex", alignItems: "center", gap: "0.3rem", color: "var(--primary)", textDecoration: "none" }}
-                        >
-                          <Globe size={13} />
-                          <span>{comp.website.replace(/^https?:\/\//, "")}</span>
-                          <ExternalLink size={11} />
-                        </a>
-                      )}
-                      {comp.email && (
-                        <div style={{ display: "flex", alignItems: "center", gap: "0.3rem" }}>
-                          <Mail size={13} />
-                          <span>{comp.email}</span>
-                        </div>
-                      )}
-                      {comp.phone && (
-                        <div style={{ display: "flex", alignItems: "center", gap: "0.3rem" }}>
-                          <Phone size={13} />
-                          <span>{comp.phone}</span>
-                        </div>
-                      )}
-                      {comp.company_size && (
-                        <div style={{ display: "flex", alignItems: "center", gap: "0.3rem" }}>
-                          <Users size={13} />
-                          <span>{comp.company_size} Employees</span>
-                        </div>
-                      )}
-                    </div>
-                  </div>
+          {/* Status Alert Banner */}
+          <div
+            style={{
+              padding: "1.25rem 1.5rem",
+              borderRadius: "14px",
+              background:
+                company.status === "ACTIVE"
+                  ? "rgba(34, 197, 94, 0.08)"
+                  : company.status === "REJECTED"
+                  ? "rgba(239, 68, 68, 0.08)"
+                  : "rgba(245, 158, 11, 0.08)",
+              border: `1px solid ${
+                company.status === "ACTIVE"
+                  ? "rgba(34, 197, 94, 0.25)"
+                  : company.status === "REJECTED"
+                  ? "rgba(239, 68, 68, 0.25)"
+                  : "rgba(245, 158, 11, 0.25)"
+              }`,
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              flexWrap: "wrap",
+              gap: "1rem",
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", gap: "0.875rem" }}>
+              {company.status === "ACTIVE" ? (
+                <ShieldCheck size={24} style={{ color: "#16a34a" }} />
+              ) : company.status === "REJECTED" ? (
+                <AlertCircle size={24} style={{ color: "#dc2626" }} />
+              ) : (
+                <AlertTriangle size={24} style={{ color: "#d97706" }} />
+              )}
+              <div>
+                <strong style={{ fontSize: "0.9375rem" }}>
+                  Verification Status: {company.status}
+                </strong>
+                <div style={{ fontSize: "0.8125rem", color: "var(--color-text-secondary)", marginTop: "0.15rem" }}>
+                  {company.status === "ACTIVE" && "Your company is verified and in good standing across the Nectar Hub marketplace."}
+                  {company.status === "PENDING" && "Your profile was submitted for review. Recruitment tools will activate once approved."}
+                  {company.status === "REJECTED" && `Verification feedback: ${company.rejection_reason || "Details required update"}.`}
+                  {company.status === "SUSPENDED" && "Account suspended. Please contact platform administration."}
                 </div>
+              </div>
+            </div>
 
-                <button onClick={() => openEditModal(comp)} className="btn btn-secondary" style={{ fontSize: "0.8125rem" }}>
-                  <Edit3 size={15} /> Edit Profile
-                </button>
+            {company.status === "REJECTED" && (
+              <button
+                type="button"
+                onClick={() => setResubmitModalOpen(true)}
+                className="btn btn-primary"
+                style={{ fontSize: "0.8125rem", padding: "0.4rem 0.85rem", fontWeight: 700 }}
+              >
+                <Send size={14} />
+                <span>Resubmit Now</span>
+              </button>
+            )}
+          </div>
+
+          {/* Profile Overview Card */}
+          <div
+            style={{
+              background: "var(--color-surface)",
+              border: "1px solid var(--color-border)",
+              borderRadius: "14px",
+              padding: "1.75rem",
+            }}
+          >
+            <div style={{ display: "flex", gap: "1.25rem", alignItems: "flex-start", marginBottom: "1.5rem" }}>
+              <div
+                style={{
+                  width: "64px",
+                  height: "64px",
+                  borderRadius: "12px",
+                  background: "var(--color-bg-secondary, rgba(0,0,0,0.04))",
+                  border: "1px solid var(--color-border)",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  fontSize: "1.5rem",
+                  fontWeight: 800,
+                  flexShrink: 0,
+                }}
+              >
+                {company.name.charAt(0).toUpperCase()}
               </div>
 
-              {comp.description && (
-                <div style={{ marginTop: "1.25rem", paddingTop: "1.25rem", borderTop: "1px solid var(--border-color)" }}>
-                  <h4 style={{ margin: "0 0 0.5rem 0", fontSize: "0.8125rem", fontWeight: 600, color: "var(--text-muted)", textTransform: "uppercase" }}>
-                    About Company
-                  </h4>
-                  <p style={{ margin: 0, fontSize: "0.875rem", lineHeight: 1.6, color: "var(--text-main)", whiteSpace: "pre-line" }}>
-                    {comp.description}
-                  </p>
+              <div>
+                <h2 style={{ fontSize: "1.375rem", fontWeight: 800, margin: "0 0 0.35rem" }}>
+                  {company.name}
+                </h2>
+                <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", fontSize: "0.8125rem", color: "var(--color-text-secondary)", flexWrap: "wrap" }}>
+                  <span>{company.industry || "General Industry"}</span>
+                  <span>•</span>
+                  <span>{company.city ? `${company.city}, ` : ""}{company.country || "Cambodia"}</span>
+                  <span>•</span>
+                  <span>{company.company_size || "11-50"} Employees</span>
+                </div>
+              </div>
+            </div>
+
+            {company.description && (
+              <p style={{ fontSize: "0.9375rem", lineHeight: 1.6, color: "var(--color-text-primary)", margin: "0 0 1.5rem" }}>
+                {company.description}
+              </p>
+            )}
+
+            {/* Business Registration Details Grid */}
+            <div
+              style={{
+                borderTop: "1px solid var(--color-border)",
+                paddingTop: "1.25rem",
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+                gap: "1.25rem",
+                fontSize: "0.875rem",
+              }}
+            >
+              <div>
+                <div style={{ fontSize: "0.75rem", color: "var(--color-text-muted)", marginBottom: "0.25rem" }}>
+                  Registration / Tax ID
+                </div>
+                <div style={{ fontWeight: 700 }}>
+                  {company.business_registration_number || "Not specified"}
+                </div>
+              </div>
+
+              <div>
+                <div style={{ fontSize: "0.75rem", color: "var(--color-text-muted)", marginBottom: "0.25rem" }}>
+                  Primary Contact Person
+                </div>
+                <div style={{ fontWeight: 700 }}>
+                  {company.contact_person_name
+                    ? `${company.contact_person_name} (${company.contact_person_position || "Contact"})`
+                    : "Not specified"}
+                </div>
+              </div>
+
+              <div>
+                <div style={{ fontSize: "0.75rem", color: "var(--color-text-muted)", marginBottom: "0.25rem" }}>
+                  Official Email & Phone
+                </div>
+                <div style={{ fontWeight: 600 }}>
+                  {company.email || "No email"} • {company.phone || "No phone"}
+                </div>
+              </div>
+
+              {company.website && (
+                <div>
+                  <div style={{ fontSize: "0.75rem", color: "var(--color-text-muted)", marginBottom: "0.25rem" }}>
+                    Company Website
+                  </div>
+                  <a
+                    href={company.website}
+                    target="_blank"
+                    rel="noreferrer"
+                    style={{ color: "var(--color-primary-text)", fontWeight: 700, textDecoration: "none", display: "inline-flex", alignItems: "center", gap: "0.25rem" }}
+                  >
+                    <span>{company.website.replace(/^https?:\/\//, "")}</span>
+                    <ExternalLink size={12} />
+                  </a>
+                </div>
+              )}
+
+              {company.business_registration_doc_url && (
+                <div>
+                  <div style={{ fontSize: "0.75rem", color: "var(--color-text-muted)", marginBottom: "0.25rem" }}>
+                    Registration Document
+                  </div>
+                  <a
+                    href={company.business_registration_doc_url}
+                    target="_blank"
+                    rel="noreferrer"
+                    style={{ color: "var(--color-primary-text)", fontWeight: 700, textDecoration: "none", display: "inline-flex", alignItems: "center", gap: "0.25rem" }}
+                  >
+                    <span>View Official Document</span>
+                    <ExternalLink size={12} />
+                  </a>
                 </div>
               )}
             </div>
-          ))}
+          </div>
         </div>
       )}
 
-      {/* Create / Edit Company Modal */}
+      {/* Edit / Create Company Modal */}
       {modalOpen && (
-        <div className="modal-overlay">
-          <div className="modal-content" style={{ maxWidth: "600px" }}>
-            <div className="modal-header">
-              <h3 className="modal-title">
-                {editingCompany ? "Edit Company Profile" : "Register Company"}
-              </h3>
-              <button onClick={resetForm} className="modal-close" aria-label="Close dialog">
-                <X size={18} />
+        <Modal
+          isOpen={modalOpen}
+          onClose={() => setModalOpen(false)}
+          title={company ? "Edit Company Profile" : "Register Company Profile"}
+        >
+          <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "1rem", padding: "0.5rem 0" }}>
+            {/* Warning if name or reg number being edited on existing company */}
+            {company && (
+              <div
+                style={{
+                  padding: "0.75rem 1rem",
+                  borderRadius: "8px",
+                  background: "rgba(245, 158, 11, 0.1)",
+                  border: "1px solid rgba(245, 158, 11, 0.3)",
+                  color: "#d97706",
+                  fontSize: "0.8125rem",
+                  lineHeight: 1.4,
+                }}
+              >
+                <strong>Important:</strong> Changing legal company name or business registration number will reset company status to <strong>PENDING</strong> and require Super Admin re-verification.
+              </div>
+            )}
+
+            {formError && (
+              <div style={{ padding: "0.6rem 0.8rem", borderRadius: "6px", background: "rgba(239, 68, 68, 0.1)", color: "#dc2626", fontSize: "0.8125rem" }}>
+                {formError}
+              </div>
+            )}
+
+            <div>
+              <label style={{ display: "block", fontSize: "0.8125rem", fontWeight: 700, marginBottom: "0.3rem" }}>
+                Company Name *
+              </label>
+              <input
+                type="text"
+                className="input"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                required
+                style={{ width: "100%", height: "38px" }}
+              />
+            </div>
+
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem" }}>
+              <div>
+                <label style={{ display: "block", fontSize: "0.8125rem", fontWeight: 700, marginBottom: "0.3rem" }}>
+                  Business Registration ID *
+                </label>
+                <input
+                  type="text"
+                  className="input"
+                  value={regNumber}
+                  onChange={(e) => setRegNumber(e.target.value)}
+                  placeholder="e.g. B-012345678"
+                  style={{ width: "100%", height: "38px" }}
+                />
+              </div>
+
+              <div>
+                <label style={{ display: "block", fontSize: "0.8125rem", fontWeight: 700, marginBottom: "0.3rem" }}>
+                  Industry
+                </label>
+                <input
+                  type="text"
+                  className="input"
+                  value={industry}
+                  onChange={(e) => setIndustry(e.target.value)}
+                  placeholder="e.g. Technology, Finance"
+                  style={{ width: "100%", height: "38px" }}
+                />
+              </div>
+            </div>
+
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem" }}>
+              <div>
+                <label style={{ display: "block", fontSize: "0.8125rem", fontWeight: 700, marginBottom: "0.3rem" }}>
+                  City
+                </label>
+                <input
+                  type="text"
+                  className="input"
+                  value={city}
+                  onChange={(e) => setCity(e.target.value)}
+                  placeholder="e.g. Phnom Penh"
+                  style={{ width: "100%", height: "38px" }}
+                />
+              </div>
+              <div>
+                <label style={{ display: "block", fontSize: "0.8125rem", fontWeight: 700, marginBottom: "0.3rem" }}>
+                  Country
+                </label>
+                <input
+                  type="text"
+                  className="input"
+                  value={country}
+                  onChange={(e) => setCountry(e.target.value)}
+                  style={{ width: "100%", height: "38px" }}
+                />
+              </div>
+            </div>
+
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem" }}>
+              <div>
+                <label style={{ display: "block", fontSize: "0.8125rem", fontWeight: 700, marginBottom: "0.3rem" }}>
+                  Contact Person Name
+                </label>
+                <input
+                  type="text"
+                  className="input"
+                  value={contactName}
+                  onChange={(e) => setContactName(e.target.value)}
+                  style={{ width: "100%", height: "38px" }}
+                />
+              </div>
+              <div>
+                <label style={{ display: "block", fontSize: "0.8125rem", fontWeight: 700, marginBottom: "0.3rem" }}>
+                  Contact Person Position
+                </label>
+                <input
+                  type="text"
+                  className="input"
+                  value={contactPosition}
+                  onChange={(e) => setContactPosition(e.target.value)}
+                  placeholder="e.g. Head of Talent"
+                  style={{ width: "100%", height: "38px" }}
+                />
+              </div>
+            </div>
+
+            <div>
+              <label style={{ display: "block", fontSize: "0.8125rem", fontWeight: 700, marginBottom: "0.3rem" }}>
+                Company Website
+              </label>
+              <input
+                type="url"
+                className="input"
+                value={website}
+                onChange={(e) => setWebsite(e.target.value)}
+                placeholder="https://..."
+                style={{ width: "100%", height: "38px" }}
+              />
+            </div>
+
+            <div>
+              <label style={{ display: "block", fontSize: "0.8125rem", fontWeight: 700, marginBottom: "0.3rem" }}>
+                Company Description
+              </label>
+              <textarea
+                className="input"
+                rows={3}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                style={{ width: "100%", padding: "0.5rem", fontSize: "0.8125rem" }}
+              />
+            </div>
+
+            <div style={{ display: "flex", justifyContent: "flex-end", gap: "0.75rem", marginTop: "0.5rem" }}>
+              <button
+                type="button"
+                onClick={() => setModalOpen(false)}
+                className="btn btn-secondary"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="btn btn-primary"
+                disabled={updateMutation.isPending || createMutation.isPending}
+                style={{ fontWeight: 700 }}
+              >
+                {updateMutation.isPending || createMutation.isPending ? "Saving..." : "Save Company"}
               </button>
             </div>
-            <form onSubmit={handleSubmit}>
-              <div className="modal-body">
-                {formError && (
-                  <div
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "0.5rem",
-                      padding: "0.75rem 1rem",
-                      backgroundColor: "var(--color-danger-soft)",
-                      color: "var(--color-danger-text)",
-                      borderRadius: "var(--radius-md)",
-                      fontSize: "0.8125rem",
-                      marginBottom: "1.25rem",
-                      border: "1px solid rgba(239, 68, 68, 0.2)",
-                    }}
-                  >
-                    <AlertCircle size={16} />
-                    <span>{formError}</span>
-                  </div>
-                )}
+          </form>
+        </Modal>
+      )}
 
-                <div className="form-group" style={{ marginBottom: "1rem" }}>
-                  <label className="form-label">
-                    Company Name <span className="required">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="e.g. Acme Innovations Co., Ltd"
-                    className="input-field"
-                    style={{ width: "100%" }}
-                    autoFocus
-                  />
-                </div>
-
-                <div className="form-grid two-cols" style={{ marginBottom: "1rem" }}>
-                  <div className="form-group">
-                    <label className="form-label">Industry</label>
-                    <input
-                      type="text"
-                      value={industry}
-                      onChange={(e) => setIndustry(e.target.value)}
-                      placeholder="e.g. Software, Banking, Education"
-                      className="input-field"
-                      style={{ width: "100%" }}
-                    />
-                  </div>
-                  <div className="form-group">
-                    <label className="form-label">Company Size</label>
-                    <select
-                      value={companySize}
-                      onChange={(e) => setCompanySize(e.target.value as CompanySize)}
-                      className="form-select"
-                      style={{ width: "100%" }}
-                    >
-                      {COMPANY_SIZES.map((sz) => (
-                        <option key={sz} value={sz}>
-                          {sz} employees
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-
-                <div className="form-grid two-cols" style={{ marginBottom: "1rem" }}>
-                  <div className="form-group">
-                    <label className="form-label">Website URL</label>
-                    <input
-                      type="url"
-                      value={website}
-                      onChange={(e) => setWebsite(e.target.value)}
-                      placeholder="https://example.com"
-                      className="input-field"
-                      style={{ width: "100%" }}
-                    />
-                  </div>
-                  <div className="form-group">
-                    <label className="form-label">Company Email</label>
-                    <input
-                      type="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="hr@example.com"
-                      className="input-field"
-                      style={{ width: "100%" }}
-                    />
-                  </div>
-                </div>
-
-                <div className="form-grid two-cols" style={{ marginBottom: "1rem" }}>
-                  <div className="form-group">
-                    <label className="form-label">Phone Number</label>
-                    <input
-                      type="tel"
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      placeholder="+855 23 123 456"
-                      className="input-field"
-                      style={{ width: "100%" }}
-                    />
-                  </div>
-                  <div className="form-group">
-                    <label className="form-label">City</label>
-                    <input
-                      type="text"
-                      value={city}
-                      onChange={(e) => setCity(e.target.value)}
-                      placeholder="Phnom Penh"
-                      className="input-field"
-                      style={{ width: "100%" }}
-                    />
-                  </div>
-                </div>
-
-                <div className="form-grid two-cols" style={{ marginBottom: "1rem" }}>
-                  <div className="form-group">
-                    <label className="form-label">Street Address</label>
-                    <input
-                      type="text"
-                      value={address}
-                      onChange={(e) => setAddress(e.target.value)}
-                      placeholder="Monivong Blvd, Daun Penh"
-                      className="input-field"
-                      style={{ width: "100%" }}
-                    />
-                  </div>
-                  <div className="form-group">
-                    <label className="form-label">Country</label>
-                    <input
-                      type="text"
-                      value={country}
-                      onChange={(e) => setCountry(e.target.value)}
-                      placeholder="Cambodia"
-                      className="input-field"
-                      style={{ width: "100%" }}
-                    />
-                  </div>
-                </div>
-
-                <div className="form-group">
-                  <label className="form-label">About Company / Description</label>
-                  <textarea
-                    value={description}
-                    onChange={(e) => setDescription(e.target.value)}
-                    placeholder="Tell candidates about your company culture, mission, and growth story..."
-                    className="input-field"
-                    rows={4}
-                    style={{ width: "100%", resize: "vertical" }}
-                  />
-                </div>
+      {/* Resubmit Verification Modal */}
+      {resubmitModalOpen && (
+        <Modal
+          isOpen={resubmitModalOpen}
+          onClose={() => setResubmitModalOpen(false)}
+          title="Resubmit Verification"
+        >
+          <div style={{ padding: "0.5rem 0" }}>
+            <p style={{ fontSize: "0.875rem", color: "var(--color-text-secondary)", marginBottom: "1rem" }}>
+              Update your legal registration number or attach proof documents to request re-evaluation from Super Admin.
+            </p>
+            <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem", marginBottom: "1.25rem" }}>
+              <div>
+                <label style={{ display: "block", fontSize: "0.8125rem", fontWeight: 700, marginBottom: "0.3rem" }}>
+                  Registration Number *
+                </label>
+                <input
+                  type="text"
+                  className="input"
+                  defaultValue={company?.business_registration_number || ""}
+                  id="resubmitRegNumber"
+                  style={{ width: "100%", height: "38px" }}
+                />
               </div>
 
-              <div className="modal-footer">
-                <button type="button" onClick={resetForm} className="btn btn-secondary">
-                  Cancel
-                </button>
-                <button type="submit" disabled={isSubmitting} className="btn btn-primary">
-                  {isSubmitting ? "Saving..." : editingCompany ? "Save Changes" : "Register Company"}
-                </button>
+              <div>
+                <label style={{ display: "block", fontSize: "0.8125rem", fontWeight: 700, marginBottom: "0.3rem" }}>
+                  Document URL
+                </label>
+                <input
+                  type="url"
+                  className="input"
+                  defaultValue={company?.business_registration_doc_url || ""}
+                  id="resubmitDocUrl"
+                  placeholder="https://..."
+                  style={{ width: "100%", height: "38px" }}
+                />
               </div>
-            </form>
+            </div>
+
+            <div style={{ display: "flex", justifyContent: "flex-end", gap: "0.75rem" }}>
+              <button
+                type="button"
+                onClick={() => setResubmitModalOpen(false)}
+                className="btn btn-secondary"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const regEl = document.getElementById("resubmitRegNumber") as HTMLInputElement;
+                  const docEl = document.getElementById("resubmitDocUrl") as HTMLInputElement;
+                  resubmitMutation.mutate({
+                    business_registration_number: regEl.value,
+                    business_registration_doc_url: docEl.value || undefined,
+                  });
+                }}
+                className="btn btn-primary"
+                disabled={resubmitMutation.isPending}
+                style={{ fontWeight: 700 }}
+              >
+                {resubmitMutation.isPending ? "Submitting..." : "Resubmit for Review"}
+              </button>
+            </div>
           </div>
-        </div>
+        </Modal>
       )}
     </div>
   );

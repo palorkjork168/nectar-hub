@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import api from "../../services/api";
-import type { GetJobsResponse, Job } from "../../types/job";
+import type { GetJobsResponse } from "../../types/job";
 import EmptyState from "../../components/common/EmptyState";
 import {
   Briefcase,
@@ -15,18 +15,19 @@ import {
 import FluxHeroSection from "../../components/public/FluxHeroSection";
 import FluxServices from "../../components/public/FluxServices";
 import FluxFinalCta from "../../components/public/FluxFinalCta";
+import FluxPartnerRibbon from "../../components/public/FluxPartnerRibbon";
+import FluxTestimonials from "../../components/public/FluxTestimonials";
 import FeaturedRoleSpotlight from "../../components/public/FeaturedRoleSpotlight";
-import { useWebsiteMotion, splitWords } from "../../hooks/useScrollReveal";
+import { splitWords } from "../../hooks/useScrollReveal";
+import "../../styles/home-sections.css";
 
 export default function Home() {
-  useWebsiteMotion();
-
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["featured-jobs"],
     queryFn: async () => {
       const response = await api.get<GetJobsResponse>("/jobs", {
         params: {
-          limit: 8,
+          limit: 24,
           sort_by: "created_at",
           sort_order: "desc",
         },
@@ -36,11 +37,11 @@ export default function Home() {
   });
 
   return (
-    <div className="flux-page-root" style={{ width: "100%", overflowX: "hidden" }}>
+    <div className="flux-page-root home-page" style={{ width: "100%", overflowX: "hidden" }}>
       {/* ====================================================================
           1. INTRODUCE US (HERO & CORE MISSION)
           ==================================================================== */}
-      <FluxHeroSection />
+      <FluxHeroSection jobs={data} />
 
       {/* ====================================================================
           2. OUR JOBS (FEATURED OPPORTUNITIES)
@@ -131,13 +132,12 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ====================================================================
-          3. OUR SERVICES (CORE CAPABILITIES & PILLARS)
-          ==================================================================== */}
+      <FluxPartnerRibbon />
       <FluxServices />
+      <FluxTestimonials />
 
       {/* ====================================================================
-          4. START / BEGIN SECTION (FINAL CTA)
+          4. START / BEGIN SECTION (FINAL CTA & LAPTOP SHOWCASE)
           ==================================================================== */}
       <FluxFinalCta />
 

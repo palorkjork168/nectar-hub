@@ -27,6 +27,10 @@ const AuditLog = require("./AuditLog");
 const AttendanceCorrectionRequest = require("./AttendanceCorrectionRequest");
 const CompanyLocation = require("./CompanyLocation");
 const ShiftAssignment = require("./ShiftAssignment");
+const Category = require("./Category");
+const ModerationReport = require("./ModerationReport");
+const PlatformSetting = require("./PlatformSetting");
+const Message = require("./Message");
 
 // User Role Many-to-Many
 User.belongsToMany(Role, {
@@ -505,6 +509,49 @@ ShiftAssignment.belongsTo(WorkSchedule, {
   as: "workSchedule",
 });
 
+
+// Application Message Associations
+Application.hasMany(Message, {
+  foreignKey: "application_id",
+  as: "messages",
+});
+
+Message.belongsTo(Application, {
+  foreignKey: "application_id",
+  as: "application",
+});
+
+User.hasMany(Message, {
+  foreignKey: "sender_id",
+  as: "sentMessages",
+});
+
+Message.belongsTo(User, {
+  foreignKey: "sender_id",
+  as: "sender",
+});
+
+User.hasMany(Message, {
+  foreignKey: "recipient_id",
+  as: "receivedMessages",
+});
+
+Message.belongsTo(User, {
+  foreignKey: "recipient_id",
+  as: "recipient",
+});
+
+// Job Category Association
+Job.belongsTo(Category, {
+  foreignKey: "category_id",
+  as: "category",
+});
+
+Category.hasMany(Job, {
+  foreignKey: "category_id",
+  as: "jobs",
+});
+
 module.exports = {
   User,
   Role,
@@ -535,5 +582,9 @@ module.exports = {
   AttendanceCorrectionRequest,
   CompanyLocation,
   ShiftAssignment,
+  Category,
+  ModerationReport,
+  PlatformSetting,
+  Message,
 };
 

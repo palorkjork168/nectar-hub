@@ -137,7 +137,7 @@ const getMe = async (req, res) => {
           last_name: user.last_name,
           email: user.email,
           phone: user.phone,
-          avatar_url: user.avatar_url,
+          avatar_url: user.avatar_url || user.UserProfile?.avatar_url || null,
           status: user.status,
           roles: user.Roles ? user.Roles.map((r) => r.name) : [],
           permissions,
@@ -183,10 +183,43 @@ const changePassword = async (req, res) => {
   }
 };
 
+/**
+ * Logout controller:
+ * Explicitly revokes active user tokens by incrementing token_version.
+ * NOTE: As per system architecture, this currently invalidates all active sessions for this account across devices.
+ */
+const logout = async (req, res) => {
+  try {
+    if (req.user) {
+      await req.user.increment("token_version");
+
+      auditService.recordAuditEvent({
+        req,
+        actorUserId: req.user.id,
+        action: "LOGOUT",
+        entityType: "AUTH",
+        entityId: req.user.id,
+        description: `User ${req.user.email} logged out (session revoked across devices)`,
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "Logged out successfully",
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Logout failed: " + error.message,
+    });
+  }
+};
+
 module.exports = {
   register,
   login,
   getMe,
   changePassword,
+  logout,
 };
 

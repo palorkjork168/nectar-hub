@@ -45,4 +45,11 @@ router.get(
   analyticsController.exportCompanyAttendance
 );
 
+// 6. Export Recruitment Report (Aggregated CSV)
+router.get(
+  "/company/:companyId/recruitment/export",
+  requireCompanyPermission("analytics.company.view"),
+  analyticsController.exportCompanyRecruitment
+);
+
 module.exports = router;

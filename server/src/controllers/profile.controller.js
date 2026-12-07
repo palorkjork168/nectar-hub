@@ -128,6 +128,20 @@ const deleteSkill = async (
 // EDUCATION
 // ==========================================
 
+
+const syncSkills = async (req, res, next) => {
+  try {
+    const skills = await profileService.syncSkills(req.user.id, req.body.skills);
+    res.status(200).json({
+      success: true,
+      message: "Skills updated successfully!",
+      data: { skills },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 const createEducation = async (
   req,
   res,
@@ -318,6 +332,50 @@ const uploadResume = async (
   }
 };
 
+const generateResumeTicket = async (req, res, next) => {
+  try {
+    const { generateDownloadTicket } = require("../utils/downloadTicket");
+    const ticket = generateDownloadTicket({
+      userId: req.user.id,
+      resourceType: "profile_resume",
+      resourceId: req.user.id,
+      expiresInSeconds: 60,
+    });
+    res.status(200).json({
+      success: true,
+      message: "Resume download ticket generated successfully",
+      data: { ticket },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const downloadResume = async (req, res, next) => {
+  try {
+    const cloudinary = require("../config/cloudinary");
+    const { UserProfile } = require("../models");
+    const profile = await UserProfile.findOne({ where: { user_id: req.user.id } });
+    if (!profile || !profile.resume_url) {
+      return res.status(404).json({ success: false, message: "No resume uploaded" });
+    }
+    const targetUrl = profile.resume_url;
+    if (targetUrl.includes("cloudinary.com") || targetUrl.includes("sakol-universe/resumes")) {
+      const match = targetUrl.match(/sakol-universe\/resumes\/[^/?#]+/);
+      const publicId = match ? match[0] : (profile.resume_public_id || "sakol-universe/resumes/resume");
+      const signedUrl = cloudinary.utils.private_download_url(publicId, "pdf", {
+        resource_type: "raw",
+        type: "authenticated",
+        expires_at: Math.floor(Date.now() / 1000) + 900,
+      });
+      return res.redirect(signedUrl);
+    }
+    return res.redirect(targetUrl);
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   getMyProfile,
   updateMyProfile,
@@ -325,6 +383,7 @@ module.exports = {
   createSkill,
   updateSkill,
   deleteSkill,
+  syncSkills,
 
   createEducation,
   updateEducation,
@@ -336,4 +395,6 @@ module.exports = {
 
   uploadAvatar,
   uploadResume,
+  downloadResume,
+  generateResumeTicket,
 };

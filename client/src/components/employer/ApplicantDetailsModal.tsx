@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import api from "../../services/api";
+import api, { openSecureCV } from "../../services/api";
 import type { ApplicationStatus } from "../../types/profile";
 import {
   X,
@@ -428,17 +428,26 @@ export default function ApplicantDetailsModal({
                 </div>
 
                 {resumeUrl && (
-                  <a
-                    href={resumeUrl}
-                    target="_blank"
-                    rel="noreferrer"
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      if (application?.id) {
+                        try {
+                          await openSecureCV(application.id);
+                        } catch (err) {
+                          console.error("Failed to open secure CV:", err);
+                        }
+                      } else {
+                        window.open(resumeUrl, "_blank", "noopener,noreferrer");
+                      }
+                    }}
                     className="btn btn-primary"
-                    style={{ fontSize: "0.8125rem", padding: "0.4rem 0.8rem", gap: "0.35rem" }}
+                    style={{ fontSize: "0.8125rem", padding: "0.4rem 0.8rem", gap: "0.35rem", cursor: "pointer" }}
                   >
                     <FileText size={15} />
                     <span>View Resume (PDF)</span>
                     <ExternalLink size={12} />
-                  </a>
+                  </button>
                 )}
               </div>
 

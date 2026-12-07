@@ -85,6 +85,34 @@ const updateJob = async (req, res, next) => {
   }
 };
 
+const updateJobStatus = async (req, res, next) => {
+  try {
+    const { status } = req.body;
+    if (!status) {
+      return res.status(400).json({
+        success: false,
+        message: "Status is required",
+      });
+    }
+
+    const job = await jobService.updateJobStatus(
+      req.params.id,
+      req.user,
+      status
+    );
+
+    res.status(200).json({
+      success: true,
+      message: `Job status updated to ${status}`,
+      data: {
+        job,
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 const deleteJob = async (req, res, next) => {
   try {
     await jobService.deleteJob(
@@ -103,7 +131,7 @@ const deleteJob = async (req, res, next) => {
 
 const getMyJobs = async (req, res, next) => {
   try {
-    const jobs = await jobService.getMyJobs(req.user);
+    const jobs = await jobService.getMyJobs(req.user, req.query);
 
     res.status(200).json({
       success: true,
@@ -121,6 +149,7 @@ module.exports = {
   getJobs,
   getJobById,
   updateJob,
+  updateJobStatus,
   deleteJob,
   getMyJobs,
 };

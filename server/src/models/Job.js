@@ -15,9 +15,19 @@ const Job = sequelize.define(
       allowNull: false,
     },
 
+    category_id: {
+      type: DataTypes.UUID,
+      allowNull: true,
+    },
+
     title: {
       type: DataTypes.STRING,
       allowNull: false,
+    },
+
+    department: {
+      type: DataTypes.STRING,
+      allowNull: true,
     },
 
     description: {
@@ -46,6 +56,12 @@ const Job = sequelize.define(
       allowNull: false,
     },
 
+    workplace_type: {
+      type: DataTypes.STRING,
+      allowNull: false,
+      defaultValue: "ON_SITE", // 'ON_SITE', 'REMOTE', 'HYBRID'
+    },
+
     experience_level: {
       type: DataTypes.ENUM(
         "ENTRY",
@@ -55,6 +71,11 @@ const Job = sequelize.define(
         "LEAD"
       ),
       allowNull: true,
+    },
+
+    salary_type: {
+      type: DataTypes.STRING,
+      defaultValue: "RANGE", // 'FIXED', 'RANGE', 'NEGOTIABLE'
     },
 
     salary_min: {
@@ -72,6 +93,21 @@ const Job = sequelize.define(
       defaultValue: "USD",
     },
 
+    pay_period: {
+      type: DataTypes.STRING,
+      defaultValue: "MONTHLY", // 'MONTHLY', 'YEARLY', 'HOURLY'
+    },
+
+    is_salary_visible: {
+      type: DataTypes.BOOLEAN,
+      defaultValue: true,
+    },
+
+    vacancy_count: {
+      type: DataTypes.INTEGER,
+      defaultValue: 1,
+    },
+
     location: {
       type: DataTypes.STRING,
       allowNull: false,
@@ -80,6 +116,23 @@ const Job = sequelize.define(
     is_remote: {
       type: DataTypes.BOOLEAN,
       defaultValue: false,
+    },
+
+    benefits: {
+      type: DataTypes.JSONB,
+      defaultValue: [],
+    },
+
+    application_requirements: {
+      type: DataTypes.JSONB,
+      defaultValue: {
+        req_cv: true,
+        req_cover_letter: false,
+        req_expected_salary: false,
+        req_experience_years: false,
+        req_education: false,
+        req_portfolio: false,
+      },
     },
 
     application_deadline: {
@@ -91,15 +144,23 @@ const Job = sequelize.define(
       type: DataTypes.ENUM(
         "DRAFT",
         "PUBLISHED",
-        "CLOSED"
+        "PAUSED",
+        "CLOSED",
+        "ARCHIVED"
       ),
       defaultValue: "DRAFT",
+    },
+
+    deleted_at: {
+      type: DataTypes.DATE,
+      allowNull: true,
     },
   },
   {
     tableName: "jobs",
     timestamps: true,
     underscored: true,
+    paranoid: false, // We handle deleted_at soft delete
   }
 );
 

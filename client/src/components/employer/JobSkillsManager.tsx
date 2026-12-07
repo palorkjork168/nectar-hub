@@ -2,15 +2,22 @@ import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "../../services/api";
 import type { JobSkill, GetJobSkillsResponse } from "../../types/job";
-import { Plus, Trash2, Tag, Loader2, AlertCircle } from "lucide-react";
+import { Plus, Trash2, Tag, Loader2, AlertCircle, X } from "lucide-react";
 import { useToast } from "../../contexts/ToastContext";
 
 interface JobSkillsManagerProps {
   jobId: string;
   readonly?: boolean;
+  jobTitle?: string;
+  onClose?: () => void;
 }
 
-export default function JobSkillsManager({ jobId, readonly = false }: JobSkillsManagerProps) {
+export default function JobSkillsManager({
+  jobId,
+  readonly = false,
+  jobTitle,
+  onClose,
+}: JobSkillsManagerProps) {
   const queryClient = useQueryClient();
   const toast = useToast();
   const [skillName, setSkillName] = useState("");
@@ -73,12 +80,23 @@ export default function JobSkillsManager({ jobId, readonly = false }: JobSkillsM
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem" }}>
         <div>
           <h3 style={{ margin: 0, fontSize: "1.0625rem", fontWeight: 600, color: "var(--text-main)" }}>
-            Job Skills & Competencies
+            Job Skills & Competencies {jobTitle ? `— ${jobTitle}` : ""}
           </h3>
           <p style={{ margin: "0.25rem 0 0 0", fontSize: "0.8125rem", color: "var(--text-muted)" }}>
-            Specify technical and functional skills. These powers candidate matching algorithms.
+            Specify technical and functional skills. These power candidate matching algorithms.
           </p>
         </div>
+        {onClose && (
+          <button
+            type="button"
+            onClick={onClose}
+            className="btn-icon"
+            style={{ padding: "0.35rem", cursor: "pointer" }}
+            aria-label="Close"
+          >
+            <X size={18} />
+          </button>
+        )}
       </div>
 
       {error && (

@@ -162,11 +162,80 @@ const hireApplicant = async (req, res, next) => {
   }
 };
 
+
+
+const getAllApplications = async (req, res, next) => {
+  try {
+    const applications = await applicationService.getAllApplications(req.user, req.query);
+    res.status(200).json({
+      success: true,
+      data: {
+        applications,
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const generateApplicationCVTicket = async (req, res, next) => {
+  try {
+    const ticket = await applicationService.generateApplicationCVTicket(
+      req.params.id,
+      req.user,
+      req
+    );
+    res.status(200).json({
+      success: true,
+      message: "Download ticket generated successfully",
+      data: { ticket },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const downloadApplicationCV = async (req, res, next) => {
+  try {
+    await applicationService.getApplicationCV(
+      req.params.id,
+      req.user,
+      req,
+      res
+    );
+  } catch (error) {
+    next(error);
+  }
+};
+
+const withdrawApplication = async (req, res, next) => {
+  try {
+    const application = await applicationService.withdrawApplication(
+      req.params.id,
+      req.user
+    );
+
+    res.status(200).json({
+      success: true,
+      message: "Application withdrawn successfully",
+      data: {
+        application,
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   applyForJob,
   getMyApplications,
   getJobApplications,
+  getAllApplications,
   updateApplicationStatus,
+  withdrawApplication,
   getApplicantDetails,
   hireApplicant,
+  downloadApplicationCV,
+  generateApplicationCVTicket,
 };
