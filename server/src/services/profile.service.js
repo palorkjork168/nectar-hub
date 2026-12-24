@@ -379,6 +379,7 @@ const uploadResume = async (
       profile.resume_public_id,
       {
         resource_type: "raw",
+        type: "authenticated",
       }
     );
   }

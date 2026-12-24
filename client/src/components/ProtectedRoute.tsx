@@ -46,8 +46,9 @@ export default function ProtectedRoute({
     return <Navigate to="/" replace />;
   }
 
+  // Registering a company is what makes an account an employer
   if (requireEmployer && !isEmployer && !isAdmin) {
-    return <Navigate to="/" replace />;
+    return <Navigate to="/employer/company" replace />;
   }
 
   return <Outlet />;

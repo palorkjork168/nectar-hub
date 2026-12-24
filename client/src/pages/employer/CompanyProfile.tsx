@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "../../services/api";
+import { useAuth } from "../../contexts/AuthContext";
 import { useEmployerCompany } from "../../contexts/EmployerCompanyContext";
 import type { Company, GetMyCompaniesResponse, CompanySize } from "../../types/job";
 import {
@@ -31,6 +32,7 @@ export default function CompanyProfile() {
   const toast = useToast();
   const queryClient = useQueryClient();
   const { company, isApproved, isLoading } = useEmployerCompany();
+  const { refreshUser } = useAuth();
 
   const [modalOpen, setModalOpen] = useState(false);
   const [resubmitModalOpen, setResubmitModalOpen] = useState(false);
@@ -100,14 +102,16 @@ export default function CompanyProfile() {
       const res = await api.post("/companies", payload);
       return res.data;
     },
-    onSuccess: () => {
+    onSuccess: async () => {
+      // The server has just made this account an employer
+      await refreshUser();
       queryClient.invalidateQueries({ queryKey: ["currentEmployerCompany"] });
       queryClient.invalidateQueries({ queryKey: ["myCompanies"] });
       toast.success("Company registered. Submitted for verification.");
       resetForm();
     },
     onError: (err: any) => {
-      setFormError(err.response?.data?.message || "Failed to register company");
+      setFormError(err.response?.data?.errors?.[0]?.message || err.response?.data?.message || "Failed to register company");
     },
   });
 
@@ -120,7 +124,7 @@ export default function CompanyProfile() {
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["currentEmployerCompany"] });
       queryClient.invalidateQueries({ queryKey: ["myCompanies"] });
-      if (data.data?.requires_reverification) {
+      if (data.data?.requiresReVerification) {
         toast.info("Sensitive fields modified. Company status set to PENDING for re-verification.");
       } else {
         toast.success("Company profile updated successfully!");
@@ -128,7 +132,7 @@ export default function CompanyProfile() {
       resetForm();
     },
     onError: (err: any) => {
-      setFormError(err.response?.data?.message || "Failed to update company");
+      setFormError(err.response?.data?.errors?.[0]?.message || err.response?.data?.message || "Failed to update company");
     },
   });
 
@@ -510,19 +514,23 @@ export default function CompanyProfile() {
                   value={regNumber}
                   onChange={(e) => setRegNumber(e.target.value)}
                   placeholder="e.g. B-012345678"
+                  required={!company}
+                  minLength={2}
                   style={{ width: "100%", height: "38px" }}
                 />
               </div>
 
               <div>
                 <label style={{ display: "block", fontSize: "0.8125rem", fontWeight: 700, marginBottom: "0.3rem" }}>
-                  Industry
+                  Industry *
                 </label>
                 <input
                   type="text"
                   className="input"
                   value={industry}
                   onChange={(e) => setIndustry(e.target.value)}
+                  required={!company}
+                  minLength={2}
                   placeholder="e.g. Technology, Finance"
                   style={{ width: "100%", height: "38px" }}
                 />

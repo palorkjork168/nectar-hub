@@ -22,7 +22,7 @@ export default function FluxHeroSection({ jobs }: { jobs?: Job[] }) {
   const [keyword, setKeyword] = useState("");
   const [location, setLocation] = useState("");
   const navigate = useNavigate();
-  const { isEmployer } = useAuth();
+  const { user, isEmployer } = useAuth();
   const recentTitles = [...new Set((jobs ?? []).filter(job => !getPublicJobLabels(job).isTestFixture).map(job => job.title))];
 
   function searchJobs(event: FormEvent<HTMLFormElement>) {
@@ -49,7 +49,7 @@ export default function FluxHeroSection({ jobs }: { jobs?: Job[] }) {
           </form>
           <div className="discovery-actions">
             <Link to="/jobs" className="btn btn-primary">Explore jobs <ArrowUpRight size={16} aria-hidden="true" /></Link>
-            <Link to={isEmployer ? "/employer/jobs/new" : "/register"}>Looking to hire? <ArrowUpRight size={15} aria-hidden="true" /></Link>
+            <Link to={isEmployer ? "/employer/jobs/new" : user ? "/employer/company" : "/register?type=employer"}>Looking to hire? <ArrowUpRight size={15} aria-hidden="true" /></Link>
           </div>
         </div>
       </div>

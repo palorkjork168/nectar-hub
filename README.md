@@ -88,7 +88,7 @@ DB_NAME=sakol_universe
 DB_USER=postgres
 DB_PASSWORD=your_secure_password_here
 # Alternatively:
-# DATABASE_URL=postgres://user:password@localhost:5432/sakol_universe
+# DATABASE_URL=postgres://user:password@host:5432/sakol_universe?sslmode=require
 
 # Authentication & JWT
 JWT_SECRET=your_super_secret_jwt_key_at_least_32_characters_long
@@ -97,7 +97,8 @@ JWT_EXPIRES_IN=7d
 # Frontend CORS Origin (comma-separated for multiple origins)
 CLIENT_URL=http://localhost:5173
 
-# Cloudinary Storage
+# Cloudinary Storage (UPLOAD_PROVIDER=mock accepts uploads without storing them; not allowed in production)
+UPLOAD_PROVIDER=cloudinary
 CLOUDINARY_CLOUD_NAME=your_cloudinary_cloud_name
 CLOUDINARY_API_KEY=your_cloudinary_api_key
 CLOUDINARY_API_SECRET=your_cloudinary_api_secret
@@ -194,7 +195,7 @@ All sample email addresses use reserved example domains. No emails are sent by t
 
 ### Backend regression tests
 
-Use a disposable PostgreSQL database and a locally running backend configured against it. The suites create and modify test records. The suites use the same `PORT` as the backend (`5001` by default).
+Use a disposable PostgreSQL database and a locally running backend configured against it. The suites create and modify test records. The suites use the same `PORT` as the backend (`5001` by default). Start that backend with `EMAIL_PROVIDER=mock` and `UPLOAD_PROVIDER=mock` so no real emails or uploads are sent. The database user must be allowed to create databases, because one suite sets up a temporary empty one.
 
 ```bash
 cd server
@@ -220,6 +221,11 @@ npm run build
 3. **Database Migrations**: Always execute migrations prior to booting the app:
    ```bash
    npm run db:migrate
+   ```
+   This also creates the full schema on an empty database.
+   After the first start, register your own account on the site and make it the first admin:
+   ```bash
+   node assign_admin.js you@example.com
    ```
 4. **Health Probe**: Configure container or load balancer health check to probe:
    ```http

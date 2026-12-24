@@ -28,7 +28,7 @@ const audiences = ["seeker", "employer"] as const;
 type Audience = (typeof audiences)[number];
 
 export default function FluxServices() {
-  const { isEmployer } = useAuth();
+  const { user, isEmployer } = useAuth();
   const [selected, setSelected] = useState<Audience | null>(null);
   const audience = selected ?? (isEmployer ? "employer" : "seeker");
   const journey = journeys[audience];
@@ -70,7 +70,7 @@ export default function FluxServices() {
               ))}
             </ol>
           </div>
-          <Link className="home-journey-action" to={audience === "seeker" ? "/jobs" : isEmployer ? "/employer/jobs/new" : "/register"}>
+          <Link className="home-journey-action" to={audience === "seeker" ? "/jobs" : isEmployer ? "/employer/jobs/new" : user ? "/employer/company" : "/register?type=employer"}>
             {journey.action} <ArrowUpRight size={17} aria-hidden="true" />
           </Link>
         </div>

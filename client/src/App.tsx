@@ -126,13 +126,19 @@ function App() {
                   </Route>
                 </Route>
 
+                {/* Open to any signed-in user, so a new employer can register a company */}
+                <Route element={<ProtectedRoute />}>
+                  <Route element={<EmployerLayout />}>
+                    <Route path="/employer/company" element={<CompanyProfile />} />
+                  </Route>
+                </Route>
+
                 {/* Protected Employer / Company Admin V1 Routes */}
                 <Route element={<ProtectedRoute requireEmployer={true} />}>
                   <Route element={<EmployerLayout />}>
                     <Route path="/employer" element={<Navigate to="/employer/dashboard" replace />} />
                     <Route path="/employer/dashboard" element={<EmployerDashboard />} />
                     <Route path="/employer/analytics" element={<EmployerAnalytics />} />
-                    <Route path="/employer/company" element={<CompanyProfile />} />
                     <Route path="/employer/jobs" element={<MyJobs />} />
                     <Route path="/employer/jobs/new" element={<CreateJob />} />
                     <Route path="/employer/jobs/:id/edit" element={<EditJob />} />

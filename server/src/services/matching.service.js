@@ -2,7 +2,9 @@ const {
   Job,
   JobSkill,
   UserSkill,
+  Company,
 } = require("../models");
+const { PUBLIC_COMPANY_ATTRIBUTES, redactHiddenSalary } = require("../utils/jobVisibility");
 
 const normalizeSkill = (skill) => {
   return skill
@@ -53,12 +55,18 @@ const getRecommendedJobs = async (
     await Job.findAll({
       where: {
         status: "PUBLISHED",
+        deleted_at: null,
       },
 
       include: [
         {
           model: JobSkill,
           as: "skills",
+        },
+        {
+          model: Company,
+          attributes: PUBLIC_COMPANY_ATTRIBUTES,
+          where: { status: "ACTIVE" },
         },
       ],
     });
@@ -73,7 +81,7 @@ const getRecommendedJobs = async (
           );
 
         return {
-          job,
+          job: redactHiddenSalary(job),
           match_percentage:
             matchPercentage,
         };

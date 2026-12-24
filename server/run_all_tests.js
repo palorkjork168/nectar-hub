@@ -14,6 +14,12 @@ const testSuites = [
   "test_v1_production_readiness.js",
   "test_admin_job_management.js",
   "test_security_remediation_suite.js",
+  "test_auth_security.js",
+  "test_company_admin_v1.js",
+  "test_employer_recruitment_flow.js",
+  "test_job_seeker_flow.js",
+  "test_public_privacy.js",
+  "test_fresh_database.js",
 ];
 
 

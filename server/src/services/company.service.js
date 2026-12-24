@@ -1,4 +1,5 @@
 const { Op } = require("sequelize");
+const sequelize = require("../config/database");
 const { Company, CompanyUserRole, Job, User, Role } = require("../models");
 const authorizationService = require("./authorization.service");
 const auditService = require("./audit.service");
@@ -17,24 +18,17 @@ const createCompany = async (userId, companyData, req) => {
     throw error;
   }
 
-  const company = await Company.create({
-    ...companyData,
-    owner_id: userId,
-    status: "PENDING",
+  // The owner needs the EMPLOYER role to reach the employer portal, so both succeed or neither does
+  const company = await sequelize.transaction(async (transaction) => {
+    const created = await Company.create(
+      { ...companyData, owner_id: userId, status: "PENDING" },
+      { transaction }
+    );
+    const employerRole = await Role.findOne({ where: { name: "EMPLOYER" }, transaction });
+    const owner = await User.findByPk(userId, { transaction });
+    await owner.addRole(employerRole, { transaction });
+    return created;
   });
-
-  // Assign EMPLOYER platform role so the applicant can access employer portal and view verification status
-  try {
-    const employerRole = await Role.findOne({ where: { name: "EMPLOYER" } });
-    if (employerRole) {
-      const user = await User.findByPk(userId);
-      if (user && typeof user.addRole === "function") {
-        await user.addRole(employerRole);
-      }
-    }
-  } catch (err) {
-    console.error("Failed to associate EMPLOYER role during company creation:", err.message);
-  }
 
   if (auditService && req) {
     auditService.recordAuditEvent({

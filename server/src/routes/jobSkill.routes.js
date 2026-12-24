@@ -29,6 +29,7 @@ router.post(
 
 router.get(
   "/:jobId/skills",
+  authenticate.optional,
   jobSkillController.getJobSkills
 );
 

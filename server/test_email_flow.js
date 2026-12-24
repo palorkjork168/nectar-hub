@@ -50,7 +50,8 @@ async function api(path, options = {}) {
     assert(devSend.simulated === true, "DevelopmentProvider simulates send safely without crashing");
 
     // 1.2 SmtpProvider gracefully reports unconfigured when credentials are absent
-    const unconfiguredSmtp = new SmtpProvider({ host: null });
+    delete process.env.SMTP_HOST; // may be set by a local .env
+    const unconfiguredSmtp = new SmtpProvider();
     assert(!unconfiguredSmtp.isConfigured(), "SmtpProvider isConfigured is false without credentials");
 
     // 1.3 MockProvider captures emails in memory

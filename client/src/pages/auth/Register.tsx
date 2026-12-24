@@ -1,13 +1,23 @@
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import api from "../../services/api";
-import { Loader2, Lock, Mail, Phone, User, AlertCircle, Eye, EyeOff } from "lucide-react";
+import { Briefcase, Search, Loader2, Lock, Mail, Phone, User, AlertCircle, Eye, EyeOff } from "lucide-react";
 import { NectarIcon } from "../../components/brand/NectarLogo";
 
 export default function Register() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const redirect = searchParams.get("redirect") || "";
+  const requestedRedirect = searchParams.get("redirect") || "";
+
+  const [isHiring, setIsHiring] = useState(
+    searchParams.get("type") === "employer" || requestedRedirect.startsWith("/employer")
+  );
+  // Employers continue to company registration, which unlocks the employer portal
+  const redirect = isHiring
+    ? "/employer/company"
+    : requestedRedirect.startsWith("/employer")
+    ? ""
+    : requestedRedirect;
 
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -65,8 +75,8 @@ export default function Register() {
       navigate(loginUrl);
     } catch (err: any) {
       const msg =
-        err.response?.data?.message ||
         err.response?.data?.errors?.[0]?.message ||
+        err.response?.data?.message ||
         "Registration failed. Please try again.";
       setError(msg);
     } finally {
@@ -162,6 +172,31 @@ export default function Register() {
 
         {/* Form */}
         <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
+          <fieldset style={{ border: 0, margin: 0, padding: 0 }}>
+            <legend className="form-label">I want to</legend>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem" }}>
+              {[
+                { hiring: false, label: "Find a job", icon: Search },
+                { hiring: true, label: "Hire people", icon: Briefcase },
+              ].map(({ hiring, label, icon: Icon }) => (
+                <button
+                  key={label}
+                  type="button"
+                  aria-pressed={isHiring === hiring}
+                  onClick={() => setIsHiring(hiring)}
+                  className={isHiring === hiring ? "btn btn-primary" : "btn btn-secondary"}
+                >
+                  <Icon size={16} aria-hidden="true" /> {label}
+                </button>
+              ))}
+            </div>
+            {isHiring && (
+              <p style={{ margin: "0.625rem 0 0", fontSize: "0.8125rem", color: "var(--color-text-secondary)" }}>
+                After you sign in, you'll add your company details for our team to review.
+              </p>
+            )}
+          </fieldset>
+
           <div className="form-grid two-cols">
             <div className="form-group" style={{ margin: 0 }}>
               <label className="form-label" htmlFor="first_name">

@@ -1,5 +1,9 @@
 // test_job_seeker_flow.js
-const fs = require('fs');
+require("dotenv").config();
+const assert = require("assert");
+const sequelize = require("./src/config/database");
+const { User, Company, Job, JobSkill } = require("./src/models");
+// Uploads need real CLOUDINARY_* keys, or UPLOAD_PROVIDER=mock on the server.
 
 const BASE_URL = `http://127.0.0.1:${process.env.PORT || 5001}/api`;
 
@@ -241,97 +245,51 @@ async function run() {
 
   // 12. SAVED JOBS FLOW
   console.log("\n12. Testing Saved Jobs flow...");
-  // Fetch available jobs first
-  const jobsRes = await fetch(`${BASE_URL}/jobs`);
-  const jobsData = await jobsRes.json();
-  const availableJob = jobsData.data?.jobs?.[0];
-  if (availableJob) {
-    console.log(`Found job to test bookmarking: ID ${availableJob.id} (${availableJob.title})`);
-    
-    // Save job
-    const saveRes = await fetch(`${BASE_URL}/jobs/${availableJob.id}/save`, {
-      method: "POST",
-      headers: authHeaders
-    });
-    const saveData = await saveRes.json();
-    console.log("✓ Job saved:", saveData.message);
+  const owner = await User.findOne({ where: { email: testEmail } });
+  const company = await Company.create({ owner_id: owner.id, name: `Seeker Flow ${timestamp}`, industry: "Technology", status: "ACTIVE" });
+  const job = await Job.create({
+    company_id: company.id, title: `React Developer ${timestamp}`, description: "Build web apps.",
+    employment_type: "FULL_TIME", location: "Phnom Penh", status: "PUBLISHED",
+  });
+  await JobSkill.create({ job_id: job.id, skill_name: "React" });
 
-    // Get saved jobs list
-    const getSaved = await fetch(`${BASE_URL}/jobs/saved`, { headers: authHeaders });
-    const savedListData = await getSaved.json();
-    console.log(`✓ Saved jobs list count: ${savedListData.data.savedJobs.length}`);
-
-    // Unsave job
-    const unsaveRes = await fetch(`${BASE_URL}/jobs/${availableJob.id}/save`, {
-      method: "DELETE",
-      headers: authHeaders
-    });
-    const unsaveData = await unsaveRes.json();
-    console.log("✓ Job unsaved:", unsaveData.message);
-  } else {
-    console.log("ℹ No public jobs found to test save flow");
-  }
+  const saveRes = await fetch(`${BASE_URL}/jobs/${job.id}/save`, { method: "POST", headers: authHeaders });
+  assert.strictEqual(saveRes.status, 201);
+  const savedList = await (await fetch(`${BASE_URL}/jobs/saved`, { headers: authHeaders })).json();
+  assert.deepStrictEqual(savedList.data.savedJobs.map((s) => s.job.id), [job.id]);
+  const unsaveRes = await fetch(`${BASE_URL}/jobs/${job.id}/save`, { method: "DELETE", headers: authHeaders });
+  assert.strictEqual(unsaveRes.status, 200);
+  console.log("✓ Job saved, listed and unsaved");
 
   // 13. APPLICATIONS FLOW
   console.log("\n13. Testing Applications flow...");
-  if (availableJob) {
-    // Apply for job
-    const applyRes = await fetch(`${BASE_URL}/applications/jobs/${availableJob.id}/apply`, {
-      method: "POST",
-      headers: { ...authHeaders, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        cover_letter: "I am very interested in this role and have strong React experience."
-      })
-    });
-    const applyData = await applyRes.json();
-    console.log("✓ Applied for job:", applyData.message || applyData.success);
-  }
-
-  // Get my applications
-  const myAppsRes = await fetch(`${BASE_URL}/applications/my`, { headers: authHeaders });
-  const myAppsData = await myAppsRes.json();
-  console.log(`✓ My applications count: ${myAppsData.data.applications.length}`);
-  if (myAppsData.data.applications.length > 0) {
-    console.log("  Status of latest application:", myAppsData.data.applications[0].status);
-  }
+  const applyRes = await fetch(`${BASE_URL}/applications/jobs/${job.id}/apply`, {
+    method: "POST",
+    headers: { ...authHeaders, "Content-Type": "application/json" },
+    body: JSON.stringify({ cover_letter: "I am very interested in this role and have strong React experience." }),
+  });
+  assert.strictEqual(applyRes.status, 201);
+  const myApps = await (await fetch(`${BASE_URL}/applications/my`, { headers: authHeaders })).json();
+  assert.deepStrictEqual(myApps.data.applications.map((a) => [a.job_id, a.status]), [[job.id, "PENDING"]]);
+  console.log("✓ Applied, and the application is listed as PENDING");
 
   // 14. RECOMMENDED JOBS FLOW
   console.log("\n14. Testing Recommended Jobs...");
   const recRes = await fetch(`${BASE_URL}/jobs/recommended`, { headers: authHeaders });
   const recData = await recRes.json();
-  if (recData.success) {
-    console.log(`✓ Recommendations endpoint returned ${recData.data.recommendations.length} recommendations`);
-    if (recData.data.recommendations.length > 0) {
-      console.log(`  Top match: ${recData.data.recommendations[0].match_percentage}% for ${recData.data.recommendations[0].job.title}`);
-    }
-  } else {
-    throw new Error(`Recommendations failed: ${JSON.stringify(recData)}`);
-  }
-
-  // 15. REGRESSION: ADMIN AND EMPLOYEE LOGIN
-  console.log("\n15. Regression testing Admin and Employee logins...");
-  const adminLogin = await fetch(`${BASE_URL}/auth/login`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email: "admin_qa@test.com", password: "password123" })
-  });
-  const adminData = await adminLogin.json();
-  console.log("✓ Admin login success:", adminData.success, "Roles:", adminData.data?.user?.roles);
-
-  const empLogin = await fetch(`${BASE_URL}/auth/login`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email: "emp_qa@test.com", password: "password123" })
-  });
-  const empData = await empLogin.json();
-  console.log("✓ Employee login success:", empData.success, "Roles:", empData.data?.user?.roles);
+  assert(recData.success, `Recommendations failed: ${JSON.stringify(recData)}`);
+  const match = recData.data.recommendations.find((r) => r.job.id === job.id);
+  assert.strictEqual(match?.match_percentage, 100);
+  console.log("✓ The matching job is recommended at 100%");
 
   console.log("\n=========================================");
   console.log("ALL BACKEND CONTRACT TESTS PASSED SUCCESSFULLY!");
   console.log("=========================================");
 }
 
-run().catch((err) => {
-  console.error("\n❌ TEST FAILED:", err);
-  process.exit(1);
-});
+run()
+  .catch((err) => {
+    console.error("\n❌ TEST FAILED:", err);
+    process.exitCode = 1;
+  })
+  .finally(() => sequelize.close());

@@ -62,7 +62,8 @@ const capabilities = [
 type Capability = (typeof capabilities)[number]["id"];
 
 export default function AboutUs() {
-  const { isEmployer, isJobSeeker } = useAuth();
+  const { user, isEmployer, isJobSeeker } = useAuth();
+  const startHiring = user ? "/employer/company" : "/register?type=employer";
   const [selectedCapability, setSelectedCapability] = useState<Capability | null>();
   const activeCapability = selectedCapability === undefined ? (isEmployer ? "publish" : "find") : selectedCapability;
   const capabilityLinks = {
@@ -72,10 +73,10 @@ export default function AboutUs() {
       : { to: "/register", label: "Create an account" },
     publish: isEmployer
       ? { to: "/employer/jobs/new", label: "Create a job post" }
-      : { to: "/register", label: "Get started" },
+      : { to: startHiring, label: "Get started" },
     review: isEmployer
       ? { to: "/employer/applicants", label: "View applicants" }
-      : { to: "/register", label: "Get started" },
+      : { to: startHiring, label: "Get started" },
   };
 
   return (

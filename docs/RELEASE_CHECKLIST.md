@@ -10,7 +10,7 @@ Before releasing Nectar Hub v1.0 to staging or production environments, verify e
 - [x] `NODE_ENV` set to `production`
 - [x] `JWT_SECRET` generated with a high-entropy string (e.g., `openssl rand -hex 64`)
 - [x] `CLIENT_URL` explicitly configured to production frontend domain(s) (comma-separated if multiple)
-- [x] `DATABASE_URL` pointing to production PostgreSQL instance with SSL enabled
+- [x] `DATABASE_URL` pointing to production PostgreSQL instance with SSL enabled (`?sslmode=require`)
 - [x] Cloudinary credentials verified (`CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`)
 - [x] Transactional email provider configured (`EMAIL_PROVIDER=smtp`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`)
 - [x] Zero hardcoded secrets, test credentials, or temporary debug code in tracked files
@@ -20,7 +20,7 @@ Before releasing Nectar Hub v1.0 to staging or production environments, verify e
 - [x] Safe startup confirmed: `sequelize.sync({ force: true })` and `{ alter: true }` are NEVER executed in production
 - [x] Run `cd server && npm run db:migrate` before API deployment; verify with `npm run db:migrate:status`
 - [ ] All 5 database migrations applied sequentially without pending migrations:
-  - `20260923_000_baseline.js`
+  - `20260923_000_baseline.js` (creates the full schema on an empty database, leaves existing ones unchanged)
   - `20260929_005_audit_logs.js`
   - `20260929_006_email_notifications_enabled.js`
   - `20261108_company_admin_v1.js`

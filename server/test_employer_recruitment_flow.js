@@ -330,8 +330,10 @@ async function runTests() {
   }
   console.log("✓ SECURITY TEST PASS: Employer B deleting skill from Job A blocked with 403 Forbidden.");
 
-  // Public/all can view skills for Job A
-  const getSkillsRes = await apiRequest(`/jobs/${jobA.id}/skills`);
+  // Employer A can view skills for the draft Job A
+  const getSkillsRes = await apiRequest(`/jobs/${jobA.id}/skills`, {
+    headers: { Authorization: `Bearer ${tokenA}` },
+  });
   if (!getSkillsRes.ok || getSkillsRes.data.data.skills.length < 2) {
     throw new Error("Failed to retrieve skills for job");
   }

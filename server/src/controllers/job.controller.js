@@ -51,7 +51,8 @@ const getJobs = async (req, res, next) => {
 const getJobById = async (req, res, next) => {
   try {
     const job = await jobService.getJobById(
-      req.params.id
+      req.params.id,
+      req.user
     );
 
     res.status(200).json({

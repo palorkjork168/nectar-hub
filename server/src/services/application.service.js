@@ -20,6 +20,7 @@ const authorizationService = require("./authorization.service");
 const notificationService = require("./notification.service");
 const emailService = require("./email.service");
 const NOTIFICATION_TYPES = require("../constants/notificationTypes");
+const { isPubliclyVisible, redactHiddenSalary } = require("../utils/jobVisibility");
 
 const applyForJob = async (
   jobId,
@@ -27,7 +28,7 @@ const applyForJob = async (
   applicationData
 ) => {
   const job = await Job.findByPk(jobId, {
-    include: [{ model: Company, attributes: ["id", "name"] }],
+    include: [{ model: Company, attributes: ["id", "name", "status"] }],
   });
 
   if (!job) {
@@ -36,7 +37,7 @@ const applyForJob = async (
     throw error;
   }
 
-  if (job.status !== "PUBLISHED") {
+  if (!isPubliclyVisible(job)) {
     const error = new Error(
       "This job is not available for applications"
     );
@@ -173,6 +174,8 @@ const getMyApplications = async (userId) => {
 
     order: [["created_at", "DESC"]],
   });
+
+  applications.forEach((application) => redactHiddenSalary(application.Job));
 
   return applications;
 };

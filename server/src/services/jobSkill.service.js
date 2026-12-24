@@ -4,6 +4,7 @@ const {
   Company,
 } = require("../models");
 const authorizationService = require("./authorization.service");
+const jobService = require("./job.service");
 
 const addJobSkill = async (
   jobId,
@@ -56,7 +57,10 @@ const addJobSkill = async (
   return skill;
 };
 
-const getJobSkills = async (jobId) => {
+const getJobSkills = async (jobId, user) => {
+  // Skills follow the same visibility rules as the job itself
+  await jobService.getJobById(jobId, user);
+
   return JobSkill.findAll({
     where: {
       job_id: jobId,

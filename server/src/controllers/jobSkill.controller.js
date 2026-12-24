@@ -36,7 +36,8 @@ const getJobSkills = async (
   try {
     const skills =
       await jobSkillService.getJobSkills(
-        req.params.jobId
+        req.params.jobId,
+        req.user
       );
 
     res.status(200).json({

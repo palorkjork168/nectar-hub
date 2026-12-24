@@ -85,4 +85,12 @@ const authenticate = async (req, res, next) => {
   }
 };
 
+// For public routes: identifies the caller when a valid token is sent, and treats everyone else as a guest.
+const optionalAuthenticate = (req, res, next) => {
+  if (!req.headers.authorization) return next();
+  const asGuest = { status: () => ({ json: () => next() }) };
+  return authenticate(req, asGuest, next);
+};
+
 module.exports = authenticate;
+module.exports.optional = optionalAuthenticate;

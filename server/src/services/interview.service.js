@@ -13,6 +13,15 @@ const authorizationService = require("./authorization.service");
 const notificationService = require("./notification.service");
 const NOTIFICATION_TYPES = require("../constants/notificationTypes");
 const emailService = require("./email.service");
+const { PUBLIC_COMPANY_ATTRIBUTES, redactHiddenSalary } = require("../utils/jobVisibility");
+
+// Completion notes are the employer's private debrief and share a field with the
+// candidate instructions, so candidates see no notes once the interview is completed.
+const toCandidateView = (interview) => {
+  if (interview.status === "COMPLETED") interview.notes = null;
+  redactHiddenSalary(interview.application?.Job);
+  return interview;
+};
 
 const createInterview = async (user, interviewData) => {
   const application = await Application.findByPk(
@@ -102,7 +111,7 @@ const createInterview = async (user, interviewData) => {
           include: [
             {
               model: Job,
-              include: [{ model: Company }],
+              include: [{ model: Company, attributes: PUBLIC_COMPANY_ATTRIBUTES }],
             },
             {
               model: User,
@@ -150,7 +159,7 @@ const getInterviewById = async (interviewId, user) => {
         include: [
           {
             model: Job,
-            include: [{ model: Company }],
+            include: [{ model: Company, attributes: PUBLIC_COMPANY_ATTRIBUTES }],
           },
           {
             model: User,
@@ -204,7 +213,7 @@ const getInterviewById = async (interviewId, user) => {
     throw error;
   }
 
-  return interview;
+  return isCandidate ? toCandidateView(interview) : interview;
 };
 
 const getApplicationInterviews = async (applicationId, user) => {
@@ -261,7 +270,7 @@ const getApplicationInterviews = async (applicationId, user) => {
     order: [["scheduled_at", "DESC"]],
   });
 
-  return interviews;
+  return isCandidate ? interviews.map(toCandidateView) : interviews;
 };
 
 const getEmployerInterviews = async (user, query = {}) => {
@@ -390,7 +399,7 @@ const getMyInterviews = async (user) => {
     order: [["scheduled_at", "ASC"]],
   });
 
-  return interviews;
+  return interviews.map(toCandidateView);
 };
 
 const updateInterview = async (
@@ -406,7 +415,7 @@ const updateInterview = async (
         include: [
           {
             model: Job,
-            include: [{ model: Company }],
+            include: [{ model: Company, attributes: PUBLIC_COMPANY_ATTRIBUTES }],
           },
           {
             model: User,
@@ -504,7 +513,7 @@ const cancelInterview = async (interviewId, user) => {
         include: [
           {
             model: Job,
-            include: [{ model: Company }],
+            include: [{ model: Company, attributes: PUBLIC_COMPANY_ATTRIBUTES }],
           },
           {
             model: User,
@@ -594,7 +603,7 @@ const completeInterview = async (
         include: [
           {
             model: Job,
-            include: [{ model: Company }],
+            include: [{ model: Company, attributes: PUBLIC_COMPANY_ATTRIBUTES }],
           },
         ],
       },

@@ -1,9 +1,26 @@
+const crypto = require("crypto");
 const path = require("path");
 const multer = require("multer");
 const { CloudinaryStorage } = require("multer-storage-cloudinary");
 const cloudinary = require("../config/cloudinary");
 
-const avatarStorage = new CloudinaryStorage({
+// Reads and discards the file, returning the same fields as the Cloudinary storage
+const mockStorage = (folder) => ({
+  _handleFile(req, file, cb) {
+    let size = 0;
+    file.stream.on("data", (chunk) => { size += chunk.length; });
+    file.stream.on("error", cb);
+    file.stream.on("end", () => {
+      const filename = `${folder}/${crypto.randomUUID()}`;
+      cb(null, { path: `https://uploads.invalid/${filename}`, filename, size });
+    });
+  },
+  _removeFile(req, file, cb) {
+    cb(null);
+  },
+});
+
+const avatarStorage = cloudinary.isMockUpload ? mockStorage("avatars") : new CloudinaryStorage({
   cloudinary,
   params: {
     folder: "sakol-universe/avatars",
@@ -18,7 +35,7 @@ const avatarStorage = new CloudinaryStorage({
   },
 });
 
-const resumeStorage = new CloudinaryStorage({
+const resumeStorage = cloudinary.isMockUpload ? mockStorage("resumes") : new CloudinaryStorage({
   cloudinary,
   params: {
     folder: "sakol-universe/resumes",

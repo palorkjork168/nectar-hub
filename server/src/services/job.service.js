@@ -1,6 +1,11 @@
 const { Op } = require("sequelize");
 const { Job, Company, Application, CompanyUserRole, Category } = require("../models");
 const authorizationService = require("./authorization.service");
+const {
+  PUBLIC_COMPANY_ATTRIBUTES,
+  isPubliclyVisible,
+  redactHiddenSalary,
+} = require("../utils/jobVisibility");
 
 const createJob = async (user, jobData) => {
   const company = await Company.findByPk(jobData.company_id);
@@ -174,7 +179,7 @@ const getJobs = async (query = {}) => {
   });
 
   return {
-    jobs: rows,
+    jobs: rows.map(redactHiddenSalary),
     pagination: {
       total: count,
       page: currentPage,
@@ -184,11 +189,16 @@ const getJobs = async (query = {}) => {
   };
 };
 
-const getJobById = async (jobId) => {
+/**
+ * Published jobs are public. Unpublished ones are only for the company's team, admins
+ * and people who already applied; everyone else gets the same 404 as for a missing job.
+ */
+const getJobById = async (jobId, user = null) => {
   const job = await Job.findByPk(jobId, {
     include: [
       {
         model: Company,
+        attributes: PUBLIC_COMPANY_ATTRIBUTES,
       },
       {
         model: Category,
@@ -205,7 +215,21 @@ const getJobById = async (jobId) => {
     throw error;
   }
 
-  return job;
+  if (user && (await authorizationService.hasCompanyPermission(user, job.company_id, "jobs.view"))) {
+    return job;
+  }
+
+  const canView =
+    isPubliclyVisible(job) ||
+    (user && (await Application.count({ where: { job_id: job.id, user_id: user.id } })) > 0);
+
+  if (!canView) {
+    const error = new Error("Job not found");
+    error.statusCode = 404;
+    throw error;
+  }
+
+  return redactHiddenSalary(job);
 };
 
 const updateJob = async (jobId, user, jobData) => {

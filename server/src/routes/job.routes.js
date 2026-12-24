@@ -26,7 +26,7 @@ router.get(
   jobController.getMyJobs
 );
 
-router.get("/:id", jobController.getJobById);
+router.get("/:id", authenticate.optional, jobController.getJobById);
 
 /*
 |--------------------------------------------------------------------------

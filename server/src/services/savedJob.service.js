@@ -1,9 +1,13 @@
+const { Op } = require("sequelize");
 const { SavedJob, Job, Company } = require("../models");
+const { isPubliclyVisible, redactHiddenSalary } = require("../utils/jobVisibility");
 
 const saveJob = async (userId, jobId) => {
-  const job = await Job.findByPk(jobId);
+  const job = await Job.findByPk(jobId, {
+    include: [{ model: Company, attributes: ["id", "status"] }],
+  });
 
-  if (!job) {
+  if (!job || !isPubliclyVisible(job)) {
     const error = new Error("Job not found");
     error.statusCode = 404;
     throw error;
@@ -51,6 +55,8 @@ const getSavedJobs = async (userId) => {
       {
         model: Job,
         as: "job",
+        required: true,
+        where: { status: { [Op.ne]: "DRAFT" } },
         include: [
           {
             model: Company,
@@ -61,6 +67,8 @@ const getSavedJobs = async (userId) => {
     ],
     order: [["created_at", "DESC"]],
   });
+
+  savedJobs.forEach((saved) => redactHiddenSalary(saved.job));
 
   return savedJobs;
 };

@@ -123,7 +123,8 @@ Authentication uses JWT Bearer tokens passed via the `Authorization: Bearer <tok
 - **Response**: `200 OK` (Only `PUBLISHED` jobs returned publicly)
 
 ### `GET /api/jobs/:id`
-- **Auth**: None (Public)
+- **Auth**: Optional
+- **Behavior**: Published jobs of approved companies are public. Any other job returns `404` unless the caller belongs to the company, is an admin, or has applied to it. Only public company fields are returned, and a hidden salary is `null` for everyone outside the company. `GET /api/jobs/:id/skills` follows the same rules.
 - **Response**: `200 OK`
 
 ### `POST /api/jobs`
