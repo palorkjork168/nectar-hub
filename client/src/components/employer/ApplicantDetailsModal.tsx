@@ -21,10 +21,8 @@ import {
   AlertCircle,
   Calendar,
   Video,
-  UserCheck,
 } from "lucide-react";
 import ScheduleInterviewModal from "./ScheduleInterviewModal";
-import HireCandidateModal from "./HireCandidateModal";
 
 interface ApplicantDetailsModalProps {
   applicationId: string | null;
@@ -41,7 +39,6 @@ export default function ApplicantDetailsModal({
   const [statusError, setStatusError] = useState("");
   const [statusSuccess, setStatusSuccess] = useState("");
   const [scheduleModalOpen, setScheduleModalOpen] = useState(false);
-  const [hireModalOpen, setHireModalOpen] = useState(false);
 
   const { data: application, isLoading, error } = useQuery<any>({
     queryKey: ["applicantDetails", applicationId],
@@ -104,10 +101,11 @@ export default function ApplicantDetailsModal({
             <HelpCircle size={12} /> Interview
           </span>
         );
-      case "ACCEPTED":
+      case "HIRED":
+      case "ACCEPTED": // legacy name for HIRED
         return (
           <span style={{ display: "inline-flex", alignItems: "center", gap: "0.3rem", fontSize: "0.75rem", fontWeight: 600, padding: "0.2rem 0.6rem", borderRadius: "9999px", backgroundColor: "rgba(255, 225, 124, 0.12)", color: "var(--color-primary-text)", border: "1px solid rgba(255, 225, 124, 0.3)" }}>
-            <CheckCircle2 size={12} /> Accepted
+            <CheckCircle2 size={12} /> Hired
           </span>
         );
       case "REJECTED":
@@ -206,7 +204,7 @@ export default function ApplicantDetailsModal({
                     <span>Schedule Interview</span>
                   </button>
                   <span style={{ fontSize: "0.8125rem", color: "var(--color-text-muted)", marginLeft: "0.25rem" }}>Change to:</span>
-                  {(["PENDING", "REVIEWING", "INTERVIEW", "ACCEPTED", "REJECTED"] as ApplicationStatus[]).map((st) => (
+                  {(["PENDING", "REVIEWING", "SHORTLISTED", "INTERVIEW", "OFFERED", "HIRED", "REJECTED"] as ApplicationStatus[]).map((st) => (
                     <button
                       key={st}
                       type="button"
@@ -222,51 +220,6 @@ export default function ApplicantDetailsModal({
                       {st}
                     </button>
                   ))}
-
-                  {/* Hire Candidate Action */}
-                  {application.status === "ACCEPTED" && (
-                    applicant?.employeeProfile ? (
-                      <span
-                        style={{
-                          display: "inline-flex",
-                          alignItems: "center",
-                          gap: "0.35rem",
-                          fontSize: "0.75rem",
-                          fontWeight: 600,
-                          padding: "0.28rem 0.65rem",
-                          borderRadius: "9999px",
-                          backgroundColor: "rgba(255, 225, 124, 0.15)",
-                          color: "var(--color-primary-text)",
-                          border: "1px solid rgba(255, 225, 124, 0.3)",
-                          marginLeft: "0.25rem",
-                        }}
-                      >
-                        <CheckCircle2 size={13} />
-                        <span>Hired as Employee {applicant.employeeProfile.department ? `(${applicant.employeeProfile.department})` : ""}</span>
-                      </span>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => setHireModalOpen(true)}
-                        className="btn btn-primary"
-                        style={{
-                          fontSize: "0.75rem",
-                          padding: "0.3rem 0.75rem",
-                          display: "inline-flex",
-                          alignItems: "center",
-                          gap: "0.35rem",
-                          backgroundColor: "var(--color-success)",
-                          borderColor: "var(--color-success)",
-                          color: "#ffffff",
-                          fontWeight: 600,
-                          marginLeft: "0.25rem",
-                        }}
-                      >
-                        <UserCheck size={14} />
-                        <span>Hire Candidate</span>
-                      </button>
-                    )
-                  )}
                 </div>
               </div>
 
@@ -590,23 +543,6 @@ export default function ApplicantDetailsModal({
           onScheduled={() => {
             queryClient.invalidateQueries({ queryKey: ["applicantDetails", applicationId] });
             queryClient.invalidateQueries({ queryKey: ["applicationInterviews", applicationId] });
-            if (onStatusUpdated) onStatusUpdated();
-          }}
-        />
-      )}
-
-      {hireModalOpen && (
-        <HireCandidateModal
-          applicationId={application.id}
-          candidateName={`${applicant?.first_name || ""} ${applicant?.last_name || ""}`.trim()}
-          candidateEmail={applicant?.email || ""}
-          jobTitle={application?.Job?.title}
-          companyName={application?.Job?.Company?.name}
-          companyId={application?.Job?.Company?.id}
-          onClose={() => setHireModalOpen(false)}
-          onHired={() => {
-            queryClient.invalidateQueries({ queryKey: ["applicantDetails", applicationId] });
-            queryClient.invalidateQueries({ queryKey: ["jobApplications"] });
             if (onStatusUpdated) onStatusUpdated();
           }}
         />

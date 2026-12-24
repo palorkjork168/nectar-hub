@@ -23,7 +23,6 @@ const {
 const {
   createApplicationSchema,
   updateApplicationStatusSchema,
-  hireApplicantSchema,
 } = require("../validators/application.validator");
 
 const router = express.Router();
@@ -112,15 +111,6 @@ router.get(
   authenticate,
   authorize("EMPLOYER", "ADMIN", "RECRUITER", "HR"),
   applicationController.getApplicantDetails
-);
-
-// Employer hires accepted applicant
-router.post(
-  "/:id/hire",
-  authenticate,
-  authorize("EMPLOYER", "ADMIN", "HR"),
-  validate(hireApplicantSchema),
-  applicationController.hireApplicant
 );
 
 module.exports = router;

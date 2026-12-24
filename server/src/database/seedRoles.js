@@ -15,16 +15,8 @@ const defaultRoles = [
     description: "Company owner and representative",
   },
   {
-    name: "EMPLOYEE",
-    description: "Company employee",
-  },
-  {
     name: "HR",
-    description: "Human resources specialist managing personnel and leave",
-  },
-  {
-    name: "MANAGER",
-    description: "Team manager reviewing subordinates and leave",
+    description: "Human resources specialist viewing company recruitment activity",
   },
   {
     name: "RECRUITER",
@@ -47,4 +39,4 @@ const seedRoles = async () => {
   await seedPermissions();
 };
 
-module.exports = seedRoles;
+module.exports = seedRoles;

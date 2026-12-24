@@ -40,9 +40,6 @@ const SuperAdminReports = lazy(() => import("./admin/pages/Reports/ReportsPage")
 const SuperAdminAuditLogs = lazy(() => import("./admin/pages/AuditLogs/AuditLogsPage"));
 const SuperAdminSettings = lazy(() => import("./admin/pages/Settings/SettingsPage"));
 
-// Lazy-loaded Employee Temporary Placeholder (Portal being rebuilt)
-const EmployeePlaceholder = lazy(() => import("./pages/employee/EmployeePlaceholder"));
-
 // Lazy-loaded Job Seeker Layout & Pages
 const JobSeekerLayout = lazy(() => import("./layouts/JobSeekerLayout"));
 const JobSeekerDashboard = lazy(() => import("./pages/job-seeker/JobSeekerDashboard"));
@@ -114,11 +111,8 @@ function App() {
                   </Route>
                 </Route>
 
-                {/* Protected Employee Routes — Placeholder while Portal is rebuilt */}
-                <Route element={<ProtectedRoute requireAdmin={false} requireEmployee={true} />}>
-                  <Route path="/employee" element={<EmployeePlaceholder />} />
-                  <Route path="/employee/*" element={<EmployeePlaceholder />} />
-                </Route>
+                {/* Old "hired" notifications still link to the removed employee portal */}
+                <Route path="/employee/*" element={<Navigate to="/job-seeker/applications" replace />} />
 
                 {/* Protected Job Seeker Routes */}
                 <Route element={<ProtectedRoute requireJobSeeker={true} />}>
@@ -149,15 +143,6 @@ function App() {
                     <Route path="/employer/messages" element={<MessagesPage />} />
                     <Route path="/employer/settings" element={<AccountSettings />} />
 
-                    {/* Legacy workforce fallback redirects */}
-                    <Route path="/employer/team" element={<Navigate to="/employer/dashboard" replace />} />
-                    <Route path="/employer/employees" element={<Navigate to="/employer/dashboard" replace />} />
-                    <Route path="/employer/schedules" element={<Navigate to="/employer/dashboard" replace />} />
-                    <Route path="/employer/attendance" element={<Navigate to="/employer/dashboard" replace />} />
-                    <Route path="/employer/attendance/*" element={<Navigate to="/employer/dashboard" replace />} />
-                    <Route path="/employer/hr" element={<Navigate to="/employer/dashboard" replace />} />
-                    <Route path="/employer/leave-requests" element={<Navigate to="/employer/dashboard" replace />} />
-                    <Route path="/employer/audit" element={<Navigate to="/employer/dashboard" replace />} />
                   </Route>
                 </Route>
 

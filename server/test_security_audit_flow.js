@@ -2,9 +2,9 @@
 // Dedicated Phase 8 Security & Audit Hardening Integration Test Suite
 require("dotenv").config();
 const bcrypt = require("bcryptjs");
-const { User, Role, UserRole, Company, EmploymentRecord, WorkSchedule, LeaveType, LeaveRequest, AuditLog } = require("./src/models");
+const { User, Role, UserRole, Company, AuditLog } = require("./src/models");
 
-const BASE = "http://127.0.0.1:5000/api";
+const BASE = `http://127.0.0.1:${process.env.PORT || 5001}/api`;
 
 function assert(condition, message) {
   if (!condition) {
@@ -39,7 +39,7 @@ async function api(path, options = {}) {
     const passwordHash = await bcrypt.hash(rawPassword, 10);
 
     const employerRole = await Role.findOne({ where: { name: "EMPLOYER" } });
-    const employeeRole = await Role.findOne({ where: { name: "EMPLOYEE" } });
+    const seekerRole = await Role.findOne({ where: { name: "JOB_SEEKER" } });
 
     // 1. Create two separate companies with different owners
     const ownerA = await User.create({
@@ -58,28 +58,23 @@ async function api(path, options = {}) {
     });
     await UserRole.create({ user_id: ownerB.id, role_id: employerRole.id });
 
-    const employeeA = await User.create({
+    const seekerA = await User.create({
       first_name: "EmpA",
       last_name: "Audit",
       email: `empa_${timestamp}@example.com`,
       password_hash: passwordHash,
     });
-    await UserRole.create({ user_id: employeeA.id, role_id: employeeRole.id });
+    await UserRole.create({ user_id: seekerA.id, role_id: seekerRole.id });
 
     const companyA = await Company.create({
       owner_id: ownerA.id,
       name: `Company A ${timestamp}`,
+      status: "ACTIVE",
     });
 
     const companyB = await Company.create({
       owner_id: ownerB.id,
       name: `Company B ${timestamp}`,
-    });
-
-    await EmploymentRecord.create({
-      user_id: employeeA.id,
-      company_id: companyA.id,
-      status: "ACTIVE",
     });
 
     // ----------------------------------------------------
@@ -150,22 +145,22 @@ async function api(path, options = {}) {
     const tokenB = loginBRes.data.data.token;
     const authHeadersB = { Authorization: `Bearer ${tokenB}` };
 
-    // EmployeeA login
-    const loginEmpRes = await api("/auth/login", {
+    // SeekerA login
+    const loginSeekerRes = await api("/auth/login", {
       method: "POST",
-      body: JSON.stringify({ email: employeeA.email, password: rawPassword }),
+      body: JSON.stringify({ email: seekerA.email, password: rawPassword }),
     });
-    const tokenEmp = loginEmpRes.data.data.token;
-    const authHeadersEmp = { Authorization: `Bearer ${tokenEmp}` };
+    const tokenSeeker = loginSeekerRes.data.data.token;
+    const authHeadersSeeker = { Authorization: `Bearer ${tokenSeeker}` };
 
     // ----------------------------------------------------
     // TEST 3: Authorization & Tenant Isolation for Audit Logs
     // ----------------------------------------------------
     console.log("\n--- TEST 3: Authorization & Tenant Isolation ---");
 
-    // Regular employee accessing Company A audit logs -> 403 Forbidden
-    res = await api(`/audit/company/${companyA.id}`, { headers: authHeadersEmp });
-    assert(res.status === 403, "Regular employee without audit.view is forbidden from viewing audit logs (403)");
+    // Job seeker accessing Company A audit logs -> 403 Forbidden
+    res = await api(`/audit/company/${companyA.id}`, { headers: authHeadersSeeker });
+    assert(res.status === 403, "Job seeker without audit.view is forbidden from viewing audit logs (403)");
 
     // OwnerB accessing Company A audit logs -> 403 Forbidden
     res = await api(`/audit/company/${companyA.id}`, { headers: authHeadersB });
@@ -178,107 +173,44 @@ async function api(path, options = {}) {
     assert(res.data.pagination && res.data.pagination.page === 1, "Audit logs return pagination structure");
 
     // ----------------------------------------------------
-    // TEST 4: Schedule Mutations & Scoped Audit Trail
+    // TEST 4: Mutations & Scoped Audit Trail
     // ----------------------------------------------------
-    console.log("\n--- TEST 4: Schedule Mutation & Audit Event Generation ---");
+    console.log("\n--- TEST 4: Company Mutation & Audit Event Generation ---");
 
-    // Create a schedule in Company A by OwnerA
-    const schedulePayload = {
-      companyId: companyA.id,
-      name: "Security Audit Shift",
-      schedule_type: "FIXED",
-      start_time: "09:00",
-      end_time: "17:00",
-      work_days: [1, 2, 3, 4, 5],
-      late_threshold_minutes: 15,
-      early_leave_threshold_minutes: 15,
-    };
-    const schedRes = await api("/shifts", {
-      method: "POST",
+    const updateRes = await api(`/companies/${companyA.id}`, {
+      method: "PUT",
       headers: authHeadersA,
-      body: JSON.stringify(schedulePayload),
+      body: JSON.stringify({ description: "Updated by the audit test" }),
     });
-    assert(schedRes.status === 201, "OwnerA creates schedule in Company A (201)");
-    const createdScheduleId = schedRes.data.data.id;
-    await sleep();
+    assert(updateRes.status === 200, "OwnerA updates Company A (200)");
 
-    // Cross-company mutation attempt: OwnerB attempts to update OwnerA's schedule
-    const crossUpdateRes = await api(`/shifts/${createdScheduleId}`, {
+    const crossUpdateRes = await api(`/companies/${companyA.id}`, {
       method: "PUT",
       headers: authHeadersB,
-      body: JSON.stringify({ name: "Hacked Schedule" }),
+      body: JSON.stringify({ description: "Hacked" }),
     });
-    assert(crossUpdateRes.status === 403, "Cross-company schedule update blocked with 403 Forbidden");
+    assert(crossUpdateRes.status === 403, "Cross-company update blocked with 403 Forbidden");
+    await sleep();
 
-    // Cross-company deletion attempt: OwnerB attempts to delete OwnerA's schedule
-    const crossDeleteRes = await api(`/shifts/${createdScheduleId}`, {
-      method: "DELETE",
-      headers: authHeadersB,
-    });
-    assert(crossDeleteRes.status === 403, "Cross-company schedule delete blocked with 403 Forbidden");
-
-    // Verify SCHEDULE_CREATED audit record exists in Company A's audit logs
-    const companyALogsRes = await api(`/audit/company/${companyA.id}?action=SCHEDULE_CREATED`, {
+    const companyALogsRes = await api(`/audit/company/${companyA.id}?action=COMPANY_UPDATED`, {
       headers: authHeadersA,
     });
-    assert(companyALogsRes.status === 200, "OwnerA fetches filtered audit logs for SCHEDULE_CREATED");
-    const createdSchedLogs = companyALogsRes.data.data.filter(
-      (l) => l.action === "SCHEDULE_CREATED" && l.entity_id === createdScheduleId
-    );
-    assert(createdSchedLogs.length > 0, "SCHEDULE_CREATED audit log found with correct entity_id");
-    assert(createdSchedLogs[0].company_id === companyA.id, "Audit log belongs to Company A");
-    assert(createdSchedLogs[0].actor_user_id === ownerA.id, "Audit log records OwnerA as actor");
+    assert(companyALogsRes.status === 200, "OwnerA fetches filtered audit logs for COMPANY_UPDATED");
+    const updateLogs = companyALogsRes.data.data.filter((l) => l.entity_id === companyA.id);
+    assert(updateLogs.length === 1, "Exactly one COMPANY_UPDATED log recorded (blocked attempt is not logged as an update)");
+    assert(updateLogs[0].actor_user_id === ownerA.id, "Audit log records OwnerA as actor");
 
-    // Verify Company B audit logs DO NOT contain Company A's events
     const companyBLogsRes = await api(`/audit/company/${companyB.id}`, {
       headers: authHeadersB,
     });
     assert(companyBLogsRes.status === 200, "OwnerB fetches Company B audit logs");
-    const leakedLog = companyBLogsRes.data.data.find((l) => l.entity_id === createdScheduleId);
+    const leakedLog = companyBLogsRes.data.data.find((l) => l.entity_id === companyA.id);
     assert(!leakedLog, "Company B audit logs contain NO records from Company A (Strict Tenant Isolation)");
 
     // ----------------------------------------------------
-    // TEST 5: Leave Request Audit Event
+    // TEST 5: Input Security & Error Sanitization (No SQL/Stack leak)
     // ----------------------------------------------------
-    console.log("\n--- TEST 5: Leave Request Audit Events ---");
-
-    // Setup leave type
-    const leaveType = await LeaveType.create({
-      company_id: companyA.id,
-      name: `Audit Annual Leave ${timestamp}`,
-      days_allowed: 15,
-      is_paid: true,
-      requires_approval: true,
-    });
-
-    // EmployeeA submits leave request
-    const leaveRes = await api("/leave/requests", {
-      method: "POST",
-      headers: authHeadersEmp,
-      body: JSON.stringify({
-        companyId: companyA.id,
-        leave_type_id: leaveType.id,
-        start_date: "2026-10-01",
-        end_date: "2026-10-02",
-        reason: "Security testing leave",
-      }),
-    });
-    assert(leaveRes.status === 201, "EmployeeA submits leave request (201)");
-    const leaveId = leaveRes.data.data.id;
-    await sleep();
-
-    // Verify LEAVE_CREATED audit log exists
-    const leaveLog = await AuditLog.findOne({
-      where: { action: "LEAVE_CREATED", entity_id: leaveId },
-    });
-    assert(leaveLog !== null, "LEAVE_CREATED audit log recorded");
-    assert(leaveLog.company_id === companyA.id, "LEAVE_CREATED recorded under Company A");
-    assert(leaveLog.actor_user_id === employeeA.id, "Actor recorded as EmployeeA");
-
-    // ----------------------------------------------------
-    // TEST 6: Input Security & Error Sanitization (No SQL/Stack leak)
-    // ----------------------------------------------------
-    console.log("\n--- TEST 6: Input Security & Error Sanitization ---");
+    console.log("\n--- TEST 5: Input Security & Error Sanitization ---");
 
     // Non-UUID parameter rejected cleanly with 400 Bad Request
     const invalidUuidRes = await api("/audit/company/not-a-valid-uuid", {

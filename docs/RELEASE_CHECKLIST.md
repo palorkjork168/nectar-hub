@@ -19,14 +19,12 @@ Before releasing Nectar Hub v1.0 to staging or production environments, verify e
 - [x] Production database accessible with valid connection credentials
 - [x] Safe startup confirmed: `sequelize.sync({ force: true })` and `{ alter: true }` are NEVER executed in production
 - [x] Run `cd server && npm run db:migrate` before API deployment; verify with `npm run db:migrate:status`
-- [x] All 7 database migrations applied sequentially without pending migrations:
+- [ ] All 5 database migrations applied sequentially without pending migrations:
   - `20260923_000_baseline.js`
-  - `20260923_001_attendance_tenant_context.js`
-  - `20260927_002_work_schedules.js`
-  - `20260927_003_attendance_work_schedules.js`
-  - `20260928_004_attendance_intelligence.js`
   - `20260929_005_audit_logs.js`
   - `20260929_006_email_notifications_enabled.js`
+  - `20261108_company_admin_v1.js`
+  - `20261109_009_user_token_version.js`
 - [x] Audit logs table is append-only (`updatedAt: false`) and indexed for high-performance multi-tenant querying
 - [x] Automated backup schedule and point-in-time recovery configured on PostgreSQL database
 
@@ -37,26 +35,17 @@ Before releasing Nectar Hub v1.0 to staging or production environments, verify e
 - [x] Global error handler sanitizes internal 500 errors in production (no stack traces, SQL, or filesystem paths leaked)
 - [x] Unhandled endpoints respond with standard JSON 404
 - [x] Passwords securely hashed using bcrypt (10 rounds)
-- [x] Strict Multi-Tenant isolation enforced across all companies, teams, schedules, attendances, leave, and audit logs
+- [x] Strict Multi-Tenant isolation enforced across all companies, jobs, applications, and audit logs
 - [x] File uploads guarded: safe filename check (no null bytes, path traversals), MIME/extension whitelist, size limits (5MB / 10MB)
-- [x] Immutable audit trail automatically captures security, schedule, leave, and hiring events without storing sensitive credentials
+- [x] Immutable audit trail automatically captures security and hiring events without storing sensitive credentials
 - [x] Transactional email failures isolated: failures logged to audit trail without failing business operations
 
 ## 4. Quality Assurance & Regression Suite
-- [x] Full regression suite passes 100% (`npm test` in `server` / 16 of 16 suites):
-  - `test_attendance_schedule_integration.js`
-  - `test_shift_schedule_flow.js`
-  - `test_attendance_tenant_safety.js`
-  - `test_leave_tenant_safety.js`
+- [ ] Full regression suite passes (`npm test` in `server`; see `run_all_tests.js` for the full list), including:
   - `test_master_lifecycle.js`
-  - `test_advanced_rbac_flow.js`
   - `test_analytics_flow.js`
   - `test_notification_flow.js`
-  - `test_employment_membership.js`
-  - `test_global_role_safety.js`
   - `test_cors_security.js`
-  - `test_structured_hiring_flow.js`
-  - `test_attendance_analytics_flow.js`
   - `test_security_audit_flow.js`
   - `test_email_flow.js`
   - `test_v1_production_readiness.js`

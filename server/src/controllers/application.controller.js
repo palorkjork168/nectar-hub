@@ -128,42 +128,6 @@ const getApplicantDetails = async (
   }
 };
 
-const hireApplicant = async (req, res, next) => {
-  try {
-    const result = await applicationService.hireApplicant(
-      req.params.id,
-      req.user,
-      req.body
-    );
-
-    auditService.recordAuditEvent({
-      companyId: result.employmentRecord?.company_id,
-      actorUserId: req.user?.id,
-      action: "HIRING_ACTION",
-      entityType: "Application",
-      entityId: req.params.id,
-      description: `Candidate hired for position`,
-      metadata: {
-        employment_record_id: result.employmentRecord?.id,
-        candidate_user_id: result.employee?.id,
-      },
-      req,
-    });
-
-    res.status(200).json({
-      success: true,
-      message: result.is_already_hired
-        ? "Candidate has already been hired"
-        : "Candidate hired successfully!",
-      data: result,
-    });
-  } catch (error) {
-    next(error);
-  }
-};
-
-
-
 const getAllApplications = async (req, res, next) => {
   try {
     const applications = await applicationService.getAllApplications(req.user, req.query);
@@ -235,7 +199,6 @@ module.exports = {
   updateApplicationStatus,
   withdrawApplication,
   getApplicantDetails,
-  hireApplicant,
   downloadApplicationCV,
   generateApplicationCVTicket,
 };

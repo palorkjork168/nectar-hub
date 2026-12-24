@@ -30,7 +30,7 @@ Audit the diff against these specific criteria:
 3. **Data Integrity & Preservations**:
    - Are `candidate_snapshot` payloads frozen and preserved?
    - Are application stage timelines appended without mutating past history?
-   - Are workforce tables/models left intact for future product separation?
+   - Is the change free of employee-management features, and are legacy workforce tables left undropped?
 4. **Performance & Architecture**:
    - Are Sequelize queries optimized (appropriate `attributes` selection, indexed foreign keys, avoiding N+1 query loops)?
    - In React, are component re-renders controlled and React Query keys properly configured?

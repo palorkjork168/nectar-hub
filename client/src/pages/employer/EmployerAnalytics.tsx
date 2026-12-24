@@ -88,7 +88,7 @@ export default function EmployerAnalytics() {
     hiresTotal: 0,
   };
 
-  const jobsPerformance = data?.jobsPerformance || [];
+  const jobsPerformance = data?.topJobs || [];
   const recruitmentTrends = data?.recruitmentTrends || [];
 
   return (
@@ -385,7 +385,7 @@ export default function EmployerAnalytics() {
                           {job.interviewCount || 0}
                         </td>
                         <td style={{ padding: "0.875rem 1rem", textAlign: "center", fontWeight: 600, color: "#16a34a" }}>
-                          {job.hiredCount || 0}
+                          {job.hireCount || 0}
                         </td>
                         <td style={{ padding: "0.875rem 1rem", textAlign: "right", fontWeight: 700 }}>
                           {job.conversionRate !== null && job.conversionRate !== undefined ? `${job.conversionRate}%` : "0.0%"}

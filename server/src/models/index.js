@@ -13,20 +13,9 @@ const Education = require("./Education");
 const Experience = require("./Experience");
 const JobSkill = require("./JobSkill");
 const SavedJob = require("./SavedJob");
-const EmployeeProfile = require("./EmployeeProfile");
-const Attendance = require("./Attendance");
 const Interview = require("./Interview");
-const Department = require("./Department");
-const Position = require("./Position");
-const EmploymentRecord = require("./EmploymentRecord");
-const LeaveType = require("./LeaveType");
-const LeaveRequest = require("./LeaveRequest");
 const Notification = require("./Notification");
-const WorkSchedule = require("./WorkSchedule");
 const AuditLog = require("./AuditLog");
-const AttendanceCorrectionRequest = require("./AttendanceCorrectionRequest");
-const CompanyLocation = require("./CompanyLocation");
-const ShiftAssignment = require("./ShiftAssignment");
 const Category = require("./Category");
 const ModerationReport = require("./ModerationReport");
 const PlatformSetting = require("./PlatformSetting");
@@ -56,7 +45,7 @@ Permission.belongsToMany(Role, {
   as: "roles",
 });
 
-// Company User Role (Company-Scoped Roles: HR, MANAGER, RECRUITER)
+// Company User Role (Company-Scoped Roles: HR, RECRUITER)
 User.hasMany(CompanyUserRole, {
   foreignKey: "user_id",
   as: "companyRoles",
@@ -86,7 +75,6 @@ CompanyUserRole.belongsTo(Role, {
   foreignKey: "role_id",
   as: "role",
 });
-
 
 User.hasMany(Company, {
   foreignKey: "owner_id",
@@ -191,53 +179,6 @@ SavedJob.belongsTo(Job, {
   as: "job",
 });
 
-// Employee Profile
-User.hasOne(EmployeeProfile, {
-  foreignKey: "user_id",
-  as: "employeeProfile",
-});
-
-EmployeeProfile.belongsTo(User, {
-  foreignKey: "user_id",
-  as: "user",
-});
-
-// Attendance
-User.hasMany(Attendance, {
-  foreignKey: "user_id",
-  as: "attendances",
-});
-
-Attendance.belongsTo(User, {
-  foreignKey: "user_id",
-  as: "user",
-});
-Company.hasMany(Attendance, { foreignKey: "company_id", as: "attendances" });
-Attendance.belongsTo(Company, { foreignKey: "company_id", as: "company" });
-EmploymentRecord.hasMany(Attendance, { foreignKey: "employment_record_id", as: "attendances" });
-Attendance.belongsTo(EmploymentRecord, { foreignKey: "employment_record_id", as: "employmentRecord" });
-WorkSchedule.hasMany(Attendance, { foreignKey: "work_schedule_id", as: "attendances" });
-Attendance.belongsTo(WorkSchedule, { foreignKey: "work_schedule_id", as: "schedule" });
-
-// Attendance Correction Request
-Attendance.hasMany(AttendanceCorrectionRequest, { foreignKey: "attendance_id", as: "correctionRequests" });
-AttendanceCorrectionRequest.belongsTo(Attendance, { foreignKey: "attendance_id", as: "attendance" });
-
-User.hasMany(AttendanceCorrectionRequest, { foreignKey: "user_id", as: "attendanceCorrections" });
-AttendanceCorrectionRequest.belongsTo(User, { foreignKey: "user_id", as: "user" });
-
-Company.hasMany(AttendanceCorrectionRequest, { foreignKey: "company_id", as: "attendanceCorrections" });
-AttendanceCorrectionRequest.belongsTo(Company, { foreignKey: "company_id", as: "company" });
-
-EmploymentRecord.hasMany(AttendanceCorrectionRequest, { foreignKey: "employment_record_id", as: "attendanceCorrections" });
-AttendanceCorrectionRequest.belongsTo(EmploymentRecord, { foreignKey: "employment_record_id", as: "employmentRecord" });
-
-WorkSchedule.hasMany(AttendanceCorrectionRequest, { foreignKey: "work_schedule_id", as: "attendanceCorrections" });
-AttendanceCorrectionRequest.belongsTo(WorkSchedule, { foreignKey: "work_schedule_id", as: "workSchedule" });
-
-AttendanceCorrectionRequest.belongsTo(User, { foreignKey: "reviewed_by", as: "reviewer" });
-User.hasMany(AttendanceCorrectionRequest, { foreignKey: "reviewed_by", as: "reviewedAttendanceCorrections" });
-
 // Interview
 Application.hasMany(Interview, {
   foreignKey: "application_id",
@@ -257,152 +198,6 @@ Interview.belongsTo(User, {
 User.hasMany(Interview, {
   foreignKey: "created_by",
   as: "createdInterviews",
-});
-
-// Department
-Company.hasMany(Department, {
-  foreignKey: "company_id",
-  as: "departments",
-});
-
-Department.belongsTo(Company, {
-  foreignKey: "company_id",
-  as: "company",
-});
-
-// Position
-Company.hasMany(Position, {
-  foreignKey: "company_id",
-  as: "positions",
-});
-
-Position.belongsTo(Company, {
-  foreignKey: "company_id",
-  as: "company",
-});
-
-Department.hasMany(Position, {
-  foreignKey: "department_id",
-  as: "positions",
-});
-
-Position.belongsTo(Department, {
-  foreignKey: "department_id",
-  as: "department",
-});
-
-// EmploymentRecord
-User.hasMany(EmploymentRecord, {
-  foreignKey: "user_id",
-  as: "employmentRecords",
-});
-
-EmploymentRecord.belongsTo(User, {
-  foreignKey: "user_id",
-  as: "user",
-});
-
-Company.hasMany(EmploymentRecord, {
-  foreignKey: "company_id",
-  as: "employmentRecords",
-});
-
-EmploymentRecord.belongsTo(Company, {
-  foreignKey: "company_id",
-  as: "company",
-});
-
-Department.hasMany(EmploymentRecord, {
-  foreignKey: "department_id",
-  as: "employmentRecords",
-});
-
-EmploymentRecord.belongsTo(Department, {
-  foreignKey: "department_id",
-  as: "department",
-});
-
-Position.hasMany(EmploymentRecord, {
-  foreignKey: "position_id",
-  as: "employmentRecords",
-});
-
-EmploymentRecord.belongsTo(Position, {
-  foreignKey: "position_id",
-  as: "position",
-});
-
-// WorkSchedule
-Company.hasMany(WorkSchedule, {
-  foreignKey: "company_id",
-  as: "workSchedules",
-});
-
-WorkSchedule.belongsTo(Company, {
-  foreignKey: "company_id",
-  as: "company",
-});
-
-WorkSchedule.hasMany(EmploymentRecord, {
-  foreignKey: "work_schedule_id",
-  as: "employmentRecords",
-});
-
-EmploymentRecord.belongsTo(WorkSchedule, {
-  foreignKey: "work_schedule_id",
-  as: "workSchedule",
-});
-
-// LeaveType
-Company.hasMany(LeaveType, {
-  foreignKey: "company_id",
-  as: "leaveTypes",
-});
-
-LeaveType.belongsTo(Company, {
-  foreignKey: "company_id",
-  as: "company",
-});
-
-// LeaveRequest
-User.hasMany(LeaveRequest, {
-  foreignKey: "user_id",
-  as: "leaveRequests",
-});
-
-LeaveRequest.belongsTo(User, {
-  foreignKey: "user_id",
-  as: "user",
-});
-
-Company.hasMany(LeaveRequest, {
-  foreignKey: "company_id",
-  as: "leaveRequests",
-});
-
-LeaveRequest.belongsTo(Company, {
-  foreignKey: "company_id",
-  as: "company",
-});
-
-LeaveType.hasMany(LeaveRequest, {
-  foreignKey: "leave_type_id",
-  as: "leaveRequests",
-});
-
-LeaveRequest.belongsTo(LeaveType, {
-  foreignKey: "leave_type_id",
-  as: "leaveType",
-});
-
-LeaveRequest.belongsTo(User, {
-  foreignKey: "reviewed_by",
-  as: "reviewer",
-});
-
-User.hasMany(LeaveRequest, {
-  foreignKey: "reviewed_by",
-  as: "reviewedLeaves",
 });
 
 // Notification
@@ -436,79 +231,6 @@ User.hasMany(AuditLog, {
   foreignKey: "actor_user_id",
   as: "auditLogs",
 });
-
-// CompanyLocation
-Company.hasMany(CompanyLocation, {
-  foreignKey: "company_id",
-  as: "locations",
-});
-
-CompanyLocation.belongsTo(Company, {
-  foreignKey: "company_id",
-  as: "company",
-});
-
-CompanyLocation.hasMany(EmploymentRecord, {
-  foreignKey: "location_id",
-  as: "employmentRecords",
-});
-
-EmploymentRecord.belongsTo(CompanyLocation, {
-  foreignKey: "location_id",
-  as: "location",
-});
-
-CompanyLocation.hasMany(Attendance, {
-  foreignKey: "location_id",
-  as: "attendances",
-});
-
-Attendance.belongsTo(CompanyLocation, {
-  foreignKey: "location_id",
-  as: "location",
-});
-
-// ShiftAssignment
-Company.hasMany(ShiftAssignment, {
-  foreignKey: "company_id",
-  as: "shiftAssignments",
-});
-
-ShiftAssignment.belongsTo(Company, {
-  foreignKey: "company_id",
-  as: "company",
-});
-
-EmploymentRecord.hasMany(ShiftAssignment, {
-  foreignKey: "employment_record_id",
-  as: "shiftAssignments",
-});
-
-ShiftAssignment.belongsTo(EmploymentRecord, {
-  foreignKey: "employment_record_id",
-  as: "employmentRecord",
-});
-
-User.hasMany(ShiftAssignment, {
-  foreignKey: "user_id",
-  as: "shiftAssignments",
-});
-
-ShiftAssignment.belongsTo(User, {
-  foreignKey: "user_id",
-  as: "user",
-});
-
-WorkSchedule.hasMany(ShiftAssignment, {
-  foreignKey: "work_schedule_id",
-  as: "shiftAssignments",
-});
-
-ShiftAssignment.belongsTo(WorkSchedule, {
-  foreignKey: "work_schedule_id",
-  as: "workSchedule",
-});
-
 
 // Application Message Associations
 Application.hasMany(Message, {
@@ -568,20 +290,9 @@ module.exports = {
   Experience,
   JobSkill,
   SavedJob,
-  EmployeeProfile,
-  Attendance,
   Interview,
-  Department,
-  Position,
-  EmploymentRecord,
-  LeaveType,
-  LeaveRequest,
   Notification,
-  WorkSchedule,
   AuditLog,
-  AttendanceCorrectionRequest,
-  CompanyLocation,
-  ShiftAssignment,
   Category,
   ModerationReport,
   PlatformSetting,

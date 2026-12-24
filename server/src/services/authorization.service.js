@@ -1,4 +1,4 @@
-const { User, Role, Permission, CompanyUserRole, Company, Job, Application, Interview, EmploymentRecord } = require("../models");
+const { User, Role, Permission, CompanyUserRole, Company, Job, Application, Interview } = require("../models");
 
 class AuthorizationService {
   /**
@@ -98,7 +98,7 @@ class AuthorizationService {
       }
     }
 
-    // 3. Check CompanyUserRole assignments (HR, MANAGER, RECRUITER)
+    // 3. Check CompanyUserRole assignments (HR, RECRUITER)
     const companyRoles = await CompanyUserRole.findAll({
       where: { user_id: user.id, company_id: companyId },
       include: [
@@ -162,19 +162,6 @@ class AuthorizationService {
       ],
     });
     if (companyRole) return true;
-
-    // 3. Personal employee actions (attendance.view_own, leave.request, leave.view_own)
-    // require the user to have an active employment record in this company
-    const personalPermissions = ["attendance.view_own", "leave.request", "leave.view_own"];
-    if (personalPermissions.includes(permissionName)) {
-      const isEmployed = await EmploymentRecord.findOne({
-        where: { user_id: user.id, company_id: companyId, status: "ACTIVE" },
-      });
-      if (isEmployed) {
-        const globalPerms = await this.getUserGlobalPermissions(user);
-        if (globalPerms.includes(permissionName)) return true;
-      }
-    }
 
     return false;
   }

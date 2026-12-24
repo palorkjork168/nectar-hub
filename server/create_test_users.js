@@ -10,7 +10,7 @@ async function createAccounts() {
   const password = await bcrypt.hash('password123', 10);
   
   const adminRole = await Role.findOne({ where: { name: 'ADMIN' }});
-  const employeeRole = await Role.findOne({ where: { name: 'EMPLOYEE' }});
+  const jobSeekerRole = await Role.findOne({ where: { name: 'JOB_SEEKER' }});
   
   const [admin] = await User.findOrCreate({
     where: { email: 'admin_qa@test.com' },
@@ -18,13 +18,13 @@ async function createAccounts() {
   });
   await UserRole.findOrCreate({ where: { user_id: admin.id, role_id: adminRole.id } });
 
-  const [employee] = await User.findOrCreate({
-    where: { email: 'emp_qa@test.com' },
-    defaults: { first_name: 'Employee', last_name: 'QA', email: 'emp_qa@test.com', password_hash: password }
+  const [seeker] = await User.findOrCreate({
+    where: { email: 'seeker_qa@test.com' },
+    defaults: { first_name: 'Seeker', last_name: 'QA', email: 'seeker_qa@test.com', password_hash: password }
   });
-  await UserRole.findOrCreate({ where: { user_id: employee.id, role_id: employeeRole.id } });
+  await UserRole.findOrCreate({ where: { user_id: seeker.id, role_id: jobSeekerRole.id } });
 
-  console.log("Created admin_qa@test.com and emp_qa@test.com");
+  console.log("Created admin_qa@test.com and seeker_qa@test.com");
   process.exit(0);
 }
 

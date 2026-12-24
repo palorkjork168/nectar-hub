@@ -201,18 +201,6 @@ export default function AuditLogs() {
           <option value="LOGIN_SUCCESS">LOGIN_SUCCESS</option>
           <option value="LOGIN_FAILED">LOGIN_FAILED</option>
           <option value="USER_REGISTERED">USER_REGISTERED</option>
-          <option value="SCHEDULE_CREATED">SCHEDULE_CREATED</option>
-          <option value="SCHEDULE_UPDATED">SCHEDULE_UPDATED</option>
-          <option value="SCHEDULE_ACTIVATED">SCHEDULE_ACTIVATED</option>
-          <option value="SCHEDULE_DEACTIVATED">SCHEDULE_DEACTIVATED</option>
-          <option value="SCHEDULE_DELETED">SCHEDULE_DELETED</option>
-          <option value="SCHEDULE_ASSIGNED">SCHEDULE_ASSIGNED</option>
-          <option value="SCHEDULE_UNASSIGNED">SCHEDULE_UNASSIGNED</option>
-          <option value="LEAVE_CREATED">LEAVE_CREATED</option>
-          <option value="LEAVE_APPROVED">LEAVE_APPROVED</option>
-          <option value="LEAVE_REJECTED">LEAVE_REJECTED</option>
-          <option value="LEAVE_CANCELLED">LEAVE_CANCELLED</option>
-          <option value="HIRING_ACTION">HIRING_ACTION</option>
           <option value="APPLICATION_STATUS_CHANGED">APPLICATION_STATUS_CHANGED</option>
           <option value="PERMISSION_CHANGED">PERMISSION_CHANGED</option>
         </select>
@@ -229,9 +217,7 @@ export default function AuditLogs() {
         >
           <option value="">All Entities</option>
           <option value="User">User</option>
-          <option value="WorkSchedule">WorkSchedule</option>
-          <option value="EmploymentRecord">EmploymentRecord</option>
-          <option value="LeaveRequest">LeaveRequest</option>
+          <option value="Company">Company</option>
           <option value="Application">Application</option>
           <option value="Role">Role</option>
         </select>

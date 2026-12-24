@@ -9,12 +9,11 @@ import {
   PlusSquare,
   LogOut,
   ShieldAlert,
-  Users,
   LayoutDashboard,
 } from "lucide-react";
 
 export default function UserNavMenu() {
-  const { user, isAdmin, isEmployer, isEmployee, isJobSeeker, logout } = useAuth();
+  const { user, isAdmin, isEmployer, isJobSeeker, logout } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const [imgError, setImgError] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -95,7 +94,6 @@ export default function UserNavMenu() {
             <div className="user-dropdown-roles">
               {isAdmin && <span className="role-tag role-admin">Admin</span>}
               {isEmployer && <span className="role-tag role-employer">Employer</span>}
-              {isEmployee && <span className="role-tag role-employee">Employee</span>}
               {isJobSeeker && <span className="role-tag role-jobseeker">Job Seeker</span>}
             </div>
           </div>
@@ -134,24 +132,7 @@ export default function UserNavMenu() {
                 </div>
                 <div className="portal-item-content">
                   <span className="portal-item-title">Employer Portal</span>
-                  <span className="portal-item-desc">Job posts, applicants & team</span>
-                </div>
-              </Link>
-            )}
-
-            {isEmployee && (
-              <Link
-                to="/employee/dashboard"
-                className="user-dropdown-item portal-item portal-employee"
-                onClick={() => setIsOpen(false)}
-                role="menuitem"
-              >
-                <div className="portal-item-icon">
-                  <Users size={16} />
-                </div>
-                <div className="portal-item-content">
-                  <span className="portal-item-title">Employee Portal</span>
-                  <span className="portal-item-desc">Attendance, schedules & leaves</span>
+                  <span className="portal-item-desc">Job posts & applicants</span>
                 </div>
               </Link>
             )}

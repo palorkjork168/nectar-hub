@@ -1,9 +1,9 @@
 # Nectar Hub (v1.0)
 *(formerly Sakol Universe)*
 
-**Nectar Hub** is an enterprise-grade workforce, talent, and employment platform connecting job seekers, employers, and employees in a unified ecosystem — *Your Workplace, Connected.* It integrates job recruitment, candidate profiling, interview pipelines, hiring-to-employee onboarding, GPS-verified attendance with work schedule intelligence, HR leave management, multi-role granular RBAC, transactional emails, immutable audit logging, and platform analytics.
+**Nectar Hub** is a hiring platform. Job seekers find and apply for jobs, employers post jobs and manage applicants, and administrators keep the platform trustworthy.
 
-The current web app focuses on public job discovery, job seekers, employer recruitment, and platform administration. The employee portal is currently a placeholder while its interface is rebuilt.
+Employee management (attendance, shifts, leave, employee records) is out of scope and has been removed. Databases created by earlier versions keep those tables and their data; the application no longer reads them.
 
 ---
 
@@ -11,14 +11,11 @@ The current web app focuses on public job discovery, job seekers, employer recru
 
 - **Public Job Portal**: Fast faceted search, job details, and category/location filtering.
 - **Job Seeker Experience**: Resume & avatar uploads, skills/education/experience portfolios, saved jobs, application status tracking, and interview schedules.
-- **Employer Recruitment**: Company branding, multi-step job publishing, applicant review funnel, interview scheduling, and team management.
-- **Hiring-to-Employee Conversion**: One-click idempotent onboarding converting applicants to employees with preserved profiles and multi-portal roles.
-- **Work Schedules & Attendance Intelligence**: Flexible work schedules (start/end times, grace periods, default rules), GPS attendance tracking, automated lateness, early departure, and worked hours calculations.
-- **HR Leave Management**: Company-scoped leave types, collision-guarded leave requests, leave balance tracking, and approval/rejection workflows.
-- **Advanced RBAC & Multi-Tenancy**: Platform roles (`ADMIN`, `EMPLOYER`, `EMPLOYEE`, `JOB_SEEKER`) and company-scoped roles (`HR`, `RECRUITER`, `MANAGER`) with strict tenant boundary enforcement.
+- **Employer Recruitment**: Company profile, job publishing, applicant review, interview scheduling, and marking candidates as hired or rejected.
+- **Roles & Tenant Isolation**: Platform roles (`ADMIN`, `EMPLOYER`, `JOB_SEEKER`) and company-scoped roles (`HR`, `RECRUITER`), with each company's data isolated from the others.
 - **Transactional Email System**: Unified email service supporting SMTP, Mock, and Development providers with failure isolation (business actions never fail if email provider is down).
 - **Security & Immutable Audit Trail**: Append-only audit logs capturing critical mutations, failed logins, and administrative actions without logging passwords or secrets.
-- **Analytics & Reporting**: Interactive platform-level, company-level, and employee-level analytics with conversion funnels and CSV report exports.
+- **Analytics & Reporting**: Platform-level and company-level analytics with conversion funnels and CSV report exports.
 - **Company Admin Portal V1 (Recruitment Hub)**: Dedicated employer portal focused exclusively on hiring and talent acquisition.
   - **Company Lifecycle & Verification**: Multi-state approval engine (`PENDING`, `ACTIVE`, `REJECTED`, `SUSPENDED`). In-app status screen with direct re-submission modal. Edits to company name or registration number trigger re-verification.
   - **Job Lifecycle Management**: Draft, Published, Paused, Closed, and Archived statuses. Detailed workplace types, compensation models, vacancy counts, and skill tag management.
@@ -183,7 +180,7 @@ cd server
 npm run db:seed:demo
 ```
 
-This adds fictional Cambodian businesses and connected recruitment and HR records: about 10 per business table, plus 21 users for separate employer, employee/job seeker, and administrator accounts. Existing records and passwords are preserved, and rerunning the script does not duplicate its sample records. Roles, permissions, and platform settings keep their application defaults. The script requires a local database and `NODE_ENV=development`.
+This adds fictional Cambodian businesses and connected recruitment records: about 10 per business table, plus 21 users for separate employer, job seeker, and administrator accounts. Existing records and passwords are preserved, and rerunning the script does not duplicate its sample records. Roles, permissions, and platform settings keep their application defaults. The script requires a local database and `NODE_ENV=development`.
 
 Demo accounts all start with password `NectarDemo!2026` (or set `SEED_DEMO_PASSWORD` before the first seed):
 
@@ -191,13 +188,13 @@ Demo accounts all start with password `NectarDemo!2026` (or set `SEED_DEMO_PASSW
 | --- | --- |
 | Administrator | `sothea.nhem@nectar.example` |
 | Employer | `sokha.chan@nectar.example` |
-| Employee / Job seeker | `dara.sok@nectar.example` |
+| Job seeker | `dara.sok@nectar.example` |
 
 All sample email addresses use reserved example domains. No emails are sent by this script. Uploaded CVs, avatars, and registration documents are left empty instead of linking to nonexistent files.
 
 ### Backend regression tests
 
-Use a disposable PostgreSQL database and a locally running backend configured against it. The suites create and modify test records. Many legacy suites expect the backend on port `5000`, so set `PORT=5000` on the test backend for those runs. The regular development setup uses `5001`.
+Use a disposable PostgreSQL database and a locally running backend configured against it. The suites create and modify test records. The suites use the same `PORT` as the backend (`5001` by default).
 
 ```bash
 cd server

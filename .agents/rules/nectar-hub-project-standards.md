@@ -7,8 +7,9 @@ This rule defines mandatory technical, architectural, product, and safety standa
 ## 1. Product Boundaries (V1 Scope)
 
 - **Recruitment & Job Marketplace Platform Only**: Nectar Hub V1 focuses strictly on talent acquisition, company profiles, job listings, candidate applications, interview pipelines, application-linked messaging, and recruitment analytics.
-- **Workforce Domain Segregation**: Do **NOT** add employee attendance, GPS check-in/out, geofencing, leave requests, shift rosters, workforce tracking, or employee performance management UI features to V1.
-- **Backend Data Preservation**: Preserve all existing workforce backend models, tables, migrations, and services (`AttendanceRecord`, `LeaveRequest`, `WorkSchedule`, `GeoFenceSetting`, `Department`, `Position`, etc.) for a future separate workforce management product. Do not delete or dismantle them.
+- **No Employee Management**: Do **NOT** add employee records, attendance, GPS check-in/out, geofencing, leave, shifts, departments/positions, payroll, or an employee portal. This code was deliberately removed; do not restore it. "Hired" is only the final application status.
+- **Data Preservation**: Older databases still contain workforce tables. The application ignores them. Do not drop them without explicit user consent.
+- **Applicants Only**: Employers see candidates who applied to their jobs. Do not add candidate search without explicit user consent.
 - **Design Protection**: Do **NOT** redesign, refactor, or alter the already-approved **Super Admin Portal** or **Company Admin Portal** UI/UX without explicit user consent.
 
 ---

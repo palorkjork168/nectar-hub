@@ -7,7 +7,6 @@ import {
   LogIn,
   ShieldAlert,
   Briefcase,
-  Users,
   LayoutDashboard,
   ChevronDown,
   Calculator,
@@ -21,7 +20,7 @@ import logoVertical from "../../assets/logo/combinationVertical.png";
 import UserNavMenu from "./UserNavMenu";
 
 export default function PublicNavbar() {
-  const { user, isAdmin, isEmployer, isEmployee, isJobSeeker } = useAuth();
+  const { user, isAdmin, isEmployer, isJobSeeker } = useAuth();
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [toolsDropdownOpen, setToolsDropdownOpen] = useState(false);
@@ -48,7 +47,6 @@ export default function PublicNavbar() {
   const primaryPortal = (() => {
     if (isAdmin) return { label: "Admin Portal", path: "/admin/dashboard", icon: ShieldAlert, className: "portal-pill-admin" };
     if (isEmployer) return { label: "Employer Portal", path: "/employer/dashboard", icon: Briefcase, className: "portal-pill-employer" };
-    if (isEmployee) return { label: "Employee Portal", path: "/employee/dashboard", icon: Users, className: "portal-pill-employee" };
     if (isJobSeeker) return { label: "Job Seeker Portal", path: "/job-seeker/dashboard", icon: LayoutDashboard, className: "portal-pill-jobseeker" };
     return null;
   })();

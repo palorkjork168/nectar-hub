@@ -6,7 +6,7 @@ This document outlines the RESTful API endpoints available in Nectar Hub, specif
 ---
 
 ## Base URL
-- Development: `http://localhost:5000/api`
+- Development: `http://localhost:5001/api`
 - Production: `https://<your-domain>/api`
 
 ---
@@ -184,52 +184,9 @@ Authentication uses JWT Bearer tokens passed via the `Authorization: Bearer <tok
 
 ---
 
-## Hiring & Conversion
+## Hiring
 
-### `POST /api/applications/:id/hire`
-- **Auth**: Authenticated (`EMPLOYER`, Company `HR`, `ADMIN`)
-- **Body**: `{ "departmentId": "uuid", "positionId": "uuid", "salary": 2000, "startDate": "2026-10-01" }`
-- **Behavior**:
-  - Idempotent: safe for duplicate calls.
-  - Preserves user identity and existing `JOB_SEEKER` role.
-  - Grants global `EMPLOYEE` role.
-  - Creates `EmployeeProfile` and active `EmploymentRecord`.
-- **Response**: `200 OK`
-
----
-
-## Attendance
-
-### `POST /api/attendance/check-in`
-- **Auth**: Authenticated (`EMPLOYEE`)
-- **Behavior**: Concurrency protected. One active check-in per user. Duplicate simultaneous check-ins fail cleanly with `400 Bad Request`.
-- **Response**: `201 Created`
-
-### `POST /api/attendance/check-out`
-- **Auth**: Authenticated (`EMPLOYEE`)
-- **Behavior**: Checks out active shift. Rejects if no active shift (`400 Bad Request`).
-- **Response**: `200 OK`
-
-### `GET /api/attendance/me`
-- **Auth**: Authenticated (`EMPLOYEE`)
-- **Response**: `200 OK`
-
----
-
-## HR & Leave Management
-
-### `POST /api/leave/types`
-- **Auth**: Authenticated (`EMPLOYER`, Company `HR`)
-- **Body**: `{ "companyId": "uuid", "name": "Annual Leave", "daysAllowed": 18, "isPaid": true }`
-
-### `POST /api/leave/requests`
-- **Auth**: Authenticated (`EMPLOYEE`)
-- **Body**: `{ "leaveTypeId": "uuid", "startDate": "YYYY-MM-DD", "endDate": "YYYY-MM-DD", "reason": "..." }`
-- **Behavior**: Overlap-protected. Collision with existing leave returns `409 Conflict`.
-
-### `PATCH /api/leave/requests/:id/approve` & `PATCH /api/leave/requests/:id/reject`
-- **Auth**: Authenticated (`EMPLOYER`, Company `HR`, Company `MANAGER`)
-- **Body**: `{ "companyId": "uuid" }`
+Hiring is an application status. Use `PATCH /api/applications/:id/status` with `{ "status": "HIRED" }`. The candidate receives a `CANDIDATE_HIRED` notification and email; no other records are created.
 
 ---
 
@@ -259,10 +216,6 @@ Authentication uses JWT Bearer tokens passed via the `Authorization: Bearer <tok
 - **Response**: Platform-wide metrics, distribution charts, user/company trends.
 
 ### `GET /api/analytics/company/:companyId/overview`
-- **Auth**: Authenticated (Company Owner, HR, Manager, Recruiter, Admin)
+- **Auth**: Authenticated (Company Owner, HR, Recruiter, Admin)
 - **Query Params**: `from`, `to`
-- **Response**: Headcount, job metrics, recruitment funnel, attendance hours, and leave breakdown.
-
-### `GET /api/analytics/employee/me`
-- **Auth**: Authenticated (`EMPLOYEE`)
-- **Response**: Personal attendance sessions, total hours, and leave usage.
+- **Response**: Job metrics, recruitment funnel, and top jobs.

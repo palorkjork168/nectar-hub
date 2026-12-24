@@ -69,7 +69,7 @@ export default function Notifications() {
             className="page-subtitle"
             style={{ margin: 0, color: "var(--color-text-secondary, #64748b)", fontSize: "0.9375rem" }}
           >
-            Stay updated with your applications, interviews, workforce, and leave activity.
+            Stay updated with your applications and interviews.
           </p>
         </div>
 
@@ -209,7 +209,7 @@ export default function Notifications() {
             >
               {activeFilter === "UNREAD"
                 ? "You have reviewed all your updates. Switch to 'All Activity' to browse previous history."
-                : "Important updates about applications, interviews, work schedule, and leave will appear here."}
+                : "Important updates about applications and interviews will appear here."}
             </p>
           </div>
         ) : (

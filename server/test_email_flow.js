@@ -2,13 +2,13 @@
 // Dedicated Phase 9 Communication & Transactional Email Integration Test Suite
 require("dotenv").config();
 const bcrypt = require("bcryptjs");
-const { User, Role, UserRole, Company, Department, Position, Job, Application, LeaveType, LeaveRequest, AuditLog } = require("./src/models");
+const { User, Role, UserRole, Company, Job, Application, AuditLog } = require("./src/models");
 const emailService = require("./src/services/email.service");
 const MockProvider = require("./src/services/email/providers/MockProvider");
 const SmtpProvider = require("./src/services/email/providers/SmtpProvider");
 const DevelopmentProvider = require("./src/services/email/providers/DevelopmentProvider");
 
-const BASE = "http://127.0.0.1:5000/api";
+const BASE = `http://127.0.0.1:${process.env.PORT || 5001}/api`;
 
 function assert(condition, message) {
   if (!condition) {
@@ -141,19 +141,8 @@ async function api(path, options = {}) {
     assert(companyRes.status === 201, "Company created (201)");
     const companyId = companyRes.data.data?.company?.id || companyRes.data.data?.id;
 
-    // Create Department and Position directly via models
-    const department = await Department.create({
-      company_id: companyId,
-      name: `Applied Sciences ${timestamp}`,
-    });
-    const deptId = department.id;
-
-    const position = await Position.create({
-      company_id: companyId,
-      department_id: deptId,
-      title: "Lead Systems Architect",
-    });
-    const posId = position.id;
+    // Jobs can only be posted once an admin has approved the company
+    await Company.update({ status: "ACTIVE" }, { where: { id: companyId } });
 
     // Post and Publish Job
     const jobRes = await api("/jobs", {
@@ -289,20 +278,15 @@ async function api(path, options = {}) {
     assert(cancelEmail.subject.includes("Interview Cancelled"), "Interview cancelled subject verified");
 
     // ----------------------------------------------------
-    // TEST 5: Hiring & Employment Confirmation Email
+    // TEST 5: Hired Confirmation Email
     // ----------------------------------------------------
     console.log("\n--- TEST 5: Candidate Hired & Welcome Email ---");
 
     mockProvider.clear();
-    const hireRes = await api(`/applications/${applicationId}/hire`, {
-      method: "POST",
+    const hireRes = await api(`/applications/${applicationId}/status`, {
+      method: "PATCH",
       headers: employerHeaders,
-      body: JSON.stringify({
-        departmentId: deptId,
-        positionId: posId,
-        startDate: "2026-10-15",
-        employmentType: "FULL_TIME",
-      }),
+      body: JSON.stringify({ status: "HIRED" }),
     });
     assert(hireRes.status === 200, "Candidate hired successfully (200)");
     await sleep(200);
@@ -314,87 +298,9 @@ async function api(path, options = {}) {
     assert(hiredEmail.html.includes("Welcome to the Team!"), "Hiring email body verified");
 
     // ----------------------------------------------------
-    // TEST 6: Leave Request Lifecycle Emails
+    // TEST 6: Security & Credential Hygiene in Email Content
     // ----------------------------------------------------
-    console.log("\n--- TEST 6: Leave Request Lifecycle Emails ---");
-
-    // Create Leave Type
-    const leaveType = await LeaveType.create({
-      company_id: companyId,
-      name: `Special Research Leave ${timestamp}`,
-      days_allowed: 12,
-      is_paid: true,
-      requires_approval: true,
-    });
-
-    // Candidate (now employee) submits leave request
-    mockProvider.clear();
-    const leaveSubmitRes = await api("/leave/requests", {
-      method: "POST",
-      headers: candidateHeaders,
-      body: JSON.stringify({
-        companyId,
-        leave_type_id: leaveType.id,
-        start_date: "2026-11-01",
-        end_date: "2026-11-03",
-        reason: "Applied research conference",
-      }),
-    });
-    assert(leaveSubmitRes.status === 201, "Employee submits leave request (201)");
-    const leaveRequestId = leaveSubmitRes.data.data.id;
-    await sleep(200);
-
-    const leaveSubmittedEmail = mockProvider.getLastEmail();
-    assert(leaveSubmittedEmail !== null, "Leave submission confirmation email sent");
-    assert(leaveSubmittedEmail.to.toLowerCase() === candidateEmail.toLowerCase(), "Leave submitted email sent to employee");
-    assert(leaveSubmittedEmail.subject.includes("Leave Request Submitted"), "Leave submitted subject confirmed");
-
-    // Employer reviews & approves leave
-    mockProvider.clear();
-    const approveRes = await api(`/leave/requests/${leaveRequestId}/approve`, {
-      method: "PATCH",
-      headers: employerHeaders,
-      body: JSON.stringify({ review_note: "Approved by leadership" }),
-    });
-    assert(approveRes.status === 200, "Leave request approved (200)");
-    await sleep(200);
-
-    const leaveApprovedEmail = mockProvider.getLastEmail();
-    assert(leaveApprovedEmail !== null, "Leave approved email sent to employee");
-    assert(leaveApprovedEmail.subject.includes("Leave Request Approved"), "Leave approved subject confirmed");
-
-    // Submit second leave to test rejection email
-    mockProvider.clear();
-    const leaveRejectSubmitRes = await api("/leave/requests", {
-      method: "POST",
-      headers: candidateHeaders,
-      body: JSON.stringify({
-        companyId,
-        leave_type_id: leaveType.id,
-        start_date: "2026-11-10",
-        end_date: "2026-11-12",
-        reason: "Additional personal time",
-      }),
-    });
-    const secondLeaveId = leaveRejectSubmitRes.data.data.id;
-
-    const rejectRes = await api(`/leave/requests/${secondLeaveId}/reject`, {
-      method: "PATCH",
-      headers: employerHeaders,
-      body: JSON.stringify({ review_note: "Coverage unavailable during project deployment" }),
-    });
-    assert(rejectRes.status === 200, "Leave request rejected (200)");
-    await sleep(200);
-
-    const leaveRejectedEmail = mockProvider.getLastEmail();
-    assert(leaveRejectedEmail !== null, "Leave rejected email sent to employee");
-    assert(leaveRejectedEmail.subject.includes("Leave Request Update"), "Leave rejected subject confirmed");
-    assert(leaveRejectedEmail.html.includes("Coverage unavailable"), "Review note is included for employee context");
-
-    // ----------------------------------------------------
-    // TEST 7: Security & Credential Hygiene in Email Content
-    // ----------------------------------------------------
-    console.log("\n--- TEST 7: Security & Secret Sanitization in Emails ---");
+    console.log("\n--- TEST 6: Security & Secret Sanitization in Emails ---");
 
     const allSentEmails = mockProvider.getSentEmails();
     for (const email of allSentEmails) {
@@ -407,28 +313,22 @@ async function api(path, options = {}) {
     assert(true, "All captured email payloads are completely free of credentials and secrets");
 
     // ----------------------------------------------------
-    // TEST 8: Failure Isolation (Business Action Survives Provider Outage)
+    // TEST 7: Failure Isolation (Business Action Survives Provider Outage)
     // ----------------------------------------------------
-    console.log("\n--- TEST 8: Failure Isolation (Zero Business Disruption on SMTP Error) ---");
+    console.log("\n--- TEST 7: Failure Isolation (Zero Business Disruption on SMTP Error) ---");
 
     // Force mock provider to throw an error on all subsequent send requests
     mockProvider.setSimulateFailure(true, new Error("SMTP connection timed out [ETIMEDOUT]"));
 
-    // Submit a leave request during provider outage
-    const resilientLeaveRes = await api("/leave/requests", {
-      method: "POST",
-      headers: candidateHeaders,
-      body: JSON.stringify({
-        companyId,
-        leave_type_id: leaveType.id,
-        start_date: "2026-12-01",
-        end_date: "2026-12-02",
-        reason: "Year-end holiday",
-      }),
+    // Change an application status during provider outage
+    const resilientRes = await api(`/applications/${applicationId}/status`, {
+      method: "PATCH",
+      headers: employerHeaders,
+      body: JSON.stringify({ status: "REVIEWING" }),
     });
-    assert(resilientLeaveRes.status === 201, "Business action succeeds with 201 despite email provider failure");
-    assert(resilientLeaveRes.data.success === true, "API response returns success: true");
-    assert(!JSON.stringify(resilientLeaveRes.data).includes("SMTP connection timed out"), "No internal provider error leaked to client");
+    assert(resilientRes.status === 200, "Business action succeeds despite email provider failure");
+    assert(resilientRes.data.success === true, "API response returns success: true");
+    assert(!JSON.stringify(resilientRes.data).includes("SMTP connection timed out"), "No internal provider error leaked to client");
     await sleep(200);
 
     // Verify operational audit event was safely recorded in audit_logs

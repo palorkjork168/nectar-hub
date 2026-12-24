@@ -47,7 +47,7 @@ export default function Login() {
       }
 
       // Default redirection: Everyone lands on the Home page ('/') first as requested,
-      // and can then access their respective portals (Admin, Employer, Employee, Job Seeker) from the navigation bar
+      // and can then access their respective portals (Admin, Employer, Job Seeker) from the navigation bar
       navigate("/");
     } catch (err: any) {
       setError(err.response?.data?.message || err.message || "Invalid email or password");

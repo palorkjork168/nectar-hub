@@ -1,6 +1,6 @@
 // test_interview_flow.js
 require("dotenv").config();
-const BASE_URL = "http://127.0.0.1:5000/api";
+const BASE_URL = `http://127.0.0.1:${process.env.PORT || 5001}/api`;
 
 async function apiRequest(endpoint, options = {}) {
   const url = `${BASE_URL}${endpoint}`;
@@ -121,11 +121,14 @@ async function runTests() {
     body: JSON.stringify({
       name: "Innovate Tech",
       description: "Leading AI and Cloud firm.",
+      industry: "Technology",
       city: "Phnom Penh",
       country: "Cambodia",
     }),
   });
   const companyA = compRes.data.data.company;
+  // Jobs can only be posted once an admin has approved the company
+  await Company.update({ status: "ACTIVE" }, { where: { id: companyA.id } });
 
   const jobRes = await apiRequest("/jobs", {
     method: "POST",

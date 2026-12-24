@@ -203,12 +203,15 @@ async function runSuite() {
     );
 
     // Recruiter tries to access Company B with companyId in request context
-    const crossTenantRes = await makeRequest("/departments", {
+    const crossTenantRes = await makeRequest("/jobs", {
       method: "POST",
       headers: { Authorization: `Bearer ${tokenRecruiter}` },
       body: {
-        companyId: companyB.id,
-        name: "Unauthorized Department",
+        company_id: companyB.id,
+        title: "Unauthorized Job",
+        description: "A recruiter must not post for another company.",
+        employment_type: "FULL_TIME",
+        location: "Phnom Penh",
       },
     });
 

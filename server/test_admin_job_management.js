@@ -2,7 +2,7 @@ require("dotenv").config();
 const bcrypt = require("bcryptjs");
 const { User, Role, UserRole, Company, Job } = require("./src/models");
 
-const BASE = "http://127.0.0.1:5000/api";
+const BASE = `http://127.0.0.1:${process.env.PORT || 5001}/api`;
 
 const assert = (condition, message) => {
   if (!condition) {
@@ -66,6 +66,7 @@ async function apiRequest(path, options = {}) {
     owner_id: employerA.id,
     name: `Alpha Inc ${timestamp}`,
     industry: "Fintech",
+    status: "ACTIVE",
     city: "Phnom Penh",
     country: "Cambodia",
   });
@@ -74,6 +75,7 @@ async function apiRequest(path, options = {}) {
     owner_id: employerB.id,
     name: `Beta Labs ${timestamp}`,
     industry: "AI",
+    status: "ACTIVE",
     city: "Siem Reap",
     country: "Cambodia",
   });

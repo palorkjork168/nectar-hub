@@ -1,6 +1,6 @@
 // test_employer_recruitment_flow.js
 require("dotenv").config();
-const BASE_URL = "http://127.0.0.1:5000/api";
+const BASE_URL = `http://127.0.0.1:${process.env.PORT || 5001}/api`;
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -33,7 +33,6 @@ async function runTests() {
   const employerRole = await Role.findOne({ where: { name: "EMPLOYER" } });
   const jobSeekerRole = await Role.findOne({ where: { name: "JOB_SEEKER" } });
   const adminRole = await Role.findOne({ where: { name: "ADMIN" } });
-  const employeeRole = await Role.findOne({ where: { name: "EMPLOYEE" } });
 
   // Employer A
   const employerAEmail = `emp_a_${timestamp}@test.com`;
@@ -119,14 +118,14 @@ async function runTests() {
   });
   await UserRole.findOrCreate({ where: { user_id: adminUser.id, role_id: adminRole.id } });
 
-  // Multi-role User (EMPLOYER + EMPLOYEE)
+  // Multi-role User (EMPLOYER + JOB_SEEKER)
   const multiEmail = `multi_${timestamp}@test.com`;
   const [multiUser] = await User.findOrCreate({
     where: { email: multiEmail },
     defaults: { first_name: "Multi", last_name: "RoleUser", email: multiEmail, password_hash: passwordHash },
   });
   await UserRole.findOrCreate({ where: { user_id: multiUser.id, role_id: employerRole.id } });
-  await UserRole.findOrCreate({ where: { user_id: multiUser.id, role_id: employeeRole.id } });
+  await UserRole.findOrCreate({ where: { user_id: multiUser.id, role_id: jobSeekerRole.id } });
 
   console.log("✓ Test users initialized in DB.");
 
@@ -178,7 +177,7 @@ async function runTests() {
   });
   if (!loginMulti.ok) throw new Error("Failed to login Multi-role user");
   const multiRoles = loginMulti.data.data.user.roles.map((r) => (typeof r === "string" ? r : r.name));
-  if (!multiRoles.includes("EMPLOYER") || !multiRoles.includes("EMPLOYEE")) {
+  if (!multiRoles.includes("EMPLOYER") || !multiRoles.includes("JOB_SEEKER")) {
     throw new Error(`Multi-role user missing roles: ${multiRoles.join(", ")}`);
   }
   console.log("✓ Multi-role user logged in, roles:", multiRoles.join(", "));

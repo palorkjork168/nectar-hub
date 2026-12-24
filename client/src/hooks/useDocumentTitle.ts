@@ -13,13 +13,7 @@ const ROUTE_TITLE_MAP: Record<string, string> = {
   // Admin Routes
   "/admin/dashboard": "Nectar Hub | Admin Portal",
   "/admin/analytics": "Nectar Hub | Platform Analytics",
-  "/admin/employees": "Nectar Hub | Employees Management",
   "/admin/roles": "Nectar Hub | Roles & Permissions",
-
-  // Employee Routes
-  "/employee/dashboard": "Nectar Hub | Dashboard",
-  "/employee/attendance": "Nectar Hub | Attendance History",
-  "/employee/leave": "Nectar Hub | Time Off & Leave",
 
   // Job Seeker Routes
   "/job-seeker/dashboard": "Nectar Hub | Dashboard",
@@ -33,17 +27,10 @@ const ROUTE_TITLE_MAP: Record<string, string> = {
   "/employer/dashboard": "Nectar Hub | Employer Dashboard",
   "/employer/analytics": "Nectar Hub | Analytics",
   "/employer/company": "Nectar Hub | Company Profile",
-  "/employer/team": "Nectar Hub | Team",
-  "/employer/employees": "Nectar Hub | Employees",
-  "/employer/schedules": "Nectar Hub | Work Schedules",
-  "/employer/attendance": "Nectar Hub | Attendance",
   "/employer/jobs": "Nectar Hub | Manage Jobs",
   "/employer/jobs/new": "Nectar Hub | Post New Job",
   "/employer/applicants": "Nectar Hub | Applicants",
   "/employer/interviews": "Nectar Hub | Interviews",
-  "/employer/hr": "Nectar Hub | HR Dashboard",
-  "/employer/leave-requests": "Nectar Hub | Leave Requests",
-  "/employer/audit": "Nectar Hub | Audit Logs",
 };
 
 /**

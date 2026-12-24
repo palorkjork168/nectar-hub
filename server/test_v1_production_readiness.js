@@ -7,10 +7,6 @@ const {
   Role,
   UserRole,
   Company,
-  EmploymentRecord,
-  WorkSchedule,
-  LeaveType,
-  LeaveRequest,
   AuditLog,
   Job,
   JobApplication,
@@ -73,12 +69,12 @@ async function api(path, options = {}) {
     assert(!JSON.stringify(notFound.data).includes("stack"), "404 does not leak stack trace");
 
     // 401 for unauthenticated request
-    const unauth = await api("/attendance/me");
+    const unauth = await api("/profile/me");
     assert(unauth.status === 401, "Unauthenticated request returns 401 Unauthorized");
     assert(unauth.data.success === false, "401 response has success: false");
 
     // 401 for malformed token
-    const malformed = await api("/attendance/me", {
+    const malformed = await api("/profile/me", {
       headers: { Authorization: "Bearer this-is-an-invalid-token" },
     });
     assert(malformed.status === 401, "Malformed token returns 401 Unauthorized");
@@ -99,7 +95,6 @@ async function api(path, options = {}) {
     console.log("\n--- 3. Setting Up Test Actors & Roles ---");
     const adminRole = await Role.findOne({ where: { name: "ADMIN" } });
     const employerRole = await Role.findOne({ where: { name: "EMPLOYER" } });
-    const employeeRole = await Role.findOne({ where: { name: "EMPLOYEE" } });
     const seekerRole = await Role.findOne({ where: { name: "JOB_SEEKER" } });
 
     // Job Seeker
@@ -147,21 +142,6 @@ async function api(path, options = {}) {
       status: "ACTIVE",
     });
 
-    // Employee of Company A
-    const empUserA = await User.create({
-      first_name: "WorkerA",
-      last_name: "Alpha",
-      email: `workera_v1_${timestamp}@example.com`,
-      password_hash: passwordHash,
-    });
-    await UserRole.create({ user_id: empUserA.id, role_id: employeeRole.id });
-    const empRecA = await EmploymentRecord.create({
-      user_id: empUserA.id,
-      company_id: companyA.id,
-      status: "ACTIVE",
-      start_date: new Date(),
-    });
-
     // Admin user
     const adminUser = await User.create({
       first_name: "Super",
@@ -193,13 +173,6 @@ async function api(path, options = {}) {
     const ownerBToken = loginOwnerB.data.data?.token || loginOwnerB.data.token;
     assert(loginOwnerB.status === 200 && Boolean(ownerBToken), "Owner B authenticated successfully");
 
-    const loginEmpA = await api("/auth/login", {
-      method: "POST",
-      body: JSON.stringify({ email: empUserA.email, password: rawPassword }),
-    });
-    const empAToken = loginEmpA.data.data?.token || loginEmpA.data.token;
-    assert(loginEmpA.status === 200 && Boolean(empAToken), "Employee A authenticated successfully");
-
     const loginAdmin = await api("/auth/login", {
       method: "POST",
       body: JSON.stringify({ email: adminUser.email, password: rawPassword }),
@@ -225,34 +198,22 @@ async function api(path, options = {}) {
     });
     assert(seekerCreatingJob.status === 403, "JOB_SEEKER blocked from creating jobs (403)");
 
-    const seekerCreatingSchedule = await api("/shifts", {
-      method: "POST",
+    // B. JOB_SEEKER attempting admin endpoints -> 403
+    const seekerAccessingAdminRoles = await api("/admin/roles", {
       headers: { Authorization: `Bearer ${seekerToken}` },
-      body: JSON.stringify({
-        company_id: companyA.id,
-        name: "Illegal Schedule",
-        start_time: "09:00",
-        end_time: "17:00",
-      }),
     });
-    assert(seekerCreatingSchedule.status === 403, "JOB_SEEKER blocked from creating work schedules (403)");
+    assert(seekerAccessingAdminRoles.status === 403, "JOB_SEEKER blocked from admin roles API (403)");
 
-    // B. EMPLOYEE attempting admin endpoints -> 403
-    const empAccessingAdminRoles = await api("/admin/roles", {
-      headers: { Authorization: `Bearer ${empAToken}` },
+    const seekerAccessingAdminDashboard = await api("/admin/dashboard", {
+      headers: { Authorization: `Bearer ${seekerToken}` },
     });
-    assert(empAccessingAdminRoles.status === 403, "EMPLOYEE blocked from admin roles API (403)");
+    assert(seekerAccessingAdminDashboard.status === 403, "JOB_SEEKER blocked from admin dashboard (403)");
 
-    const empAccessingAdminDashboard = await api("/admin/dashboard", {
-      headers: { Authorization: `Bearer ${empAToken}` },
+    // C. JOB_SEEKER attempting company analytics -> 403
+    const seekerAccessingCompanyAnalytics = await api(`/analytics/company/${companyA.id}/overview`, {
+      headers: { Authorization: `Bearer ${seekerToken}` },
     });
-    assert(empAccessingAdminDashboard.status === 403, "EMPLOYEE blocked from admin dashboard (403)");
-
-    // C. EMPLOYEE attempting company analytics -> 403
-    const empAccessingCompanyAnalytics = await api(`/analytics/company/${companyA.id}/overview`, {
-      headers: { Authorization: `Bearer ${empAToken}` },
-    });
-    assert(empAccessingCompanyAnalytics.status === 403, "EMPLOYEE blocked from company-wide analytics (403)");
+    assert(seekerAccessingCompanyAnalytics.status === 403, "JOB_SEEKER blocked from company-wide analytics (403)");
 
     // D. Cross-Company Tenant Isolation
     // Owner B attempts to view Company A audit logs -> 403
@@ -260,12 +221,6 @@ async function api(path, options = {}) {
       headers: { Authorization: `Bearer ${ownerBToken}` },
     });
     assert(crossAudit.status === 403, "Cross-company Owner B blocked from Company A audit logs (403)");
-
-    // Owner B attempts to list Company A employees -> 403
-    const crossEmployees = await api(`/companies/${companyA.id}/employees`, {
-      headers: { Authorization: `Bearer ${ownerBToken}` },
-    });
-    assert(crossEmployees.status === 403, "Cross-company Owner B blocked from Company A employee list (403)");
 
     // Owner B attempts to access Company A analytics -> 403
     const crossAnalytics = await api(`/analytics/company/${companyA.id}/overview`, {
@@ -339,9 +294,9 @@ async function api(path, options = {}) {
     assert(Boolean(foundApp), "Candidate application appears in personal application history");
 
     // ==========================================
-    // 6. END-TO-END FLOW B: EMPLOYER / HR LIFECYCLE
+    // 6. END-TO-END FLOW B: EMPLOYER LIFECYCLE
     // ==========================================
-    console.log("\n--- 6. Flow B: Employer / HR End-to-End ---");
+    console.log("\n--- 6. Flow B: Employer End-to-End ---");
     // Employer views applicants for company jobs
     const applicants = await api(`/applications/job/${jobId}`, {
       headers: { Authorization: `Bearer ${ownerAToken}` },
@@ -384,154 +339,18 @@ async function api(path, options = {}) {
     });
     assert(reschedule.status === 200, "Employer A rescheduled interview (200)");
 
-    // Accept application
-    const acceptApp = await api(`/applications/${applicationId}/status`, {
+    // Hire candidate
+    const hireRes = await api(`/applications/${applicationId}/status`, {
       method: "PATCH",
       headers: { Authorization: `Bearer ${ownerAToken}` },
-      body: JSON.stringify({ status: "ACCEPTED" }),
+      body: JSON.stringify({ status: "HIRED" }),
     });
-    assert(acceptApp.status === 200, "Employer A accepted candidate application (200)");
-
-    // Hire candidate -> converts candidate to company employee
-    const hireRes = await api(`/applications/${applicationId}/hire`, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${ownerAToken}` },
-      body: JSON.stringify({
-        startDate: new Date().toISOString().split("T")[0],
-      }),
-    });
-    assert(hireRes.status === 200, "Employer A hired candidate into Company A (200)");
-
-    // Verify candidate is now in Company A directory
-    const empList = await api(`/companies/${companyA.id}/employees`, {
-      headers: { Authorization: `Bearer ${ownerAToken}` },
-    });
-    assert(empList.status === 200, "Employer A retrieved updated employee roster (200)");
-    const employees = empList.data.data?.employees || [];
-    const hiredRecord = employees.find((e) => e.employee?.user?.id === seeker.id);
-    assert(Boolean(hiredRecord), "Hired candidate is registered as active employee in Company A");
-    const hiredEmploymentId = hiredRecord.employment.id;
+    assert(hireRes.status === 200, "Employer A marked candidate as hired (200)");
 
     // ==========================================
-    // 7. END-TO-END FLOW C: EMPLOYEE OPERATIONS
+    // 7. END-TO-END FLOW C: ADMIN GOVERNANCE
     // ==========================================
-    console.log("\n--- 7. Flow C: Employee Operations End-to-End ---");
-    // Create work schedule for Company A and assign it to employee
-    const createSchedule = await api("/shifts", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${ownerAToken}` },
-      body: JSON.stringify({
-        company_id: companyA.id,
-        name: "Standard Core Shift 09:00-18:00",
-        start_time: "09:00",
-        end_time: "18:00",
-        grace_period_minutes: 15,
-        is_default: true,
-      }),
-    });
-    assert(createSchedule.status === 201, "Employer A created company work schedule (201)");
-    const scheduleId = createSchedule.data.data?.schedule?.id || createSchedule.data.data?.id;
-
-    // Assign schedule to hired employee
-    const assignSched = await api(`/shifts/employment/${hiredEmploymentId}`, {
-      method: "PATCH",
-      headers: { Authorization: `Bearer ${ownerAToken}` },
-      body: JSON.stringify({
-        workScheduleId: scheduleId,
-      }),
-    });
-    assert(assignSched.status === 200, "Schedule assigned to employee (200)");
-
-    // Re-login hired candidate to get refreshed JWT with EMPLOYEE capabilities
-    const loginHired = await api("/auth/login", {
-      method: "POST",
-      body: JSON.stringify({ email: seeker.email, password: rawPassword }),
-    });
-    const hiredToken = loginHired.data.data?.token || loginHired.data.token;
-
-    // Employee views current schedule
-    const mySchedule = await api("/shifts/my/current", {
-      headers: { Authorization: `Bearer ${hiredToken}` },
-    });
-    assert(mySchedule.status === 200, "Employee retrieved assigned schedule (200)");
-
-    // GPS Check In
-    const checkIn = await api("/attendance/check-in", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${hiredToken}` },
-      body: JSON.stringify({
-        companyId: companyA.id,
-        latitude: 13.7563,
-        longitude: 100.5018,
-      }),
-    });
-    assert(checkIn.status === 201, "Employee checked in with GPS (201)");
-
-    // GPS Check Out
-    const checkOut = await api("/attendance/check-out", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${hiredToken}` },
-      body: JSON.stringify({
-        latitude: 13.7563,
-        longitude: 100.5018,
-      }),
-    });
-    assert(checkOut.status === 200, "Employee checked out with GPS (200)");
-
-    // View Attendance History
-    const history = await api("/attendance/me", {
-      headers: { Authorization: `Bearer ${hiredToken}` },
-    });
-    assert(history.status === 200, "Employee viewed personal attendance history (200)");
-    const attList = Array.isArray(history.data.data?.attendances)
-      ? history.data.data.attendances
-      : (Array.isArray(history.data.data) ? history.data.data : []);
-    assert(attList.length > 0, "Attendance history contains the completed check-in/out session");
-
-    // Employee Leave Request Flow
-    // Create LeaveType for Company A
-    const leaveType = await LeaveType.create({
-      company_id: companyA.id,
-      name: `Annual Leave ${timestamp}`,
-      days_allowed: 15,
-      is_paid: true,
-      is_active: true,
-    });
-
-    const leaveReq = await api("/leave/requests", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${hiredToken}` },
-      body: JSON.stringify({
-        companyId: companyA.id,
-        leave_type_id: leaveType.id,
-        start_date: "2026-11-10",
-        end_date: "2026-11-12",
-        reason: "Family vacation for v1.0",
-      }),
-    });
-    assert(leaveReq.status === 201, "Employee submitted leave request (201)");
-    const leaveReqId = leaveReq.data.data?.id || leaveReq.data.id;
-
-    // View personal leave requests
-    const myLeaves = await api("/leave/my", {
-      headers: { Authorization: `Bearer ${hiredToken}` },
-    });
-    assert(myLeaves.status === 200, "Employee retrieved personal leave requests (200)");
-
-    // Employer reviews leave request (approve)
-    const approveLeave = await api(`/leave/requests/${leaveReqId}/approve`, {
-      method: "PATCH",
-      headers: { Authorization: `Bearer ${ownerAToken}` },
-      body: JSON.stringify({
-        review_note: "Approved by management for v1.0",
-      }),
-    });
-    assert(approveLeave.status === 200, "Employer approved employee leave request (200)");
-
-    // ==========================================
-    // 8. END-TO-END FLOW D: ADMIN GOVERNANCE
-    // ==========================================
-    console.log("\n--- 8. Flow D: Admin Governance End-to-End ---");
+    console.log("\n--- 7. Flow C: Admin Governance End-to-End ---");
     // Admin dashboard overview
     const adminDashboard = await api("/admin/dashboard", {
       headers: { Authorization: `Bearer ${adminToken}` },
@@ -568,9 +387,9 @@ async function api(path, options = {}) {
     assert(stripAdmin.status === 400, "SAFETY: Stripping critical management permissions from ADMIN rejected (400)");
 
     // ==========================================
-    // 9. AUDIT TRAIL IMMUTABILITY & ISOLATION
+    // 8. AUDIT TRAIL IMMUTABILITY & ISOLATION
     // ==========================================
-    console.log("\n--- 9. Verifying Audit Trail Integrity ---");
+    console.log("\n--- 8. Verifying Audit Trail Integrity ---");
     await new Promise((r) => setTimeout(r, 400));
     const companyAuditLogs = await api(`/audit/company/${companyA.id}`, {
       headers: { Authorization: `Bearer ${ownerAToken}` },

@@ -1,6 +1,6 @@
 // test_master_lifecycle.js
 require("dotenv").config();
-const BASE_URL = "http://127.0.0.1:5000/api";
+const BASE_URL = `http://127.0.0.1:${process.env.PORT || 5001}/api`;
 const {
   User,
   Role,
@@ -9,10 +9,6 @@ const {
   Job,
   Application,
   Interview,
-  EmploymentRecord,
-  Attendance,
-  LeaveType,
-  LeaveRequest,
   Notification,
 } = require("./src/models");
 const bcrypt = require("bcryptjs");
@@ -129,6 +125,9 @@ async function runMasterLifecycleSuite() {
     assert(compRes.status === 201, "Company created successfully (201 Created)");
     const companyId = compRes.data.data.company.id;
 
+    // Jobs can only be posted once an admin has approved the company
+    await Company.update({ status: "ACTIVE" }, { where: { id: companyId } });
+
     // ----------------------------------------------------
     // STEP 3: Create & Publish Job
     // ----------------------------------------------------
@@ -240,148 +239,26 @@ async function runMasterLifecycleSuite() {
     assert(cancelCompletedRes.status === 400, "EDGE CASE PASS: Cancelling completed interview rejected (400 Bad Request)");
 
     // ----------------------------------------------------
-    // STEP 7: Candidate Acceptance & Hiring Conversion
+    // STEP 7: Hiring
     // ----------------------------------------------------
-    console.log("\n--- STEP 7: Candidate Acceptance & Hiring Conversion ---");
-    const acceptRes = await apiRequest(`/applications/${applicationId}/status`, {
+    console.log("\n--- STEP 7: Hiring ---");
+    const hireRes = await apiRequest(`/applications/${applicationId}/status`, {
       method: "PATCH",
       headers: { Authorization: `Bearer ${tokenEmp}` },
-      body: JSON.stringify({ status: "ACCEPTED" }),
+      body: JSON.stringify({ status: "HIRED" }),
     });
-    assert(acceptRes.status === 200, "Application advanced to ACCEPTED (200 OK)");
+    assert(hireRes.status === 200, "Application marked HIRED (200 OK)");
 
-    // Hire candidate (converts to Employee)
-    const hireRes = await apiRequest(`/applications/${applicationId}/hire`, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${tokenEmp}` },
-      body: JSON.stringify({
-        department: "Core Reliability Engineering",
-        job_title: "Site Reliability Architect",
-      }),
-    });
-    assert(hireRes.status === 200, "Candidate hired and converted to Employee (200 OK)");
-
-    // Test Hiring Idempotency (Phase 11)
-    const repeatHireRes = await apiRequest(`/applications/${applicationId}/hire`, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${tokenEmp}` },
-      body: JSON.stringify({
-        department: "Core Reliability Engineering",
-      }),
-    });
-    assert(repeatHireRes.status === 200, "IDEMPOTENCY PASS: Repeated hire call returns 200 without creating duplicates");
-
-    // Verify candidate gained EMPLOYEE role in /auth/me
-    const verifyAuthMeRes = await apiRequest("/auth/me", {
-      headers: { Authorization: `Bearer ${tokenSeeker}` },
-    });
-    assert(verifyAuthMeRes.status === 200, "Candidate /auth/me verified");
-    const updatedRoles = verifyAuthMeRes.data.data.user.roles;
-    assert(updatedRoles.includes("EMPLOYEE"), "Candidate has gained EMPLOYEE role");
-    assert(updatedRoles.includes("JOB_SEEKER"), "Candidate preserved original JOB_SEEKER role");
-
-    // ----------------------------------------------------
-    // STEP 8: Attendance Concurrency & Shift Operations
-    // ----------------------------------------------------
-    console.log("\n--- STEP 8: Attendance Concurrency & Shift Lifecycle ---");
-    // Run two simultaneous check-in requests
-    const checkInPayload = { companyId, latitude: 11.5564, longitude: 104.9282 };
-    const [c1, c2] = await Promise.all([
-      apiRequest("/attendance/check-in", {
-        method: "POST",
-        headers: { Authorization: `Bearer ${tokenSeeker}` },
-        body: JSON.stringify(checkInPayload),
-      }),
-      apiRequest("/attendance/check-in", {
-        method: "POST",
-        headers: { Authorization: `Bearer ${tokenSeeker}` },
-        body: JSON.stringify(checkInPayload),
-      }),
-    ]);
-
-    const successes = [c1, c2].filter((r) => r.status === 201).length;
-    const failures = [c1, c2].filter((r) => r.status === 400).length;
-    assert(successes === 1, "CONCURRENCY PASS: Exactly one simultaneous check-in succeeded (201)");
-    assert(failures === 1, "CONCURRENCY PASS: Duplicate simultaneous check-in was blocked cleanly (400)");
-
-    // Checkout
-    const checkOutRes = await apiRequest("/attendance/check-out", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${tokenSeeker}` },
-      body: JSON.stringify({ latitude: 11.5564, longitude: 104.9282 }),
-    });
-    assert(checkOutRes.status === 200, "Employee checked out successfully (200 OK)");
-
-    // Edge case: Checkout when not checked in
-    const ghostCheckOutRes = await apiRequest("/attendance/check-out", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${tokenSeeker}` },
-      body: JSON.stringify({ latitude: 11.5564, longitude: 104.9282 }),
-    });
-    assert(ghostCheckOutRes.status === 400, "EDGE CASE PASS: Checkout without active session rejected (400)");
-
-    // ----------------------------------------------------
-    // STEP 9: Leave Requests & Overlap Collision Testing
-    // ----------------------------------------------------
-    console.log("\n--- STEP 9: Leave Requests & Overlap Collision Testing ---");
-    // Employer creates leave type
-    const leaveTypeRes = await apiRequest("/leave/types", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${tokenEmp}` },
-      body: JSON.stringify({
-        companyId: companyId,
-        company_id: companyId,
-        name: `Paid Vacation ${timestamp}`,
-        default_days: 15,
-        is_paid: true,
-      }),
-    });
-    assert(leaveTypeRes.status === 201, "Leave policy configured by Employer (201 Created)");
-    const leaveTypeId = leaveTypeRes.data.data.id;
-
-    // Candidate submits leave request
-    const leaveStart = new Date(Date.now() + 5 * 86400000).toISOString().split("T")[0];
-    const leaveEnd = new Date(Date.now() + 8 * 86400000).toISOString().split("T")[0];
-    const reqLeaveRes = await apiRequest("/leave/requests", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${tokenSeeker}` },
-      body: JSON.stringify({
-        companyId,
-        leave_type_id: leaveTypeId,
-        start_date: leaveStart,
-        end_date: leaveEnd,
-        reason: "Personal rest and recovery.",
-      }),
-    });
-    assert(reqLeaveRes.status === 201, "Employee submitted leave request (201 Created)");
-    const leaveRequestId = reqLeaveRes.data.data.id;
-
-    // Edge Case: Overlapping Leave Request (Phase 13)
-    const overlapRes = await apiRequest("/leave/requests", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${tokenSeeker}` },
-      body: JSON.stringify({
-        companyId,
-        leave_type_id: leaveTypeId,
-        start_date: leaveStart,
-        end_date: leaveEnd,
-        reason: "Accidental duplicate overlapping request.",
-      }),
-    });
-    assert(overlapRes.status === 409, "LEAVE OVERLAP GUARD PASS: Overlapping request rejected with 409 Conflict");
-
-    // Employer approves leave
-    const approveLeaveRes = await apiRequest(`/leave/requests/${leaveRequestId}/approve`, {
+    const withdrawHiredRes = await apiRequest(`/applications/${applicationId}/withdraw`, {
       method: "PATCH",
-      headers: { Authorization: `Bearer ${tokenEmp}` },
-      body: JSON.stringify({ companyId: companyId, review_note: "Enjoy your well-deserved vacation!" }),
+      headers: { Authorization: `Bearer ${tokenSeeker}` },
     });
-    assert(approveLeaveRes.status === 200, "Employer approved employee leave (200 OK)");
+    assert(withdrawHiredRes.status === 400, "EDGE CASE PASS: Hired application can no longer be withdrawn (400)");
 
     // ----------------------------------------------------
-    // STEP 10: Notification Delivery & Security Boundaries
+    // STEP 8: Notification Delivery & Security Boundaries
     // ----------------------------------------------------
-    console.log("\n--- STEP 10: Notification Delivery & Security Boundaries ---");
+    console.log("\n--- STEP 8: Notification Delivery & Security Boundaries ---");
     const notifsRes = await apiRequest("/notifications", {
       headers: { Authorization: `Bearer ${tokenSeeker}` },
     });
@@ -423,25 +300,22 @@ async function runMasterLifecycleSuite() {
     assert(ownReadRes.status === 200, "Candidate marked own notification as read");
 
     // ----------------------------------------------------
-    // STEP 11: Company Analytics Verification
+    // STEP 9: Company Analytics Verification
     // ----------------------------------------------------
-    console.log("\n--- STEP 11: Analytics Reflection Verification ---");
+    console.log("\n--- STEP 9: Analytics Reflection Verification ---");
     const analyticsRes = await apiRequest(`/analytics/company/${companyId}/overview`, {
       headers: { Authorization: `Bearer ${tokenEmp}` },
     });
     assert(analyticsRes.status === 200, "Employer fetched company analytics overview");
     const analytics = analyticsRes.data.data;
-    assert(analytics.overview.headcount >= 1, "Analytics reflects active employee headcount");
     assert(analytics.overview.jobsPublished >= 1, "Analytics reflects published job");
     assert(analytics.funnel.applications >= 1, "Analytics funnel reflects candidate application");
     assert(analytics.funnel.hired >= 1, "Analytics funnel reflects confirmed hire");
-    assert(analytics.attendance.completedSessions >= 1, "Analytics reflects completed attendance session");
-    assert(analytics.leave.summary.approved >= 1, "Analytics reflects approved leave request");
 
     // ----------------------------------------------------
-    // STEP 12: Cleanup Test Artifacts
+    // STEP 10: Cleanup Test Artifacts
     // ----------------------------------------------------
-    console.log("\n--- STEP 12: Clean Up Lifecycle Test Artifacts ---");
+    console.log("\n--- STEP 10: Clean Up Lifecycle Test Artifacts ---");
     try {
       if (companyId) {
         await Company.destroy({ where: { id: companyId } });

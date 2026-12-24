@@ -5,21 +5,17 @@ const {
   Company,
   Job,
   Application,
-  EmploymentRecord,
-  EmployeeProfile,
   Role,
   UserRole,
-  Attendance,
 } = require("../models");
 
 async function enrich() {
-  console.log("Seeding realistic candidates, employees, and applications...");
+  console.log("Seeding realistic candidates and applications...");
 
   const defaultPassword = await bcrypt.hash("Password123!", 10);
 
   // 1. Roles
   const jobSeekerRole = await Role.findOne({ where: { name: "JOB_SEEKER" } });
-  const employeeRole = await Role.findOne({ where: { name: "EMPLOYEE" } });
 
   // 2. Realistic candidate profiles
   const sampleCandidates = [
@@ -57,40 +53,6 @@ async function enrich() {
       await UserRole.findOrCreate({ where: { user_id: user.id, role_id: jobSeekerRole.id } });
     }
 
-    // Make some candidates employees of Smart Axiata or ABA Bank
-    if (i < 5 && companies.length > 0 && employeeRole) {
-      await UserRole.findOrCreate({ where: { user_id: user.id, role_id: employeeRole.id } });
-
-      const targetComp = companies[i % companies.length];
-      await EmploymentRecord.findOrCreate({
-        where: { user_id: user.id, company_id: targetComp.id },
-        defaults: {
-          status: "ACTIVE",
-          employment_type: "FULL_TIME",
-          hire_date: new Date(),
-        },
-      });
-
-      await EmployeeProfile.findOrCreate({
-        where: { user_id: user.id },
-        defaults: {
-          department: i % 2 === 0 ? "Engineering" : "Product & Design",
-          joined_date: new Date(),
-        },
-      });
-
-      // Seed attendance today
-      await Attendance.findOrCreate({
-        where: { user_id: user.id, company_id: targetComp.id },
-        defaults: {
-          date: new Date().toISOString().split("T")[0],
-          check_in_time: new Date(),
-          status: "PRESENT",
-          location_status: "INSIDE_GEOFENCE",
-        },
-      });
-    }
-
     // Submit an application to a published job
     if (publishedJobs.length > 0) {
       const targetJob = publishedJobs[i % publishedJobs.length];
@@ -109,7 +71,6 @@ async function enrich() {
     companies: await Company.count(),
     jobs: await Job.count(),
     applications: await Application.count(),
-    employments: await EmploymentRecord.count(),
   });
 
   process.exit(0);

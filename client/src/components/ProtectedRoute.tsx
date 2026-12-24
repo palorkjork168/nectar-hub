@@ -3,16 +3,14 @@ import { useAuth } from "../contexts/AuthContext";
 
 export default function ProtectedRoute({
   requireAdmin = false,
-  requireEmployee = false,
   requireJobSeeker = false,
   requireEmployer = false,
 }: {
   requireAdmin?: boolean;
-  requireEmployee?: boolean;
   requireJobSeeker?: boolean;
   requireEmployer?: boolean;
 }) {
-  const { user, isLoading, isAdmin, isEmployee, isJobSeeker, isEmployer } = useAuth();
+  const { user, isLoading, isAdmin, isJobSeeker, isEmployer } = useAuth();
 
   if (isLoading) {
     return (
@@ -42,10 +40,6 @@ export default function ProtectedRoute({
         </div>
       </div>
     );
-  }
-
-  if (requireEmployee && !isEmployee && !isAdmin) {
-    return <Navigate to="/" replace />;
   }
 
   if (requireJobSeeker && !isJobSeeker && !isAdmin) {

@@ -5,12 +5,6 @@ const {
   Company,
   Job,
   Application,
-  EmploymentRecord,
-  Attendance,
-  AttendanceCorrectionRequest,
-  WorkSchedule,
-  LeaveRequest,
-  CompanyLocation,
   UserRole,
   sequelize,
 } = require("../models");
@@ -47,10 +41,6 @@ async function cleanup() {
   if (junkUserIds.length > 0) {
     // Delete dependent records first inside transaction
     console.log("Cleaning dependent records for test users...");
-    await AttendanceCorrectionRequest.destroy({ where: { user_id: { [Op.in]: junkUserIds } } });
-    await Attendance.destroy({ where: { user_id: { [Op.in]: junkUserIds } } });
-    await LeaveRequest.destroy({ where: { user_id: { [Op.in]: junkUserIds } } });
-    await EmploymentRecord.destroy({ where: { user_id: { [Op.in]: junkUserIds } } });
     await Application.destroy({ where: { user_id: { [Op.in]: junkUserIds } } });
     await UserRole.destroy({ where: { user_id: { [Op.in]: junkUserIds } } });
 
@@ -66,8 +56,6 @@ async function cleanup() {
 
     if (junkCompanyIds.length > 0) {
       await Job.destroy({ where: { company_id: { [Op.in]: junkCompanyIds } } });
-      await CompanyLocation.destroy({ where: { company_id: { [Op.in]: junkCompanyIds } } });
-      await WorkSchedule.destroy({ where: { company_id: { [Op.in]: junkCompanyIds } } });
       await Company.destroy({ where: { id: { [Op.in]: junkCompanyIds } } });
       console.log(`Removed ${junkCompanyIds.length} junk companies.`);
     }
@@ -81,14 +69,12 @@ async function cleanup() {
   const finalCompanies = await Company.count();
   const finalJobs = await Job.count();
   const finalApplications = await Application.count();
-  const finalEmployments = await EmploymentRecord.count();
 
   console.log("Cleanup Complete! Remaining clean records:", {
     users: finalUsers,
     companies: finalCompanies,
     jobs: finalJobs,
     applications: finalApplications,
-    employments: finalEmployments,
   });
 
   process.exit(0);

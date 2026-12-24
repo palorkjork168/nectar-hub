@@ -61,8 +61,6 @@ export default function ComingSoon() {
         return "/admin";
       case "EMPLOYER":
         return "/employer";
-      case "EMPLOYEE":
-        return "/employee";
       case "JOB_SEEKER":
       default:
         return "/job-seeker";
@@ -363,7 +361,7 @@ export default function ComingSoon() {
             Integrated Ecosystem
           </h3>
           <p style={{ color: "var(--color-text-secondary)", fontSize: "0.875rem", lineHeight: 1.6, margin: 0 }}>
-            Connects seamlessly into applicant tracking, geofenced shift attendance, and multi-role HR governance out of the box.
+            Connects seamlessly into job search, applicant tracking, and interview scheduling out of the box.
           </p>
         </div>
       </div>

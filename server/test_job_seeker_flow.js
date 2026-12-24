@@ -1,7 +1,7 @@
 // test_job_seeker_flow.js
 const fs = require('fs');
 
-const BASE_URL = 'http://127.0.0.1:5000/api';
+const BASE_URL = `http://127.0.0.1:${process.env.PORT || 5001}/api`;
 
 async function run() {
   console.log("=========================================");

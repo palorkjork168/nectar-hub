@@ -17,7 +17,6 @@ export interface User {
   roles: (string | { name: string })[];
   permissions?: string[];
   companyRoles?: CompanyRoleAssignment[];
-  department?: string | null;
   avatar_url?: string | null;
   status?: string;
   created_at?: string;
@@ -31,7 +30,6 @@ interface AuthContextType {
   logout: () => void;
   refreshUser: () => Promise<void>;
   isAdmin: boolean;
-  isEmployee: boolean;
   isJobSeeker: boolean;
   isEmployer: boolean;
   hasRole: (roleName: string) => boolean;
@@ -119,7 +117,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const isAdmin = hasRole("ADMIN");
-  const isEmployee = hasRole("EMPLOYEE");
   const isJobSeeker = hasRole("JOB_SEEKER");
   const isEmployer = hasRole("EMPLOYER");
 
@@ -147,7 +144,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         logout,
         refreshUser: fetchUser,
         isAdmin,
-        isEmployee,
         isJobSeeker,
         isEmployer,
         hasRole,

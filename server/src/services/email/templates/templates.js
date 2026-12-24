@@ -186,147 +186,34 @@ const templates = {
   },
 
   /**
-   * 7. Candidate Hired / Employment Transition
+   * 7. Candidate Hired
    */
   candidateHired: (data) => {
     const candidateName = data.candidateName || "New Team Member";
     const companyName = data.companyName || "the company";
     const positionTitle = data.positionTitle || "the position";
-    const departmentName = data.departmentName || null;
-    const startDate = data.startDate || "To be confirmed";
     const subject = `Congratulations! You have been hired by ${companyName}`;
 
     const detailsHtml = `
       <div style="background-color: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 6px; padding: 16px; margin: 16px 0; font-size: 14px; color: #065f46;">
         <p style="margin: 0 0 8px 0;"><strong>Company:</strong> ${escapeHtml(companyName)}</p>
-        <p style="margin: 0 0 8px 0;"><strong>Role:</strong> ${escapeHtml(positionTitle)}</p>
-        ${departmentName ? `<p style="margin: 0 0 8px 0;"><strong>Department:</strong> ${escapeHtml(departmentName)}</p>` : ""}
-        <p style="margin: 0;"><strong>Start Date:</strong> ${escapeHtml(startDate)}</p>
+        <p style="margin: 0;"><strong>Role:</strong> ${escapeHtml(positionTitle)}</p>
       </div>
     `;
 
-    const actionUrl = `${CLIENT_BASE}/employee/dashboard`;
-    const actionText = "Go to Employee Dashboard";
+    const actionUrl = `${CLIENT_BASE}/job-seeker/applications`;
+    const actionText = "View Your Application";
 
     const html = renderEmailLayout({
       title: "Welcome to the Team!",
       recipientName: candidateName,
-      introText: `Congratulations! We are thrilled to confirm that you have officially been hired by <strong>${escapeHtml(companyName)}</strong>. Your employee account is now active.`,
+      introText: `Congratulations! We are thrilled to confirm that you have officially been hired by <strong>${escapeHtml(companyName)}</strong>. The company will contact you about next steps.`,
       detailsHtml,
       actionUrl,
       actionText,
     });
 
-    const text = `Hello ${candidateName},\n\nCongratulations! You have officially been hired by ${companyName} as ${positionTitle}!\n\nAccess your employee portal: ${actionUrl}\n\n— Nectar Hub`;
-
-    return { subject, html, text };
-  },
-
-  /**
-   * 8. Leave Request Submitted
-   */
-  leaveSubmitted: (data) => {
-    const employeeName = data.employeeName || "Employee";
-    const leaveType = data.leaveType || "Leave";
-    const startDate = data.startDate || "N/A";
-    const endDate = data.endDate || "N/A";
-    const days = data.days || 1;
-    const subject = `Leave Request Submitted: ${leaveType}`;
-
-    const detailsHtml = `
-      <div style="background-color: #f1f5f9; border-radius: 6px; padding: 16px; margin: 16px 0; font-size: 14px;">
-        <p style="margin: 0 0 8px 0;"><strong>Type:</strong> ${escapeHtml(leaveType)}</p>
-        <p style="margin: 0 0 8px 0;"><strong>Duration:</strong> ${days} day(s)</p>
-        <p style="margin: 0;"><strong>Dates:</strong> ${escapeHtml(startDate)} to ${escapeHtml(endDate)}</p>
-      </div>
-    `;
-
-    const actionUrl = `${CLIENT_BASE}/employee/leave`;
-    const actionText = "View Leave Status";
-
-    const html = renderEmailLayout({
-      title: "Leave Request Submitted",
-      recipientName: employeeName,
-      introText: `Your request for <strong>${escapeHtml(leaveType)}</strong> has been submitted and is currently pending review by your company manager or HR.`,
-      detailsHtml,
-      actionUrl,
-      actionText,
-    });
-
-    const text = `Hello ${employeeName},\n\nYour leave request for ${leaveType} (${days} days: ${startDate} to ${endDate}) has been submitted.\n\nView status: ${actionUrl}\n\n— Nectar Hub`;
-
-    return { subject, html, text };
-  },
-
-  /**
-   * 9. Leave Request Approved
-   */
-  leaveApproved: (data) => {
-    const employeeName = data.employeeName || "Employee";
-    const leaveType = data.leaveType || "Leave";
-    const startDate = data.startDate || "N/A";
-    const endDate = data.endDate || "N/A";
-    const days = data.days || 1;
-    const subject = `Leave Request Approved: ${leaveType}`;
-
-    const detailsHtml = `
-      <div style="background-color: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 6px; padding: 16px; margin: 16px 0; font-size: 14px; color: #065f46;">
-        <p style="margin: 0 0 8px 0;"><strong>Status:</strong> Approved</p>
-        <p style="margin: 0 0 8px 0;"><strong>Type:</strong> ${escapeHtml(leaveType)}</p>
-        <p style="margin: 0;"><strong>Approved Dates:</strong> ${escapeHtml(startDate)} to ${escapeHtml(endDate)} (${days} days)</p>
-      </div>
-    `;
-
-    const actionUrl = `${CLIENT_BASE}/employee/leave`;
-    const actionText = "View Leave Balance";
-
-    const html = renderEmailLayout({
-      title: "Leave Request Approved",
-      recipientName: employeeName,
-      introText: `Good news! Your leave request for <strong>${escapeHtml(leaveType)}</strong> has been approved.`,
-      detailsHtml,
-      actionUrl,
-      actionText,
-    });
-
-    const text = `Hello ${employeeName},\n\nYour leave request for ${leaveType} (${startDate} to ${endDate}) has been approved.\n\nView details: ${actionUrl}\n\n— Nectar Hub`;
-
-    return { subject, html, text };
-  },
-
-  /**
-   * 10. Leave Request Rejected
-   */
-  leaveRejected: (data) => {
-    const employeeName = data.employeeName || "Employee";
-    const leaveType = data.leaveType || "Leave";
-    const startDate = data.startDate || "N/A";
-    const endDate = data.endDate || "N/A";
-    const reviewNote = data.reviewNote || null;
-    const subject = `Leave Request Update: ${leaveType}`;
-
-    const detailsHtml = `
-      <div style="background-color: #fef2f2; border: 1px solid #fecaca; border-radius: 6px; padding: 16px; margin: 16px 0; font-size: 14px; color: #991b1b;">
-        <p style="margin: 0 0 8px 0;"><strong>Status:</strong> Not Approved</p>
-        <p style="margin: 0 0 8px 0;"><strong>Type:</strong> ${escapeHtml(leaveType)}</p>
-        <p style="margin: 0 0 8px 0;"><strong>Dates:</strong> ${escapeHtml(startDate)} to ${escapeHtml(endDate)}</p>
-        ${reviewNote ? `<p style="margin: 0;"><strong>Reviewer Note:</strong> "${escapeHtml(reviewNote)}"</p>` : ""}
-      </div>
-    `;
-
-    const actionUrl = `${CLIENT_BASE}/employee/leave`;
-    const actionText = "View Leave Portal";
-
-    const html = renderEmailLayout({
-      title: "Leave Request Update",
-      recipientName: employeeName,
-      introText: `Your request for <strong>${escapeHtml(leaveType)}</strong> from ${escapeHtml(startDate)} to ${escapeHtml(endDate)} was not approved.`,
-      detailsHtml,
-      actionUrl,
-      actionText,
-    });
-
-    const text = `Hello ${employeeName},\n\nYour leave request for ${leaveType} was not approved.${reviewNote ? ` Note: "${reviewNote}"` : ""}\n\nView details: ${actionUrl}\n\n— Nectar Hub`;
+    const text = `Hello ${candidateName},\n\nCongratulations! You have officially been hired by ${companyName} as ${positionTitle}!\n\nView your application: ${actionUrl}\n\n— Nectar Hub`;
 
     return { subject, html, text };
   },

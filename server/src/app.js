@@ -13,23 +13,13 @@ const profileRoutes = require("./routes/profile.routes");
 const jobSkillRoutes = require("./routes/jobSkill.routes");
 const matchingRoutes = require("./routes/matching.routes");
 const savedJobRoutes = require("./routes/savedJob.routes");
-const attendanceRoutes = require("./routes/attendance.routes");
-const employeeRoutes = require("./routes/employee.routes");
 const interviewRoutes = require("./routes/interview.routes");
-const departmentRoutes = require("./routes/department.routes");
-const positionRoutes = require("./routes/position.routes");
-const leaveRoutes = require("./routes/leave.routes");
 const adminRoutes = require("./routes/admin.routes");
 const messageRoutes = require("./routes/message.routes");
 const roleRoutes = require("./routes/role.routes");
-const teamRoutes = require("./routes/team.routes");
 const notificationRoutes = require("./routes/notification.routes");
 const analyticsRoutes = require("./routes/analytics.routes");
-const employmentRoutes = require("./routes/employment.routes");
-const shiftRoutes = require("./routes/shift.routes");
 const auditRoutes = require("./routes/audit.routes");
-const locationRoutes = require("./routes/location.routes");
-const rosterRoutes = require("./routes/roster.routes");
 
 const app = express();
 
@@ -99,14 +89,8 @@ app.use("/api/auth/register", authLimiter);
 // Authentication routes
 app.use("/api/auth", authRoutes);
 
-// Companies & Teams
-app.use("/api/companies", teamRoutes);
+// Companies
 app.use("/api/companies", companyRoutes);
-
-// Attendance & Employees
-app.use("/api/attendance", attendanceRoutes);
-app.use("/api/employees", employeeRoutes);
-app.use("/api/employment", employmentRoutes);
 
 // Jobs, Skills, Matches, Saves
 app.use("/api/jobs", matchingRoutes);
@@ -120,12 +104,8 @@ app.use("/api/profile", profileRoutes);
 app.use("/api/messages", messageRoutes);
 app.use("/api", messageRoutes);
 
-// Interviews, Departments, Positions, Leaves
+// Interviews
 app.use("/api/interviews", interviewRoutes);
-app.use("/api/departments", departmentRoutes);
-app.use("/api/positions", positionRoutes);
-app.use("/api/leave", leaveRoutes);
-app.use("/api/shifts", shiftRoutes);
 
 // Administration & Notifications
 app.use("/api/admin", roleRoutes);
@@ -137,8 +117,6 @@ app.use("/api/analytics", analyticsRoutes);
 
 // Security & Audit Logs
 app.use("/api/audit", auditRoutes);
-app.use("/api/locations", locationRoutes);
-app.use("/api/roster", rosterRoutes);
 
 // 404 Fallback for unhandled API routes (JSON response, sanitized path without query parameters)
 app.use((req, res) => {

@@ -3,15 +3,10 @@ import {
   FileText,
   Calendar,
   Briefcase,
-  CalendarDays,
-  CheckCircle,
-  XCircle,
   AlertCircle,
-  Clock,
 } from "lucide-react";
 import type { Notification, NotificationType } from "../../types/notification";
 import { useMarkAsRead } from "../../hooks/useNotifications";
-import { useAuth } from "../../contexts/AuthContext";
 
 interface NotificationItemProps {
   notification: Notification;
@@ -32,20 +27,6 @@ function getNotificationIcon(type: NotificationType) {
       return <AlertCircle size={18} style={{ color: "#dc2626" }} />;
     case "CANDIDATE_HIRED":
       return <Briefcase size={18} style={{ color: "var(--color-primary-text)" }} />;
-    case "LEAVE_REQUESTED":
-      return <CalendarDays size={18} style={{ color: "#7c3aed" }} />;
-    case "LEAVE_APPROVED":
-      return <CheckCircle size={18} style={{ color: "var(--color-primary-text)" }} />;
-    case "LEAVE_REJECTED":
-      return <XCircle size={18} style={{ color: "#dc2626" }} />;
-    case "LEAVE_CANCELLED":
-      return <Clock size={18} style={{ color: "#64748b" }} />;
-    case "ATTENDANCE_CORRECTION_REQUESTED":
-      return <Clock size={18} style={{ color: "#f59e0b" }} />;
-    case "ATTENDANCE_CORRECTION_APPROVED":
-      return <CheckCircle size={18} style={{ color: "var(--color-primary-text)" }} />;
-    case "ATTENDANCE_CORRECTION_REJECTED":
-      return <XCircle size={18} style={{ color: "#ef4444" }} />;
     default:
       return <AlertCircle size={18} style={{ color: "#64748b" }} />;
   }
@@ -79,29 +60,19 @@ export default function NotificationItem({
 }: NotificationItemProps) {
   const navigate = useNavigate();
   const { mutate: markAsRead } = useMarkAsRead();
-  const { refreshUser } = useAuth();
 
-  const handleClick = async () => {
+  const handleClick = () => {
     // 1. Mark as read if not already read
     if (!notification.is_read) {
       markAsRead(notification.id);
     }
 
-    // 2. If candidate was hired, refresh auth to load EMPLOYEE role into session
-    if (notification.type === "CANDIDATE_HIRED" && refreshUser) {
-      try {
-        await refreshUser();
-      } catch (err) {
-        console.error("Failed to refresh user auth state:", err);
-      }
-    }
-
-    // 3. Optional callback (e.g. close popover)
+    // 2. Optional callback (e.g. close popover)
     if (onItemClick) {
       onItemClick();
     }
 
-    // 4. Safe internal route navigation
+    // 3. Safe internal route navigation
     if (notification.link && notification.link.startsWith("/")) {
       navigate(notification.link);
     } else {

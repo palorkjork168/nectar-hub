@@ -5,12 +5,6 @@ const {
   Company,
   Job,
   Application,
-  EmploymentRecord,
-  Attendance,
-  AttendanceCorrectionRequest,
-  WorkSchedule,
-  LeaveRequest,
-  CompanyLocation,
   UserRole,
 } = require("../models");
 
@@ -71,20 +65,11 @@ async function seedRealistic() {
       await Job.destroy({ where: { id: { [Op.in]: jobIdsToDelete } } });
     }
 
-    await AttendanceCorrectionRequest.destroy({ where: { company_id: { [Op.in]: junkCompIds } } });
-    await Attendance.destroy({ where: { company_id: { [Op.in]: junkCompIds } } });
-    await CompanyLocation.destroy({ where: { company_id: { [Op.in]: junkCompIds } } });
-    await WorkSchedule.destroy({ where: { company_id: { [Op.in]: junkCompIds } } });
-    await EmploymentRecord.destroy({ where: { company_id: { [Op.in]: junkCompIds } } });
     await Company.destroy({ where: { id: { [Op.in]: junkCompIds } } });
     console.log(`Successfully purged ${junkCompIds.length} junk companies.`);
   }
 
   if (junkUserIds.length > 0) {
-    await AttendanceCorrectionRequest.destroy({ where: { user_id: { [Op.in]: junkUserIds } } });
-    await Attendance.destroy({ where: { user_id: { [Op.in]: junkUserIds } } });
-    await LeaveRequest.destroy({ where: { user_id: { [Op.in]: junkUserIds } } });
-    await EmploymentRecord.destroy({ where: { user_id: { [Op.in]: junkUserIds } } });
     await Application.destroy({ where: { user_id: { [Op.in]: junkUserIds } } });
     await UserRole.destroy({ where: { user_id: { [Op.in]: junkUserIds } } });
     await User.destroy({ where: { id: { [Op.in]: junkUserIds } } });
@@ -250,7 +235,6 @@ async function seedRealistic() {
     companies: await Company.count(),
     jobs: await Job.count(),
     applications: await Application.count(),
-    employments: await EmploymentRecord.count(),
   };
 
   console.log("Database status now:", finalCounts);

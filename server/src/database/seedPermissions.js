@@ -21,32 +21,9 @@ const defaultPermissions = [
   { name: "interviews.update", description: "Reschedule or modify interview details", category: "interviews" },
   { name: "interviews.cancel", description: "Cancel scheduled interviews", category: "interviews" },
 
-  // Employees & Team
-  { name: "employees.view", description: "View employee profiles and workforce records", category: "employees" },
-  { name: "employees.manage", description: "Manage employee profiles, roles, and status", category: "employees" },
-
-  // Attendance
-  { name: "attendance.view_own", description: "View personal clock-in and attendance history", category: "attendance" },
-  { name: "attendance.manage", description: "View and manage company-wide attendance logs", category: "attendance" },
-
-  // Leave
-  { name: "leave.request", description: "Submit personal leave requests", category: "leave" },
-  { name: "leave.view_own", description: "View personal leave balance and history", category: "leave" },
-  { name: "leave.review", description: "Approve or reject employee leave requests", category: "leave" },
-  { name: "leave.policy_manage", description: "Configure company leave types and allowances", category: "leave" },
-
-  // Departments & Positions
-  { name: "departments.manage", description: "Create and manage organizational departments", category: "departments" },
-  { name: "positions.manage", description: "Create and manage job titles and positions", category: "positions" },
-
-  // Shifts & Schedules
-  { name: "shifts.view", description: "View company work schedules and shifts", category: "shifts" },
-  { name: "shifts.manage", description: "Create, update, and manage company work schedules", category: "shifts" },
-
   // Analytics
   { name: "analytics.platform.view", description: "View platform-wide operational analytics and trends", category: "analytics" },
-  { name: "analytics.company.view", description: "View company recruitment, workforce, leave, and attendance analytics", category: "analytics" },
-  { name: "analytics.personal.view", description: "View personal attendance and leave analytics", category: "analytics" },
+  { name: "analytics.company.view", description: "View company recruitment analytics", category: "analytics" },
 
   // Audit
   { name: "audit.view", description: "View company security and administrative audit logs", category: "audit" },
@@ -62,12 +39,7 @@ const rolePermissionsMap = {
     "jobs.view", "jobs.create", "jobs.update", "jobs.close",
     "applicants.view", "applicants.update_status",
     "interviews.view", "interviews.schedule", "interviews.update", "interviews.cancel",
-    "employees.view", "employees.manage",
-    "attendance.view_own", "attendance.manage",
-    "leave.request", "leave.view_own", "leave.review", "leave.policy_manage",
-    "departments.manage", "positions.manage",
-    "shifts.view", "shifts.manage",
-    "analytics.platform.view", "analytics.company.view", "analytics.personal.view",
+    "analytics.platform.view", "analytics.company.view",
     "users.manage", "roles.manage", "audit.view"
   ],
   EMPLOYER: [
@@ -75,40 +47,16 @@ const rolePermissionsMap = {
     "jobs.view", "jobs.create", "jobs.update", "jobs.close",
     "applicants.view", "applicants.update_status",
     "interviews.view", "interviews.schedule", "interviews.update", "interviews.cancel",
-    "employees.view", "employees.manage",
-    "attendance.view_own", "attendance.manage",
-    "leave.request", "leave.view_own", "leave.review", "leave.policy_manage",
-    "departments.manage", "positions.manage",
-    "shifts.view", "shifts.manage",
-    "analytics.company.view", "analytics.personal.view", "audit.view"
+    "analytics.company.view", "audit.view"
   ],
   HR: [
-    "employees.view", "employees.manage",
-    "departments.manage", "positions.manage",
-    "shifts.view", "shifts.manage",
-    "leave.review", "leave.policy_manage",
-    "leave.request", "leave.view_own",
-    "attendance.manage", "attendance.view_own",
-    "analytics.company.view", "analytics.personal.view", "audit.view"
+    "analytics.company.view", "audit.view"
   ],
   RECRUITER: [
     "jobs.view", "jobs.create", "jobs.update", "jobs.close",
     "applicants.view", "applicants.update_status",
     "interviews.view", "interviews.schedule", "interviews.update", "interviews.cancel",
-    "attendance.view_own", "leave.request", "leave.view_own",
-    "analytics.company.view", "analytics.personal.view"
-  ],
-  MANAGER: [
-    "employees.view",
-    "shifts.view",
-    "leave.review",
-    "attendance.view_own", "leave.request", "leave.view_own",
-    "analytics.company.view", "analytics.personal.view"
-  ],
-  EMPLOYEE: [
-    "attendance.view_own",
-    "leave.request", "leave.view_own",
-    "analytics.personal.view"
+    "analytics.company.view"
   ],
   JOB_SEEKER: [
     // Job seeker uses candidate endpoints governed by ownership / candidate role

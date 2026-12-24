@@ -194,7 +194,7 @@ export default function NotificationDropdown({
               No new notifications
             </p>
             <p style={{ margin: 0, fontSize: "0.75rem", maxWidth: "220px" }}>
-              When applications, interviews, or leave requests update, you'll see them here.
+              When applications or interviews update, you'll see them here.
             </p>
           </div>
         ) : (

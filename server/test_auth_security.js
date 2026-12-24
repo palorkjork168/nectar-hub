@@ -1,6 +1,6 @@
 // test_auth_security.js
 require("dotenv").config();
-const BASE_URL = "http://127.0.0.1:5000/api";
+const BASE_URL = `http://127.0.0.1:${process.env.PORT || 5001}/api`;
 const { User, Role, UserRole, Company } = require("./src/models");
 const bcrypt = require("bcryptjs");
 

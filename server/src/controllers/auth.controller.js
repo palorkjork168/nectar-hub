@@ -142,7 +142,6 @@ const getMe = async (req, res) => {
           roles: user.Roles ? user.Roles.map((r) => r.name) : [],
           permissions,
           companyRoles,
-          department: user.employeeProfile?.department || null,
           created_at: user.created_at,
         },
       },

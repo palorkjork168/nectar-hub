@@ -1,5 +1,5 @@
 const jwt = require("jsonwebtoken");
-const { User, Role, EmployeeProfile, UserProfile } = require("../models");
+const { User, Role, UserProfile } = require("../models");
 
 const authenticate = async (req, res, next) => {
   try {
@@ -41,11 +41,6 @@ const authenticate = async (req, res, next) => {
             attributes: [],
           },
           attributes: ["id", "name"],
-        },
-        {
-          model: EmployeeProfile,
-          as: "employeeProfile",
-          required: false,
         },
         {
           model: UserProfile,
