@@ -40,7 +40,7 @@ interface MessageDetail {
   content?: string;
   body?: string;
   is_read: boolean;
-  created_at: string;
+  createdAt: string;
   sender?: {
     id: string;
     first_name: string;
@@ -349,7 +349,7 @@ export default function MessagesPage() {
                       >
                         <div style={{ fontSize: "0.6875rem", fontWeight: 700, opacity: 0.8, marginBottom: "0.25rem" }}>
                           {isCandidate ? activeConversation.candidate_name : "You (Employer)"} •{" "}
-                          {new Date(m.created_at || (m as any).createdAt || Date.now()).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                          {new Date(m.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                         </div>
                         <div style={{ lineHeight: 1.5, whiteSpace: "pre-wrap" }}>{m.content || m.body}</div>
                       </div>

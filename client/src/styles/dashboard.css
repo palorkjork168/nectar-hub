@@ -702,9 +702,9 @@ body {
     bottom: 0;
     transform: translateX(-100%);
     z-index: 1000;
-    box-shadow: var(--shadow-lg);
   }
   .dashboard-sidebar.open {
+    box-shadow: var(--shadow-lg);
     transform: translateX(0);
   }
   .sidebar-backdrop.open {
@@ -1990,4 +1990,8 @@ body {
 .executive-match-fill {
   height: 100%;
   border-radius: 3px;
+}
+
+@media (max-width: 600px) {
+  .topbar-crumb-parent { display: none; }
 }

@@ -165,7 +165,7 @@ export default function NotificationItem({
               flexShrink: 0,
             }}
           >
-            {formatRelativeTime(notification.created_at)}
+            {formatRelativeTime(notification.createdAt)}
           </span>
         </div>
 

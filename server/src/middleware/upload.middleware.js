@@ -1,7 +1,6 @@
 const crypto = require("crypto");
 const path = require("path");
 const multer = require("multer");
-const { CloudinaryStorage } = require("multer-storage-cloudinary");
 const cloudinary = require("../config/cloudinary");
 
 // Reads and discards the file, returning the same fields as the Cloudinary storage
@@ -20,28 +19,44 @@ const mockStorage = (folder) => ({
   },
 });
 
-const avatarStorage = cloudinary.isMockUpload ? mockStorage("avatars") : new CloudinaryStorage({
-  cloudinary,
-  params: {
-    folder: "sakol-universe/avatars",
-    allowed_formats: ["jpg", "jpeg", "png", "webp"],
-    transformation: [
-      {
-        width: 500,
-        height: 500,
-        crop: "fill",
-      },
-    ],
+// Streams the file to Cloudinary and exposes its URL as `path` and its public id as `filename`
+const cloudinaryStorage = (params) => ({
+  _handleFile(req, file, cb) {
+    const upload = cloudinary.uploader.upload_stream(params, (err, result) => {
+      if (!err) {
+        return cb(null, { path: result.secure_url, filename: result.public_id, size: result.bytes });
+      }
+      console.error("[Upload] Cloudinary rejected the upload:", err.message || err);
+      const error = new Error(err.http_code === 400 ? "This file could not be processed. Please try another one." : "File upload is unavailable. Please try again later.");
+      error.statusCode = err.http_code === 400 ? 400 : 502;
+      cb(error);
+    });
+    file.stream.on("error", (err) => upload.destroy(err));
+    file.stream.pipe(upload);
+  },
+  _removeFile(req, file, cb) {
+    if (!file.filename) return cb(null);
+    const { resource_type, type } = params;
+    cloudinary.uploader.destroy(file.filename, { resource_type, type, invalidate: true }).then(() => cb(null), cb);
   },
 });
 
-const resumeStorage = cloudinary.isMockUpload ? mockStorage("resumes") : new CloudinaryStorage({
-  cloudinary,
-  params: {
-    folder: "sakol-universe/resumes",
-    resource_type: "raw",
-    type: "authenticated",
-  },
+const avatarStorage = cloudinary.isMockUpload ? mockStorage("avatars") : cloudinaryStorage({
+  folder: "sakol-universe/avatars",
+  allowed_formats: ["jpg", "jpeg", "png", "webp"],
+  transformation: [
+    {
+      width: 500,
+      height: 500,
+      crop: "fill",
+    },
+  ],
+});
+
+const resumeStorage = cloudinary.isMockUpload ? mockStorage("resumes") : cloudinaryStorage({
+  folder: "sakol-universe/resumes",
+  resource_type: "raw",
+  type: "authenticated",
 });
 
 const DANGEROUS_EXTENSIONS = [

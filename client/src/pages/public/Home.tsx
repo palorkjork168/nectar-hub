@@ -8,7 +8,7 @@ import EmptyState from "../../components/common/EmptyState";
 import FluxHeroSection from "../../components/public/FluxHeroSection";
 import FluxServices from "../../components/public/FluxServices";
 import FluxFinalCta from "../../components/public/FluxFinalCta";
-import FluxPartnerRibbon from "../../components/public/FluxPartnerRibbon";
+import HiringCompanies from "../../components/public/HiringCompanies";
 import FluxTestimonials from "../../components/public/FluxTestimonials";
 import JobCard from "../../components/public/JobCard";
 import { getPublicJobLabels } from "../../utils/publicJobLabels";
@@ -64,7 +64,7 @@ export default function Home() {
           <div className="discovery-listings-footer"><span>Good people. The right place. Your next move.</span><Link to="/jobs">Discover more opportunities <ArrowUpRight size={16} aria-hidden="true" /></Link></div>
         </div>
       </section>
-      <FluxPartnerRibbon />
+      <HiringCompanies />
       <FluxServices />
       <FluxTestimonials />
       <FluxFinalCta />

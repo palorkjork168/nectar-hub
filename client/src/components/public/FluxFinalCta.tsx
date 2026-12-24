@@ -1,9 +1,11 @@
 import { ArrowRight, Search, Briefcase } from "lucide-react";
 import { Link } from "react-router-dom";
-import laptopMockupImg from "../../assets/laptopMockupScreen.png";
+import productPreview from "../../assets/product-preview.webp";
+import { useAuth } from "../../contexts/AuthContext";
 import { splitWords } from "../../hooks/useScrollReveal";
 
 export default function FluxFinalCta() {
+  const { user, isEmployer } = useAuth();
   return (
     <section className="flux-final-cta-section">
       {/* Massive Background Decorative Watermark */}
@@ -44,7 +46,7 @@ export default function FluxFinalCta() {
               <span>FIND JOBS</span>
               <ArrowRight size={18} />
             </Link>
-            <Link to="/register" className="flux-final-secondary-btn">
+            <Link to={isEmployer ? "/employer/jobs/new" : user ? "/employer/company" : "/register?type=employer"} className="flux-final-secondary-btn">
               <Briefcase size={20} />
               <span>POST A JOB</span>
               <ArrowRight size={18} />
@@ -59,8 +61,6 @@ export default function FluxFinalCta() {
             <span>Free for job seekers</span>
             <span className="dot">•</span>
             <span>No credit card required</span>
-            <span className="dot">•</span>
-            <span>Instant setup</span>
           </div>
         </div>
 
@@ -72,8 +72,10 @@ export default function FluxFinalCta() {
         >
           <div className="flux-final-laptop-frame">
             <img
-              src={laptopMockupImg}
-              alt="Nectar Hub platform preview on MacBook Pro"
+              src={productPreview}
+              alt="The Nectar Hub homepage with its job search"
+              width={1280}
+              height={800}
               className="flux-final-laptop-img"
               loading="lazy"
             />

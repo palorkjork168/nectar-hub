@@ -27,7 +27,6 @@ import { useToast } from "../../contexts/ToastContext";
 interface ApplicationListItem {
   id: string;
   status: ApplicationStatus;
-  created_at?: string;
   createdAt?: string;
   cover_letter?: string;
   cv_url?: string;
@@ -382,7 +381,7 @@ export default function Applicants() {
                         app.candidate_snapshot?.name ||
                         `${app.applicant?.first_name || ""} ${app.applicant?.last_name || ""}`.trim() ||
                         "Candidate";
-                      const dateStr = app.created_at || app.createdAt;
+                      const dateStr = app.createdAt;
                       const date = dateStr ? new Date(dateStr).toLocaleDateString() : "";
 
                       return (
@@ -522,7 +521,7 @@ export default function Applicants() {
                     `${app.applicant?.first_name || ""} ${app.applicant?.last_name || ""}`.trim() ||
                     "Candidate";
                   const candidateEmail = app.candidate_snapshot?.email || app.applicant?.email || "";
-                  const dateStr = app.created_at || app.createdAt;
+                  const dateStr = app.createdAt;
                   const date = dateStr ? new Date(dateStr).toLocaleDateString() : "-";
 
                   return (

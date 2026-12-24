@@ -314,7 +314,7 @@ export default function MyJobs() {
             ) : (
               paginatedJobs.map((job) => {
                 const applicantCount = job.Applications?.length || 0;
-                const datePosted = job.created_at ? new Date(job.created_at).toLocaleDateString() : "-";
+                const datePosted = job.createdAt ? new Date(job.createdAt).toLocaleDateString() : "-";
                 const isPendingMutation = statusMutation.isPending && statusMutation.variables?.jobId === job.id;
 
                 return (

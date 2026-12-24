@@ -5,6 +5,7 @@ import { MapPin, Clock, Building2, DollarSign, Bookmark, BookmarkCheck, ArrowRig
 import { useAuth } from "../../contexts/AuthContext";
 import { useToast } from "../../contexts/ToastContext";
 import api from "../../services/api";
+import { getApiError } from "../../utils/apiError";
 import letterMark from "../../assets/logo/letterMark.png";
 import { getPublicJobLabels } from "../../utils/publicJobLabels";
 
@@ -88,10 +89,8 @@ export default function JobCard({ job, actionButton, variant = "default" }: JobC
         setIsSaved(true);
         toast.success("Job saved successfully");
       }
-    } catch {
-      // Toggle locally if backend endpoint is already cached or demo
-      setIsSaved(!isSaved);
-      toast.success(isSaved ? "Job removed from saved list" : "Job saved successfully");
+    } catch (error) {
+      toast.error(getApiError(error, "Could not update your saved jobs. Please try again."));
     } finally {
       setIsSaving(false);
     }

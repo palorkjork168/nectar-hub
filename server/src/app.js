@@ -1,6 +1,7 @@
 const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
+const path = require("path");
 const sequelize = require("./config/database");
 
 const authRoutes = require("./routes/auth.routes");
@@ -114,6 +115,18 @@ app.use("/api/analytics", analyticsRoutes);
 
 // Security & Audit Logs
 app.use("/api/audit", auditRoutes);
+
+// Serve the built website from the same address when CLIENT_DIST points to it
+if (process.env.CLIENT_DIST) {
+  const clientDist = path.resolve(process.env.CLIENT_DIST);
+  // Built files have a content hash in their name, so browsers may keep them
+  app.use("/assets", express.static(path.join(clientDist, "assets"), { immutable: true, maxAge: "1y" }));
+  app.use(express.static(clientDist));
+  app.use((req, res, next) => {
+    if (req.method !== "GET" || /^\/(api|assets)(\/|$)/.test(req.path)) return next();
+    res.set("Cache-Control", "no-cache").sendFile(path.join(clientDist, "index.html"));
+  });
+}
 
 // 404 Fallback for unhandled API routes (JSON response, sanitized path without query parameters)
 app.use((req, res) => {

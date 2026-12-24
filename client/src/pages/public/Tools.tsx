@@ -35,7 +35,7 @@ export default function Tools() {
         </p>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(340px, 1fr))", gap: "2rem", marginBottom: "3rem" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(340px, 100%), 1fr))", gap: "2rem", marginBottom: "3rem" }}>
         {/* Interactive Salary & Net Pay Calculator */}
         <div className="card" style={{ padding: "2.25rem", borderRadius: "var(--radius-xl)" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "1.5rem" }}>

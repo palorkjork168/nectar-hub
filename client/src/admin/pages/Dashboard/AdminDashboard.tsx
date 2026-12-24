@@ -84,7 +84,7 @@ interface DashboardData {
     id: string;
     action: string;
     description: string;
-    created_at: string;
+    createdAt: string;
     actor?: {
       first_name: string;
       last_name: string;
@@ -220,7 +220,7 @@ export default function AdminDashboard() {
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(420px, 1fr))",
+          gridTemplateColumns: "repeat(auto-fit, minmax(min(420px, 100%), 1fr))",
           gap: "1.5rem",
           marginBottom: "1.75rem",
         }}
@@ -413,7 +413,7 @@ export default function AdminDashboard() {
                   </span>
                 </div>
                 <div style={{ fontFamily: "var(--font-mono)", fontSize: "0.75rem", color: "var(--admin-text-muted)", flexShrink: 0 }}>
-                  {new Date(log.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                  {new Date(log.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                 </div>
               </div>
             ))}

@@ -49,8 +49,8 @@ function EmployerLayoutContent() {
               <Menu size={22} />
             </button>
             <div style={{ fontSize: "0.875rem", fontWeight: 600, color: "var(--color-text-secondary)", display: "flex", alignItems: "center", gap: "0.5rem" }}>
-              <span>Company Portal</span>
-              <span style={{ color: "var(--color-text-muted)" }}>/</span>
+              <span className="topbar-crumb-parent">Company Portal</span>
+              <span className="topbar-crumb-parent" style={{ color: "var(--color-text-muted)" }}>/</span>
               <span style={{ color: "var(--color-primary-text)", fontWeight: 700 }}>
                 {location.pathname.includes("/jobs")
                   ? "Jobs"

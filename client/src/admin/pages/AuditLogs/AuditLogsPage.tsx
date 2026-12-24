@@ -31,7 +31,7 @@ interface AuditLogItem {
   metadata: Record<string, any> | null;
   ip_address: string | null;
   user_agent: string | null;
-  created_at: string;
+  createdAt: string;
   actor?: {
     id: string;
     first_name: string;
@@ -248,7 +248,7 @@ export default function AuditLogsPage() {
                 const actorName = log.actor
                   ? `${log.actor.first_name || ""} ${log.actor.last_name || ""}`.trim() || log.actor.email
                   : "Platform Automator";
-                const createdDate = new Date(log.created_at);
+                const createdDate = new Date(log.createdAt);
 
                 return (
                   <tr key={log.id}>

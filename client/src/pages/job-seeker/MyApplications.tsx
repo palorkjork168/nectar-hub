@@ -363,7 +363,7 @@ export default function MyApplications() {
                     <td>
                       <div style={{ display: "flex", alignItems: "center", gap: "0.375rem", fontSize: "0.8125rem", color: "var(--text-muted)" }}>
                         <Calendar size={13} />
-                        <span>{formatDate(app.created_at)}</span>
+                        <span>{formatDate(app.createdAt)}</span>
                       </div>
                     </td>
 

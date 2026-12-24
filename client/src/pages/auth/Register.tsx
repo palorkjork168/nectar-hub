@@ -139,7 +139,7 @@ export default function Register() {
                 Nectar Hub
               </span>
               <span style={{ fontSize: "0.75rem", fontWeight: 600, color: "var(--color-primary-text)", letterSpacing: "0.02em" }}>
-                Your Workplace, Connected.
+                Good work. Great possibilities.
               </span>
             </div>
           </Link>

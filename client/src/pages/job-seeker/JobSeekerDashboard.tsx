@@ -283,7 +283,7 @@ export default function JobSeekerDashboard() {
                         <div style={{ fontSize: "0.78125rem", color: "var(--color-text-muted)", marginTop: "0.2rem" }}>
                           {app.Job?.Company?.name || "Company Partner"}
                           {(() => {
-                            const raw = (app as any).createdAt || app.created_at || (app as any).applied_at;
+                            const raw = app.createdAt;
                             if (!raw) return null;
                             const d = new Date(raw);
                             return isNaN(d.getTime()) ? null : ` • Applied ${d.toLocaleDateString()}`;
@@ -451,44 +451,17 @@ export default function JobSeekerDashboard() {
             </div>
           </div>
 
-          {/* Career Toolkit & Quick Shortcuts */}
+          {/* Recommendations */}
           <div className="nectar-card">
             <div className="nectar-card-header">
               <h3 className="nectar-card-title">
                 <Sparkles size={18} style={{ color: "#d97706" }} />
-                Career Toolkit Shortcuts
+                Jobs for you
               </h3>
             </div>
 
             <div className="nectar-card-body">
               <div className="nectar-list-group">
-                <Link to="/coming-soon?feature=AI%20Resume%20Builder&category=Career%20Toolkit&eta=v1.1%20Release" className="nectar-list-row">
-                  <div>
-                    <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-                      <h4 style={{ fontSize: "0.9375rem", margin: "0 0 2px", color: "var(--color-text)" }}>
-                        AI Resume Builder
-                      </h4>
-                      <span style={{ fontSize: "0.6875rem", fontWeight: 700, padding: "0.1rem 0.45rem", borderRadius: "4px", background: "rgba(245, 158, 11, 0.15)", color: "#d97706" }}>SOON</span>
-                    </div>
-                    <span style={{ fontSize: "0.78125rem", color: "var(--color-text-muted)" }}>
-                      Craft ATS-friendly professional resumes in minutes
-                    </span>
-                  </div>
-                  <ArrowRight size={16} style={{ color: "var(--color-text-muted)" }} />
-                </Link>
-
-                <Link to="/tools" className="nectar-list-row">
-                  <div>
-                    <h4 style={{ fontSize: "0.9375rem", margin: "0 0 2px", color: "var(--color-text)" }}>
-                      Compensation Calculator
-                    </h4>
-                    <span style={{ fontSize: "0.78125rem", color: "var(--color-text-muted)" }}>
-                      Benchmark market rates across industries
-                    </span>
-                  </div>
-                  <ArrowRight size={16} style={{ color: "var(--color-text-muted)" }} />
-                </Link>
-
                 <Link to="/job-seeker/recommended" className="nectar-list-row">
                   <div>
                     <h4 style={{ fontSize: "0.9375rem", margin: "0 0 2px", color: "var(--color-text)" }}>

@@ -40,8 +40,8 @@ export interface Company {
   contact_person_position?: string | null;
   rejection_reason?: string | null;
   resubmitted_at?: string | null;
-  created_at?: string;
-  updated_at?: string;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export type JobStatus = "DRAFT" | "PUBLISHED" | "PAUSED" | "CLOSED" | "ARCHIVED";
@@ -88,8 +88,8 @@ export interface Job {
   deleted_at?: string | null;
   /** Published, but past its deadline or expiry period */
   is_expired?: boolean;
-  created_at: string;
-  updated_at: string;
+  createdAt: string;
+  updatedAt: string;
   Company?: Company | null;
   Applications?: { id: string; status: string }[];
 }
@@ -149,8 +149,8 @@ export interface ApplicationItem {
   candidate_snapshot?: CandidateSnapshot;
   custom_data?: Record<string, any>;
   rejection_reason?: string | null;
-  created_at: string;
-  updated_at: string;
+  createdAt: string;
+  updatedAt: string;
   Job?: Job;
   applicant?: {
     id: string;
@@ -178,8 +178,8 @@ export interface JobSkill {
   job_id: string;
   skill_name: string;
   is_required: boolean;
-  created_at: string;
-  updated_at: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface PaginationMeta {

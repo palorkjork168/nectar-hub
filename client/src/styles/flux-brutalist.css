@@ -1540,7 +1540,7 @@
 
 .flux-jobs-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(350px, 100%), 1fr));
   gap: 1.75rem;
 }
 
@@ -2473,8 +2473,8 @@
 .flux-final-laptop-img {
   width: 100%;
   height: auto;
-  max-height: 480px;
-  object-fit: contain;
+  border: 6px solid #171e19;
+  border-radius: 16px;
   filter: drop-shadow(0 26px 42px rgba(23, 30, 25, 0.28));
   user-select: none;
   pointer-events: none;
@@ -2523,4 +2523,11 @@
     width: 100%;
     justify-content: center;
   }
+}
+
+@media (max-width: 480px) {
+  .flux-nav-login, .flux-nav-waitlist-btn { white-space: nowrap; }
+  .flux-nav-login svg, .flux-nav-waitlist-btn svg { display: none; }
+  .flux-nav-login { padding-inline: 0.25rem; }
+  .flux-nav-waitlist-btn { padding-inline: 1rem; }
 }

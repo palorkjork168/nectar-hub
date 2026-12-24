@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import api from "../../services/api";
@@ -18,6 +18,7 @@ import {
 
 export default function JobList() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   // URL state
   const search = searchParams.get("search") || searchParams.get("keyword") || "";
@@ -104,7 +105,17 @@ export default function JobList() {
       {/* Main 2-Column Layout matching Image 2 reference */}
       <div className="browse-jobs-grid-layout">
         {/* Left Column: Sidebar Filters */}
-        <aside className="card filters-sidebar-card">
+        <button
+          type="button"
+          className="btn btn-secondary filters-mobile-toggle"
+          aria-expanded={filtersOpen}
+          aria-controls="job-filters"
+          onClick={() => setFiltersOpen((open) => !open)}
+        >
+          <Filter size={16} aria-hidden="true" />
+          {filtersOpen ? "Hide filters" : "Show filters"}
+        </button>
+        <aside id="job-filters" className={`card filters-sidebar-card ${filtersOpen ? "is-open" : ""}`}>
           <div className="filters-sidebar-header">
             <h3 className="filters-title">
               <Filter size={18} />

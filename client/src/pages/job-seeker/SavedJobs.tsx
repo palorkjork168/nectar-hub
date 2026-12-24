@@ -109,7 +109,7 @@ export default function SavedJobs() {
       )}
 
       {!isLoading && !error && savedJobs && savedJobs.length > 0 && (
-        <div className="job-grid" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(340px, 1fr))" }}>
+        <div className="job-grid" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(340px, 100%), 1fr))" }}>
           {savedJobs.map((record) => {
             if (!record.job) return null;
             return (

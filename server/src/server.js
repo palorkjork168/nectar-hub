@@ -9,6 +9,20 @@ if (missingEnvs.length > 0) {
   process.exit(1);
 }
 
+if (process.env.NODE_ENV === "production") {
+  const secret = process.env.JWT_SECRET;
+  if (secret.length < 32 || secret === "your_super_secret_jwt_key_at_least_32_characters_long") {
+    console.error("FATAL CONFIGURATION ERROR: JWT_SECRET must be a private random value of at least 32 characters. Generate one with: openssl rand -hex 64");
+    process.exit(1);
+  }
+  if (process.env.EMAIL_PROVIDER !== "smtp") {
+    console.warn("WARNING: EMAIL_PROVIDER is not smtp, so password reset, contact and hiring emails will not be delivered.");
+  }
+  if (!process.env.CLOUDINARY_CLOUD_NAME || !process.env.CLOUDINARY_API_KEY || !process.env.CLOUDINARY_API_SECRET) {
+    console.warn("WARNING: Cloudinary is not configured, so avatar and CV uploads will fail.");
+  }
+}
+
 const app = require("./app");
 const sequelize = require("./config/database");
 const seedRoles = require("./database/seedRoles");

@@ -34,7 +34,6 @@ interface JobRecord {
   salary_currency?: string;
   is_remote?: boolean;
   status: "PUBLISHED" | "DRAFT" | "CLOSED";
-  created_at: string;
   createdAt?: string;
   Company?: {
     id: string;

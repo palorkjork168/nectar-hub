@@ -254,7 +254,7 @@ export default function ApplicationDetailView() {
                     Applied for <strong>{job?.title || "Position"}</strong>
                   </span>
                   <span>•</span>
-                  <span>{new Date(application.created_at).toLocaleDateString()}</span>
+                  <span>{new Date(application.createdAt).toLocaleDateString()}</span>
                   {candidateLocation && (
                     <>
                       <span>•</span>
@@ -726,7 +726,7 @@ export default function ApplicationDetailView() {
                     }}
                   >
                     <div style={{ fontSize: "0.6875rem", fontWeight: 700, opacity: 0.8, marginBottom: "0.25rem" }}>
-                      {isCandidateSender ? candidateName : "You (Employer)"} • {new Date(m.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                      {isCandidateSender ? candidateName : "You (Employer)"} • {new Date(m.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                     </div>
                     <div style={{ lineHeight: 1.5, whiteSpace: "pre-wrap" }}>{m.content || m.body}</div>
                   </div>

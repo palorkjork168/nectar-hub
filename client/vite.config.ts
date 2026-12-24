@@ -11,7 +11,7 @@ export default defineConfig({
           if (id.includes('node_modules/react/') || id.includes('node_modules/react-dom/') || id.includes('node_modules/react-router-dom/')) {
             return 'vendor-react';
           }
-          if (id.includes('node_modules/@tanstack/react-query') || id.includes('node_modules/@tanstack/react-form')) {
+          if (id.includes('node_modules/@tanstack/react-query')) {
             return 'vendor-tanstack';
           }
           if (id.includes('node_modules/lucide-react')) {

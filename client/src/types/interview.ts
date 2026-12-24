@@ -21,8 +21,8 @@ export interface Interview {
   status: InterviewStatus;
   decline_reason?: string | null;
   created_by: string;
-  created_at: string;
-  updated_at: string;
+  createdAt: string;
+  updatedAt: string;
   creator?: {
     id: string;
     first_name: string;

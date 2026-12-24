@@ -50,7 +50,7 @@ export default function Blogs() {
         </p>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: "2rem" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(320px, 100%), 1fr))", gap: "2rem" }}>
         {blogs.map((blog) => (
           <article key={blog.id} className="card" style={{ padding: 0, overflow: "hidden", borderRadius: "var(--radius-xl)", display: "flex", flexDirection: "column" }}>
             <div style={{ height: "200px", width: "100%", overflow: "hidden", position: "relative" }}>

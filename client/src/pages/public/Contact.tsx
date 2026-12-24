@@ -41,7 +41,7 @@ export default function Contact() {
         </p>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: "3rem", maxWidth: "1050px", margin: "0 auto" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(320px, 100%), 1fr))", gap: "3rem", maxWidth: "1050px", margin: "0 auto" }}>
         {/* Contact Information Cards */}
         <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>
           <div className="card" style={{ padding: "1.75rem", borderRadius: "var(--radius-xl)", display: "flex", gap: "1.25rem", alignItems: "flex-start" }}>

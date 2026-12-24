@@ -169,8 +169,8 @@ export default function JobSeekerLayout() {
               <Menu size={20} />
             </button>
             <div className="breadcrumb" style={{ margin: 0 }}>
-              <Link to="/" style={{ textDecoration: "none", color: "inherit" }}>Home</Link>
-              <span>/</span>
+              <Link to="/" className="topbar-crumb-parent" style={{ textDecoration: "none", color: "inherit" }}>Home</Link>
+              <span className="topbar-crumb-parent">/</span>
               <span style={{ color: "var(--color-text)", fontWeight: 600 }}>Talent Portal</span>
             </div>
           </div>

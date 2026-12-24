@@ -22,6 +22,8 @@ import { SkeletonCard } from "../../components/common/Skeleton";
 import { TrendChart } from "../../components/analytics/TrendChart";
 import { BarChart } from "../../components/analytics/BarChart";
 
+const formatRate = (rate?: number | null) => (rate == null ? "–" : `${rate}%`);
+
 export default function EmployerAnalytics() {
   const toast = useToast();
   const { company, isApproved } = useEmployerCompany();
@@ -184,7 +186,7 @@ export default function EmployerAnalytics() {
           </button>
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", fontSize: "0.8125rem" }}>
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.5rem", fontSize: "0.8125rem" }}>
           <span>From:</span>
           <input
             type="date"
@@ -251,7 +253,7 @@ export default function EmployerAnalytics() {
               <div className="nectar-stat-val">{funnel.interview || overview.interviewsTotal || 0}</div>
               <div className="nectar-stat-meta" style={{ color: "#2563eb" }}>
                 <span>
-                  {funnel.conversionRates?.reviewToInterviewRate || "0%"} review-to-interview
+                  {formatRate(funnel.conversionRates?.reviewToInterviewRate)} review-to-interview
                 </span>
               </div>
             </div>
@@ -266,7 +268,7 @@ export default function EmployerAnalytics() {
               <div className="nectar-stat-val">{funnel.hired || overview.hiresTotal || 0}</div>
               <div className="nectar-stat-meta" style={{ color: "#16a34a" }}>
                 <span>
-                  {funnel.conversionRates?.overallConversionRate || "0%"} overall conversion
+                  {formatRate(funnel.conversionRates?.overallConversionRate)} overall conversion
                 </span>
               </div>
             </div>
@@ -300,7 +302,7 @@ export default function EmployerAnalytics() {
                 <div style={{ fontSize: "0.75rem", fontWeight: 700, color: "#d97706", textTransform: "uppercase" }}>2. Reviewing</div>
                 <div style={{ fontSize: "1.5rem", fontWeight: 800, margin: "0.35rem 0", color: "#d97706" }}>{funnel.reviewing || 0}</div>
                 <div style={{ fontSize: "0.75rem", color: "var(--color-text-secondary)" }}>
-                  {funnel.conversionRates?.applicationToReviewRate || "-"}
+                  {formatRate(funnel.conversionRates?.applicationToReviewRate)}
                 </div>
               </div>
 
@@ -308,7 +310,7 @@ export default function EmployerAnalytics() {
                 <div style={{ fontSize: "0.75rem", fontWeight: 700, color: "#2563eb", textTransform: "uppercase" }}>3. Interview</div>
                 <div style={{ fontSize: "1.5rem", fontWeight: 800, margin: "0.35rem 0", color: "#2563eb" }}>{funnel.interview || 0}</div>
                 <div style={{ fontSize: "0.75rem", color: "var(--color-text-secondary)" }}>
-                  {funnel.conversionRates?.reviewToInterviewRate || "-"}
+                  {formatRate(funnel.conversionRates?.reviewToInterviewRate)}
                 </div>
               </div>
 
@@ -316,7 +318,7 @@ export default function EmployerAnalytics() {
                 <div style={{ fontSize: "0.75rem", fontWeight: 700, color: "#16a34a", textTransform: "uppercase" }}>4. Hired / Offered</div>
                 <div style={{ fontSize: "1.5rem", fontWeight: 800, margin: "0.35rem 0", color: "#16a34a" }}>{funnel.hired || 0}</div>
                 <div style={{ fontSize: "0.75rem", color: "#16a34a", fontWeight: 600 }}>
-                  {funnel.conversionRates?.overallConversionRate || "0%"} overall
+                  {formatRate(funnel.conversionRates?.overallConversionRate)} overall
                 </div>
               </div>
             </div>

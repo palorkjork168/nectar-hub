@@ -1,0 +1,16 @@
+.git
+.agents
+.specify
+docs
+**/node_modules
+**/dist
+**/.env
+**/.env.*
+**/.DS_Store
+**/.mock_emails.json
+**/teamWork.jpg
+server/test_*.js
+server/scratch_*.js
+server/create_test_users.js
+server/setup_qa_accounts.js
+server/src/database/snapshots

@@ -1,10 +1,10 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 
-export const DEFAULT_PAGE_TITLE = "Nectar Hub — Your Workplace, Connected.";
+export const DEFAULT_PAGE_TITLE = "Nectar Hub — Good work. Great possibilities.";
 
 const ROUTE_TITLE_MAP: Record<string, string> = {
-  "/": "Nectar Hub — Your Workplace, Connected.",
+  "/": "Nectar Hub — Good work. Great possibilities.",
   "/jobs": "Nectar Hub | Jobs",
   "/login": "Nectar Hub | Sign In",
   "/register": "Nectar Hub | Join Nectar Hub",

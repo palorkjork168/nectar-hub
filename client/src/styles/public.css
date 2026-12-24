@@ -757,7 +757,7 @@ input.jobs-search-input-field[type="text"] {
 
 @media (max-width: 960px) {
   .browse-jobs-grid-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -790,7 +790,20 @@ input.jobs-search-input-field[type="text"] {
   border-radius: 9999px;
 }
 
+.filters-mobile-toggle {
+  display: none;
+}
+
 @media (max-width: 960px) {
+  .filters-mobile-toggle {
+    display: inline-flex;
+  }
+  .browse-jobs-grid-layout {
+    gap: 1.25rem;
+  }
+  .filters-sidebar-card:not(.is-open) {
+    display: none;
+  }
   .filters-sidebar-card {
     position: static;
     max-height: none;
@@ -933,7 +946,8 @@ input.jobs-search-input-field[type="text"] {
   font-weight: 600;
 }
 
-.salary-number-input {
+input.salary-number-input[type="text"],
+input.salary-number-input[type="number"] {
   width: 100%;
   padding: 0.45rem 0.5rem 0.45rem 1.6rem;
   border-radius: 0.5rem;
@@ -1144,6 +1158,13 @@ input.jobs-search-input-field[type="text"] {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .public-layout .job-card-title {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 }
 
 .public-layout .job-card-company-name > svg {
@@ -2574,7 +2595,7 @@ input.jobs-search-input-field[type="text"] {
 /* Job Cards Grid */
 .jobs-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(360px, 100%), 1fr));
   gap: 1.5rem;
 }
 

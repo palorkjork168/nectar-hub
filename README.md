@@ -237,8 +237,15 @@ npm run build
    GET /api/health
    ```
    A healthy service returns HTTP 200 with `{ "status": "ok", "database": "connected" }`.
-7. **Process Manager**: Use a production process manager (e.g., PM2, Docker, or Kubernetes) to manage Node.js processes. Graceful shutdown (`SIGTERM`/`SIGINT`) is built-in.
-8. **Frontend Static Hosting**: Build the frontend (`npm run build`) and serve `client/dist` through a CDN or Nginx reverse proxy routing `/api` to the backend.
+7. **Run it**, either way:
+   - **Docker (simplest)**: the [Dockerfile](Dockerfile) builds one container where the API also serves the website. It applies migrations before each start. Set `CLIENT_URL` to the public address.
+     ```bash
+     docker build -t nectar-hub .
+     docker run --env-file production.env -p 5001:5001 nectar-hub
+     ```
+     Do not put quotes around values in `production.env`; Docker keeps them as part of the value.
+   - **Separately**: run `npm start` in `server` under a process manager, and host `client/dist` (`npm run build`) on a CDN or Nginx. Send `/api` to the backend, or build with `VITE_API_URL` set to the API address. Every other path must fall back to `index.html`.
+8. **HTTPS**: Put the app behind HTTPS (most hosts do this for you). Sign-in tokens and CVs must not travel over plain HTTP.
 
 ---
 

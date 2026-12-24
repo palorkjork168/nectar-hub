@@ -1,9 +1,9 @@
 import { ArrowUpRight, BriefcaseBusiness, ClipboardCheck, Compass, Minus, Plus, Search, Target, UsersRound } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import architectPortrait from "../../assets/team/image-Photoroom (1).png";
-import designerPortrait from "../../assets/team/image-Photoroom (2).png";
-import operationsPortrait from "../../assets/team/image-Photoroom (3).png";
+import architectPortrait from "../../assets/team/architect.webp";
+import designerPortrait from "../../assets/team/designer.webp";
+import operationsPortrait from "../../assets/team/operations.webp";
 import { useAuth } from "../../contexts/AuthContext";
 import "../../styles/about.css";
 

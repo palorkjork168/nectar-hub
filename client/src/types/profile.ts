@@ -23,8 +23,8 @@ export interface UserProfileData {
   avatar_public_id?: string | null;
   resume_url?: string | null;
   resume_public_id?: string | null;
-  created_at?: string;
-  updated_at?: string;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface UserSkillItem {
@@ -32,8 +32,8 @@ export interface UserSkillItem {
   user_id: string;
   skill_name: string;
   level?: SkillLevel;
-  created_at: string;
-  updated_at: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface EducationItem {
@@ -46,8 +46,8 @@ export interface EducationItem {
   end_date?: string | null;
   is_current: boolean;
   description?: string | null;
-  created_at: string;
-  updated_at: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface ExperienceItem {
@@ -61,8 +61,8 @@ export interface ExperienceItem {
   end_date?: string | null;
   is_current: boolean;
   description?: string | null;
-  created_at: string;
-  updated_at: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface FullProfile {
@@ -91,8 +91,8 @@ export interface JobApplicationItem {
   status: ApplicationStatus;
   cover_letter?: string | null;
   cv_url?: string | null;
-  created_at: string;
-  updated_at: string;
+  createdAt: string;
+  updatedAt: string;
   Job?: Job & { Company?: Company };
 }
 
@@ -107,7 +107,7 @@ export interface SavedJobRecord {
   id: string;
   user_id: string;
   job_id: string;
-  created_at: string;
+  createdAt: string;
   job?: Job & { Company?: Company };
 }
 

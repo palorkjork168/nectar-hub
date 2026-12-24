@@ -13,7 +13,7 @@ export default function PublicFooter() {
               <span aria-hidden="true"><NectarIcon size={26} /></span>
               Nectar Hub
             </Link>
-            <p>Connecting job seekers, employers, and modern teams.</p>
+            <p>Connecting job seekers with employers who are hiring.</p>
           </div>
 
           <nav className="footer-navigation" aria-label="Footer">

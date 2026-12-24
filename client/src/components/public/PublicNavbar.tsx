@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
 import {
@@ -8,11 +8,6 @@ import {
   ShieldAlert,
   Briefcase,
   LayoutDashboard,
-  ChevronDown,
-  Calculator,
-  FileText,
-  Compass,
-  GraduationCap,
   UserPlus,
 } from "lucide-react";
 import NotificationBell from "../notifications/NotificationBell";
@@ -23,25 +18,12 @@ export default function PublicNavbar() {
   const { user, isAdmin, isEmployer, isJobSeeker } = useAuth();
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [toolsDropdownOpen, setToolsDropdownOpen] = useState(false);
-  const toolsRef = useRef<HTMLLIElement>(null);
 
   const isActive = (path: string) => {
     if (path === "/" && location.pathname === "/") return true;
     if (path !== "/" && location.pathname.startsWith(path)) return true;
     return false;
   };
-
-  // Close tools dropdown on click outside
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (toolsRef.current && !toolsRef.current.contains(event.target as Node)) {
-        setToolsDropdownOpen(false);
-      }
-    }
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
 
   // Primary portal link for quick one-click desktop badge
   const primaryPortal = (() => {
@@ -59,7 +41,7 @@ export default function PublicNavbar() {
           <img src={logoVertical} alt="Nectar Hub" className="navbar-logo-img" />
         </Link>
 
-        {/* Center Nav Links Matching Reference: Home, About Us, Jobs, Events, Blogs, Contact, Tools */}
+        {/* /events, /blogs and /tools still exist but stay out of the menu until they have real content */}
         <ul className={`nav-links ${mobileMenuOpen ? "open" : ""}`}>
           <li>
             <Link
@@ -90,124 +72,12 @@ export default function PublicNavbar() {
           </li>
           <li>
             <Link
-              to="/events"
-              className={`nav-link ${isActive("/events") ? "active" : ""}`}
-              onClick={() => setMobileMenuOpen(false)}
-            >
-              Events
-            </Link>
-          </li>
-          <li>
-            <Link
-              to="/blogs"
-              className={`nav-link ${isActive("/blogs") ? "active" : ""}`}
-              onClick={() => setMobileMenuOpen(false)}
-            >
-              Blogs
-            </Link>
-          </li>
-          <li>
-            <Link
               to="/contact"
               className={`nav-link ${isActive("/contact") ? "active" : ""}`}
               onClick={() => setMobileMenuOpen(false)}
             >
               Contact
             </Link>
-          </li>
-
-          {/* Tools Dropdown */}
-          <li className="nav-dropdown-wrapper" ref={toolsRef}>
-            <button
-              type="button"
-              className={`nav-link nav-dropdown-trigger ${toolsDropdownOpen || location.pathname.startsWith("/tools") ? "active" : ""}`}
-              onClick={() => setToolsDropdownOpen((prev) => !prev)}
-              aria-expanded={toolsDropdownOpen}
-            >
-              <span>Tools</span>
-              <ChevronDown size={14} className={`dropdown-chevron ${toolsDropdownOpen ? "open" : ""}`} />
-            </button>
-
-            {toolsDropdownOpen && (
-              <div className="tools-dropdown-menu fade-in">
-                <Link
-                  to="/coming-soon?feature=AI%20Resume%20Builder&category=Career%20Toolkit&eta=v1.1%20Release"
-                  className="tools-dropdown-item"
-                  onClick={() => {
-                    setToolsDropdownOpen(false);
-                    setMobileMenuOpen(false);
-                  }}
-                >
-                  <div className="tools-item-icon">
-                    <FileText size={16} />
-                  </div>
-                  <div style={{ flex: 1 }}>
-                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                      <span className="tools-item-title">Resume Builder</span>
-                      <span style={{ fontSize: "0.65rem", fontWeight: 700, padding: "0.15rem 0.4rem", borderRadius: "4px", background: "rgba(245, 158, 11, 0.15)", color: "#d97706" }}>SOON</span>
-                    </div>
-                    <div className="tools-item-sub">ATS-ready resume builder</div>
-                  </div>
-                </Link>
-
-                <Link
-                  to="/tools"
-                  className="tools-dropdown-item"
-                  onClick={() => {
-                    setToolsDropdownOpen(false);
-                    setMobileMenuOpen(false);
-                  }}
-                >
-                  <div className="tools-item-icon">
-                    <Calculator size={16} />
-                  </div>
-                  <div>
-                    <div className="tools-item-title">Salary Calculator</div>
-                    <div className="tools-item-sub">Benchmark compensation</div>
-                  </div>
-                </Link>
-
-                <Link
-                  to="/coming-soon?feature=AI%20Career%20Assessment&category=Skills%20Intelligence&eta=v1.1%20Release"
-                  className="tools-dropdown-item"
-                  onClick={() => {
-                    setToolsDropdownOpen(false);
-                    setMobileMenuOpen(false);
-                  }}
-                >
-                  <div className="tools-item-icon">
-                    <Compass size={16} />
-                  </div>
-                  <div style={{ flex: 1 }}>
-                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                      <span className="tools-item-title">Career Assessment</span>
-                      <span style={{ fontSize: "0.65rem", fontWeight: 700, padding: "0.15rem 0.4rem", borderRadius: "4px", background: "rgba(245, 158, 11, 0.15)", color: "#d97706" }}>SOON</span>
-                    </div>
-                    <div className="tools-item-sub">Find matching roles</div>
-                  </div>
-                </Link>
-
-                <Link
-                  to="/coming-soon?feature=Interactive%20Interview%20Prep&category=Interview%20Coaching&eta=v1.1%20Release"
-                  className="tools-dropdown-item"
-                  onClick={() => {
-                    setToolsDropdownOpen(false);
-                    setMobileMenuOpen(false);
-                  }}
-                >
-                  <div className="tools-item-icon">
-                    <GraduationCap size={16} />
-                  </div>
-                  <div style={{ flex: 1 }}>
-                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                      <span className="tools-item-title">Interview Prep</span>
-                      <span style={{ fontSize: "0.65rem", fontWeight: 700, padding: "0.15rem 0.4rem", borderRadius: "4px", background: "rgba(245, 158, 11, 0.15)", color: "#d97706" }}>SOON</span>
-                    </div>
-                    <div className="tools-item-sub">Practice questions & guides</div>
-                  </div>
-                </Link>
-              </div>
-            )}
           </li>
         </ul>
 

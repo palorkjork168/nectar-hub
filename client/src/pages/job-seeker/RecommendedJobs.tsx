@@ -117,7 +117,7 @@ export default function RecommendedJobs() {
       )}
 
       {!isLoading && !error && recommendations && recommendations.length > 0 && (
-        <div className="job-grid" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(340px, 1fr))" }}>
+        <div className="job-grid" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(340px, 100%), 1fr))" }}>
           {recommendations.map((item) => (
             <JobCard
               key={item.job.id}
