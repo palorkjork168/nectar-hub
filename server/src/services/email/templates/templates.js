@@ -1,15 +1,50 @@
 const { renderEmailLayout, escapeHtml } = require("./layout");
 
-const CLIENT_BASE = process.env.CLIENT_URL || "http://localhost:5173";
+// CLIENT_URL may list several origins; links use the first
+const CLIENT_BASE = (process.env.CLIENT_URL || "http://localhost:5173").split(",")[0].trim().replace(/\/$/, "");
 
 const templates = {
+  passwordReset: ({ name, token }) => {
+    const recipientName = name || "Member";
+    const subject = "Reset your Nectar Hub password";
+    // The token sits after # so browsers never send it to servers or other sites
+    const actionUrl = `${CLIENT_BASE}/reset-password#token=${token}`;
+
+    const html = renderEmailLayout({
+      title: "Reset your password",
+      recipientName,
+      introText: "Use the button below to choose a new password. The link works once and expires in 1 hour. If you did not ask for this, you can ignore this email.",
+      actionUrl,
+      actionText: "Choose a New Password",
+    });
+
+    const text = `Hello ${recipientName},\n\nChoose a new password here (the link works once and expires in 1 hour):\n${actionUrl}\n\nIf you did not ask for this, you can ignore this email.\n\n— Nectar Hub`;
+
+    return { subject, html, text };
+  },
+
+  contactMessage: ({ name, email, subject: topic, message }) => {
+    const subject = `Contact form: ${topic}`;
+
+    const html = renderEmailLayout({
+      title: topic,
+      recipientName: "team",
+      introText: `<strong>${escapeHtml(name)}</strong> (${escapeHtml(email)}) sent a message through the contact form. Reply to this email to answer them.`,
+      detailsHtml: `<div style="background-color: #f1f5f9; border-radius: 6px; padding: 16px; font-size: 14px; line-height: 1.6; white-space: pre-wrap;">${escapeHtml(message)}</div>`,
+    });
+
+    const text = `From: ${name} <${email}>\nSubject: ${topic}\n\n${message}`;
+
+    return { subject, html, text };
+  },
+
   /**
    * 1. Registration Welcome Email
    */
   welcome: (data) => {
     const name = data.name || "Member";
     const subject = "Welcome to Nectar Hub!";
-    const introText = "Welcome to Nectar Hub! Your account has been registered successfully. Explore career opportunities, manage company workforces, and optimize your schedule all in one place.";
+    const introText = "Welcome to Nectar Hub! Your account has been registered successfully. Find your next job, or register your company and start hiring.";
     const actionUrl = `${CLIENT_BASE}/login`;
     const actionText = "Sign In to Your Account";
 

@@ -9,9 +9,11 @@ const {
   AuditLog,
   Category,
   ModerationReport,
-  PlatformSetting,
 } = require("../models");
 const auditService = require("../services/audit.service");
+const authService = require("../services/auth.service");
+const settingsService = require("../services/settings.service");
+const { openJobWhere } = require("../utils/jobVisibility");
 
 /**
  * Phase 2: Super Admin Dashboard Overview
@@ -41,7 +43,8 @@ exports.getDashboardStats = async (req, res, next) => {
 
     // Job vacancy metrics
     const totalJobs = await Job.count();
-    const activeJobs = await Job.count({ where: { status: "PUBLISHED" } });
+    const { jobAutoExpireDays } = await settingsService.getSettings();
+    const activeJobs = await Job.count({ where: openJobWhere(jobAutoExpireDays) });
     const draftJobs = await Job.count({ where: { status: "DRAFT" } });
     const closedJobs = await Job.count({ where: { status: "CLOSED" } });
 
@@ -535,17 +538,23 @@ exports.updateUserStatus = async (req, res, next) => {
 exports.resetUserPassword = async (req, res, next) => {
   try {
     const { id } = req.params;
-    const targetUser = await User.findByPk(id, {
-      attributes: ["id", "first_name", "last_name", "email"],
-    });
+    const targetUser = await User.findByPk(id);
 
     if (!targetUser) {
       return res.status(404).json({ success: false, message: "User account not found" });
     }
 
-    // In a production email service, dispatch secure reset token.
-    // Invalidate existing sessions immediately
+    // Sign the user out everywhere first; the reset link is tied to the new token version
     await targetUser.increment("token_version");
+    await targetUser.reload();
+    const delivery = await authService.sendPasswordReset(targetUser);
+
+    if (!delivery.success) {
+      return res.status(502).json({
+        success: false,
+        message: `${targetUser.email} was signed out, but the reset email could not be sent. Check the email settings and try again.`,
+      });
+    }
 
     auditService.recordAuditEvent({
       companyId: null,
@@ -553,14 +562,14 @@ exports.resetUserPassword = async (req, res, next) => {
       action: "USER_PASSWORD_RESET_DISPATCHED",
       entityType: "User",
       entityId: targetUser.id,
-      description: `Secure password reset instructions dispatched to ${targetUser.email}`,
+      description: `Password reset link sent to ${targetUser.email}`,
       metadata: { targetEmail: targetUser.email },
       req,
     });
 
     res.json({
       success: true,
-      message: `Password reset instructions securely dispatched to ${targetUser.email}.`,
+      message: `Password reset link sent to ${targetUser.email}.`,
     });
   } catch (error) {
     next(error);
@@ -703,14 +712,7 @@ exports.getCategories = async (req, res, next) => {
     const categoriesWithCounts = await Promise.all(
       categories.map(async (cat) => {
         const plain = cat.toJSON();
-        plain.jobs_count = await Job.count({
-          where: {
-            [Op.or]: [
-              { description: { [Op.iLike]: `%${cat.name}%` } },
-              { title: { [Op.iLike]: `%${cat.name}%` } },
-            ],
-          },
-        }).catch(() => 0);
+        plain.jobs_count = await Job.count({ where: { category_id: cat.id } });
         return plain;
       })
     );
@@ -950,9 +952,7 @@ exports.getAllAuditLogs = async (req, res, next) => {
  */
 exports.getPlatformSettings = async (req, res, next) => {
   try {
-    const settings = await PlatformSetting.findAll({
-      order: [["key", "ASC"]],
-    });
+    const settings = await settingsService.listSettings();
 
     res.json({
       success: true,
@@ -970,15 +970,7 @@ exports.updatePlatformSettings = async (req, res, next) => {
       return res.status(400).json({ success: false, message: "settings must be an array of key-value pairs" });
     }
 
-    for (const item of settings) {
-      if (item.key) {
-        await PlatformSetting.upsert({
-          key: item.key,
-          value: String(item.value),
-          updated_by: req.user?.id,
-        });
-      }
-    }
+    const updated = await settingsService.updateSettings(settings, req.user.id);
 
     auditService.recordAuditEvent({
       companyId: null,
@@ -991,7 +983,6 @@ exports.updatePlatformSettings = async (req, res, next) => {
       req,
     });
 
-    const updated = await PlatformSetting.findAll();
     res.json({
       success: true,
       message: "Platform settings updated successfully",

@@ -340,7 +340,16 @@ export default function MyJobs() {
                     </td>
 
                     <td style={{ padding: "0.875rem 1rem" }}>
-                      {getStatusBadge(job.status)}
+                      {job.is_expired ? (
+                        <span
+                          title="Hidden from job seekers. Set a later deadline, or pause it and publish it again."
+                          style={{ fontSize: "0.75rem", fontWeight: 700, padding: "0.2rem 0.6rem", borderRadius: "999px", background: "rgba(239, 68, 68, 0.12)", color: "#dc2626" }}
+                        >
+                          Expired
+                        </span>
+                      ) : (
+                        getStatusBadge(job.status)
+                      )}
                     </td>
 
                     <td style={{ padding: "0.875rem 1rem", fontSize: "0.8125rem" }}>

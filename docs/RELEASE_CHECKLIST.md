@@ -19,12 +19,13 @@ Before releasing Nectar Hub v1.0 to staging or production environments, verify e
 - [x] Production database accessible with valid connection credentials
 - [x] Safe startup confirmed: `sequelize.sync({ force: true })` and `{ alter: true }` are NEVER executed in production
 - [x] Run `cd server && npm run db:migrate` before API deployment; verify with `npm run db:migrate:status`
-- [ ] All 5 database migrations applied sequentially without pending migrations:
+- [ ] All 6 database migrations applied sequentially without pending migrations:
   - `20260923_000_baseline.js` (creates the full schema on an empty database, leaves existing ones unchanged)
   - `20260929_005_audit_logs.js`
   - `20260929_006_email_notifications_enabled.js`
   - `20261108_company_admin_v1.js`
   - `20261109_009_user_token_version.js`
+  - `20261224_010_job_publishing.js`
 - [x] Audit logs table is append-only (`updatedAt: false`) and indexed for high-performance multi-tenant querying
 - [x] Automated backup schedule and point-in-time recovery configured on PostgreSQL database
 

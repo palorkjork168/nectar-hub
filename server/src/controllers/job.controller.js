@@ -48,6 +48,17 @@ const getJobs = async (req, res, next) => {
   }
 };
 
+const getJobFilters = async (req, res, next) => {
+  try {
+    res.status(200).json({
+      success: true,
+      data: await jobService.getJobFilters(),
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 const getJobById = async (req, res, next) => {
   try {
     const job = await jobService.getJobById(
@@ -148,6 +159,7 @@ const getMyJobs = async (req, res, next) => {
 module.exports = {
   createJob,
   getJobs,
+  getJobFilters,
   getJobById,
   updateJob,
   updateJobStatus,

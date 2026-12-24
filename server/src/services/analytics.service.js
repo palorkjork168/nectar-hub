@@ -8,6 +8,8 @@ const {
 } = require("../models");
 const sequelize = require("../config/database");
 const { Op } = require("sequelize");
+const settingsService = require("./settings.service");
+const { openJobWhere } = require("../utils/jobVisibility");
 
 /**
  * Standardize and sanitize date range query parameters.
@@ -53,6 +55,7 @@ class AnalyticsService {
    */
   async getAdminPlatformOverview(queryFrom, queryTo) {
     const { fromDate, toDate, fromStr, toStr } = parseDateRange(queryFrom, queryTo, 30);
+    const { jobAutoExpireDays } = await settingsService.getSettings();
     const dateRangeFilter = { [Op.between]: [fromDate, toDate] };
 
     // Headline Totals (Promise.all for optimal query concurrency)
@@ -74,7 +77,7 @@ class AnalyticsService {
       Company.count(),
       Company.count({ where: { created_at: dateRangeFilter } }),
       Job.count(),
-      Job.count({ where: { status: "PUBLISHED" } }),
+      Job.count({ where: openJobWhere(jobAutoExpireDays) }),
       Job.count({ where: { created_at: dateRangeFilter } }),
       Application.count(),
       Application.count({ where: { created_at: dateRangeFilter } }),
@@ -189,6 +192,7 @@ class AnalyticsService {
     }
 
     const { fromDate, toDate, fromStr, toStr } = parseDateRange(queryFrom, queryTo, 30);
+    const { jobAutoExpireDays } = await settingsService.getSettings();
     const dateRangeFilter = { [Op.between]: [fromDate, toDate] };
 
     // 1. Company Overview Counts
@@ -197,7 +201,7 @@ class AnalyticsService {
       jobsPublished,
     ] = await Promise.all([
       Job.count({ where: { company_id: companyId } }),
-      Job.count({ where: { company_id: companyId, status: "PUBLISHED" } }),
+      Job.count({ where: { ...openJobWhere(jobAutoExpireDays), company_id: companyId } }),
     ]);
 
     // Fetch all jobs for company

@@ -34,7 +34,7 @@ class SmtpProvider extends EmailProvider {
     return Boolean(this.transporter);
   }
 
-  async send({ to, from, subject, html, text }) {
+  async send({ to, from, replyTo, subject, html, text }) {
     if (!this.transporter) {
       throw new Error("SMTP transporter is not configured or missing credentials");
     }
@@ -42,6 +42,7 @@ class SmtpProvider extends EmailProvider {
     const sender = from || `"${this.fromName}" <${this.from}>`;
     return await this.transporter.sendMail({
       from: sender,
+      replyTo,
       to,
       subject,
       html,

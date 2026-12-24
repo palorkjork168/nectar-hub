@@ -30,7 +30,7 @@ const register = async (req, res) => {
       },
     });
   } catch (error) {
-    res.status(400).json({
+    res.status(error.statusCode || 400).json({
       success: false,
       message: error.message,
     });
@@ -182,6 +182,37 @@ const changePassword = async (req, res) => {
   }
 };
 
+const forgotPassword = (req, res) => {
+  // Reply before looking the account up, so the response never reveals whether it exists
+  authService
+    .requestPasswordReset(req.body.email)
+    .catch((error) => console.error("Password reset request failed:", error.message));
+
+  res.status(200).json({
+    success: true,
+    message: "If an account exists for that email, we have sent a link to reset the password.",
+  });
+};
+
+const resetPassword = async (req, res, next) => {
+  try {
+    const userId = await authService.resetPassword(req.body);
+
+    auditService.recordAuditEvent({
+      req,
+      actorUserId: userId,
+      action: "PASSWORD_RESET",
+      entityType: "USER",
+      entityId: userId,
+      description: "Password was reset using an emailed link",
+    });
+
+    res.status(200).json({ success: true, message: "Password updated. Please sign in." });
+  } catch (error) {
+    next(error);
+  }
+};
+
 /**
  * Logout controller:
  * Explicitly revokes active user tokens by incrementing token_version.
@@ -219,6 +250,8 @@ module.exports = {
   login,
   getMe,
   changePassword,
+  forgotPassword,
+  resetPassword,
   logout,
 };
 

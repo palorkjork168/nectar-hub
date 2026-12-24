@@ -1,13 +1,29 @@
 import { useState } from "react";
+import api from "../../services/api";
+import { usePublicSettings } from "../../hooks/usePublicData";
+import { getApiError } from "../../utils/apiError";
 import { Mail, Phone, MapPin, Send, CheckCircle2, Sparkles } from "lucide-react";
 
 export default function Contact() {
+  const { supportEmail } = usePublicSettings();
   const [submitted, setSubmitted] = useState(false);
+  const [isSending, setIsSending] = useState(false);
+  const [error, setError] = useState("");
   const [formData, setFormData] = useState({ name: "", email: "", subject: "", message: "" });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitted(true);
+    setError("");
+    setIsSending(true);
+    try {
+      await api.post("/contact", formData);
+      setFormData({ name: "", email: "", subject: "", message: "" });
+      setSubmitted(true);
+    } catch (err) {
+      setError(getApiError(err, `We could not send your message. Please email ${supportEmail} instead.`));
+    } finally {
+      setIsSending(false);
+    }
   };
 
   return (
@@ -35,8 +51,8 @@ export default function Contact() {
             <div>
               <h4 style={{ margin: "0 0 0.25rem", fontSize: "1rem", fontWeight: 700 }}>Email</h4>
               <p style={{ margin: "0 0 0.5rem", color: "var(--color-text-secondary)", fontSize: "0.875rem" }}>We reply within 1 business day.</p>
-              <a href="mailto:support@nectarhub.asia" style={{ color: "var(--color-primary-text)", fontWeight: 700, fontSize: "0.9375rem", textDecoration: "none" }}>
-                support@nectarhub.asia
+              <a href={`mailto:${supportEmail}`} style={{ color: "var(--color-primary-text)", fontWeight: 700, fontSize: "0.9375rem", textDecoration: "none" }}>
+                {supportEmail}
               </a>
             </div>
           </div>
@@ -100,7 +116,7 @@ export default function Contact() {
               </div>
 
               <div>
-                <label style={{ display: "block", fontSize: "0.8125rem", fontWeight: 700, marginBottom: "0.35rem" }}>Work Email</label>
+                <label style={{ display: "block", fontSize: "0.8125rem", fontWeight: 700, marginBottom: "0.35rem" }}>Your Email</label>
                 <input
                   type="email"
                   required
@@ -136,9 +152,13 @@ export default function Contact() {
                 />
               </div>
 
-              <button type="submit" className="btn btn-primary" style={{ padding: "0.85rem", justifyContent: "center", marginTop: "0.5rem" }}>
+              {error && (
+                <p role="alert" style={{ margin: 0, fontSize: "0.875rem", color: "var(--color-danger-text)" }}>{error}</p>
+              )}
+
+              <button type="submit" disabled={isSending} className="btn btn-primary" style={{ padding: "0.85rem", justifyContent: "center", marginTop: "0.5rem" }}>
                 <Send size={16} />
-                <span>Send Message</span>
+                <span>{isSending ? "Sending..." : "Send Message"}</span>
               </button>
             </form>
           )}

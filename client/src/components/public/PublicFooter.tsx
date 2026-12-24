@@ -1,7 +1,9 @@
+import { usePublicSettings } from "../../hooks/usePublicData";
 import { Link } from "react-router-dom";
 import { NectarIcon } from "../brand/NectarLogo";
 
 export default function PublicFooter() {
+  const { supportEmail } = usePublicSettings();
   return (
     <footer className="public-footer">
       <div className="footer-panel">
@@ -41,7 +43,7 @@ export default function PublicFooter() {
                 <li><Link to="/login">Sign In</Link></li>
                 <li><Link to="/register">Create Account</Link></li>
                 <li><Link to="/contact">Contact Support</Link></li>
-                <li><a href="mailto:support@nectarhub.asia?subject=Nectar%20Hub%20feedback">Share Feedback</a></li>
+                <li><a href={`mailto:${supportEmail}?subject=Nectar%20Hub%20feedback`}>Share Feedback</a></li>
               </ul>
             </div>
           </nav>

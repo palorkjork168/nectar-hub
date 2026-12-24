@@ -8,6 +8,8 @@ const ROUTE_TITLE_MAP: Record<string, string> = {
   "/jobs": "Nectar Hub | Jobs",
   "/login": "Nectar Hub | Sign In",
   "/register": "Nectar Hub | Join Nectar Hub",
+  "/forgot-password": "Nectar Hub | Forgot Password",
+  "/reset-password": "Nectar Hub | Reset Password",
   "/notifications": "Nectar Hub | Notifications",
 
   // Admin Routes

@@ -47,7 +47,26 @@ const changePasswordSchema = z.object({
     .min(6, "New password must be at least 6 characters"),
 });
 
+const forgotPasswordSchema = z.object({
+  email: z
+    .string()
+    .trim()
+    .email("Please provide a valid email address"),
+});
+
+const resetPasswordSchema = z.object({
+  token: z
+    .string()
+    .min(1, "Reset link is required"),
+
+  password: z
+    .string()
+    .min(6, "Password must be at least 6 characters"),
+});
+
 module.exports = {
+  forgotPasswordSchema,
+  resetPasswordSchema,
   registerSchema,
   loginSchema,
   changePasswordSchema,

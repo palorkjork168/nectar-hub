@@ -12,6 +12,7 @@ export default function Login() {
 
   const redirect = searchParams.get("redirect");
   const isRegistered = searchParams.get("registered") === "true";
+  const isPasswordReset = searchParams.get("reset") === "true";
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -122,7 +123,7 @@ export default function Login() {
         </div>
 
         {/* Success Alert */}
-        {isRegistered && (
+        {(isRegistered || isPasswordReset) && (
           <div
             style={{
               padding: "0.75rem 1rem",
@@ -138,7 +139,7 @@ export default function Login() {
             }}
           >
             <CheckCircle2 size={16} style={{ flexShrink: 0 }} />
-            <span>Account created successfully! Please sign in below.</span>
+            <span>{isPasswordReset ? "Password changed. Please sign in with your new password." : "Account created successfully! Please sign in below."}</span>
           </div>
         )}
 
@@ -199,6 +200,9 @@ export default function Login() {
               <label className="form-label" htmlFor="login_password" style={{ margin: 0 }}>
                 Password
               </label>
+              <Link to="/forgot-password" style={{ fontSize: "0.8125rem", fontWeight: 600, color: "var(--color-primary-text)" }}>
+                Forgot password?
+              </Link>
             </div>
             <div style={{ position: "relative" }}>
               <Lock

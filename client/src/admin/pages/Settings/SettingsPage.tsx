@@ -115,7 +115,7 @@ export default function SettingsPage() {
 
               <div>
                 <label style={{ display: "block", fontSize: "0.8125rem", fontWeight: 700, marginBottom: "0.35rem" }}>
-                  Job Expiration (Days)
+                  Job Expiration (days, for jobs without a deadline)
                 </label>
                 <input
                   type="number"
@@ -139,7 +139,7 @@ export default function SettingsPage() {
                   style={{ width: "100%" }}
                 >
                   <option value="true">Open</option>
-                  <option value="false">Closed (Invite Only)</option>
+                  <option value="false">Closed</option>
                 </select>
               </div>
             </div>
@@ -154,24 +154,11 @@ export default function SettingsPage() {
             <div style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
               <div>
                 <label style={{ display: "block", fontSize: "0.8125rem", fontWeight: 700, marginBottom: "0.35rem" }}>
-                  Platform Name
-                </label>
-                <input
-                  type="text"
-                  value={formValues.platform_name || "Nectar Hub"}
-                  onChange={(e) => setFormValues({ ...formValues, platform_name: e.target.value })}
-                  className="admin-input"
-                  style={{ width: "100%" }}
-                />
-              </div>
-
-              <div>
-                <label style={{ display: "block", fontSize: "0.8125rem", fontWeight: 700, marginBottom: "0.35rem" }}>
-                  Support Email
+                  Support Email (receives contact form messages)
                 </label>
                 <input
                   type="email"
-                  value={formValues.support_email || "governance@nectar.local"}
+                  value={formValues.support_email || ""}
                   onChange={(e) => setFormValues({ ...formValues, support_email: e.target.value })}
                   className="admin-input"
                   style={{ width: "100%" }}

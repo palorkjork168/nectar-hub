@@ -20,6 +20,7 @@ const authorizationService = require("./authorization.service");
 const notificationService = require("./notification.service");
 const emailService = require("./email.service");
 const NOTIFICATION_TYPES = require("../constants/notificationTypes");
+const settingsService = require("./settings.service");
 const { isPubliclyVisible, redactHiddenSalary } = require("../utils/jobVisibility");
 
 const applyForJob = async (
@@ -37,7 +38,9 @@ const applyForJob = async (
     throw error;
   }
 
-  if (!isPubliclyVisible(job)) {
+  const { jobAutoExpireDays } = await settingsService.getSettings();
+
+  if (!isPubliclyVisible(job, jobAutoExpireDays)) {
     const error = new Error(
       "This job is not available for applications"
     );
@@ -75,8 +78,7 @@ const applyForJob = async (
     phone: fullUser.phone || null,
     avatar_url: fullUser.avatar_url || null,
     bio: fullUser.UserProfile?.bio || null,
-    location: fullUser.UserProfile?.location || null,
-    website: fullUser.UserProfile?.website || null,
+    location: [fullUser.UserProfile?.city, fullUser.UserProfile?.country].filter(Boolean).join(", ") || null,
     skills: fullUser.UserSkills?.map((s) => s.skill_name) || [],
     education: fullUser.Education?.map((e) => ({
       institution: e.institution,
@@ -86,7 +88,7 @@ const applyForJob = async (
       end_date: e.end_date,
     })) || [],
     experience: fullUser.Experiences?.map((e) => ({
-      company: e.company,
+      company: e.company_name,
       position: e.position,
       start_date: e.start_date,
       end_date: e.end_date,

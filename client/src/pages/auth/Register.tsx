@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import api from "../../services/api";
 import { Briefcase, Search, Loader2, Lock, Mail, Phone, User, AlertCircle, Eye, EyeOff } from "lucide-react";
+import { usePublicSettings } from "../../hooks/usePublicData";
 import { NectarIcon } from "../../components/brand/NectarLogo";
 
 export default function Register() {
@@ -19,6 +20,7 @@ export default function Register() {
     ? ""
     : requestedRedirect;
 
+  const { registrationOpen } = usePublicSettings();
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
@@ -148,6 +150,12 @@ export default function Register() {
             Get started with Nectar Hub.
           </p>
         </div>
+
+        {!registrationOpen && (
+          <p role="status" style={{ textAlign: "center", fontSize: "0.875rem", fontWeight: 600, margin: "0 0 1.5rem" }}>
+            New registrations are currently closed.
+          </p>
+        )}
 
         {/* Error Alert */}
         {error && (
@@ -361,7 +369,7 @@ export default function Register() {
 
           <button
             type="submit"
-            disabled={isLoading}
+            disabled={isLoading || !registrationOpen}
             className="btn btn-primary btn-lg"
             style={{ width: "100%", marginTop: "0.5rem" }}
           >

@@ -1,11 +1,26 @@
-const { Op } = require("sequelize");
+const { Op, col, fn, literal } = require("sequelize");
 const { Job, Company, Application, CompanyUserRole, Category } = require("../models");
 const authorizationService = require("./authorization.service");
+const settingsService = require("./settings.service");
 const {
   PUBLIC_COMPANY_ATTRIBUTES,
+  isPastDeadline,
   isPubliclyVisible,
+  markExpired,
+  openJobWhere,
   redactHiddenSalary,
 } = require("../utils/jobVisibility");
+
+// Escapes the wildcards of a LIKE pattern
+const escapeLike = (value) => value.replace(/[\\%_]/g, "\\$&");
+
+const assertCanPublish = (status, deadline) => {
+  if (status === "PUBLISHED" && isPastDeadline(deadline)) {
+    const error = new Error("The application deadline has passed. Choose a later deadline to publish this job.");
+    error.statusCode = 400;
+    throw error;
+  }
+};
 
 const createJob = async (user, jobData) => {
   const company = await Company.findByPk(jobData.company_id);
@@ -39,6 +54,8 @@ const createJob = async (user, jobData) => {
     throw error;
   }
 
+  assertCanPublish(jobData.status, jobData.application_deadline);
+
   const job = await Job.create(jobData);
 
   return job;
@@ -52,6 +69,7 @@ const getJobs = async (query = {}) => {
     experience_level,
     is_remote,
     industry,
+    company,
     category_id,
     salary_min,
     salary_max,
@@ -62,10 +80,8 @@ const getJobs = async (query = {}) => {
     limit = 10,
   } = query;
 
-  const where = {
-    status: "PUBLISHED",
-    deleted_at: { [Op.is]: null },
-  };
+  const { jobAutoExpireDays } = await settingsService.getSettings();
+  const where = openJobWhere(jobAutoExpireDays);
 
   if (category_id) {
     where.category_id = category_id;
@@ -96,22 +112,25 @@ const getJobs = async (query = {}) => {
     where.is_remote = is_remote === "true" || is_remote === true;
   }
 
+  // Keep jobs whose range overlaps the requested one, and jobs that do not show a salary
   if (salary_min) {
-    where.salary_min = {
+    where[Op.and].push({
       [Op.or]: [
-        { [Op.gte]: parseInt(salary_min, 10) },
-        { [Op.is]: null },
+        { is_salary_visible: false },
+        { salary_max: { [Op.is]: null } },
+        { salary_max: { [Op.gte]: parseInt(salary_min, 10) } },
       ],
-    };
+    });
   }
 
   if (salary_max) {
-    where.salary_max = {
+    where[Op.and].push({
       [Op.or]: [
-        { [Op.lte]: parseInt(salary_max, 10) },
-        { [Op.is]: null },
+        { is_salary_visible: false },
+        { salary_min: { [Op.is]: null } },
+        { salary_min: { [Op.lte]: parseInt(salary_max, 10) } },
       ],
-    };
+    });
   }
 
   if (date_posted) {
@@ -133,7 +152,12 @@ const getJobs = async (query = {}) => {
   };
   if (industry) {
     companyWhere.industry = {
-      [Op.iLike]: `%${industry}%`,
+      [Op.iLike]: `%${escapeLike(industry)}%`,
+    };
+  }
+  if (company) {
+    companyWhere.name = {
+      [Op.iLike]: escapeLike(company),
     };
   }
 
@@ -145,15 +169,16 @@ const getJobs = async (query = {}) => {
 
   const offset = (currentPage - 1) * pageLimit;
 
-  let orderColumn = "created_at";
-  if (["created_at", "salary_min", "salary_max"].includes(sort_by)) {
-    orderColumn = sort_by;
-  }
 
   let orderDirection = "DESC";
   if (sort_order && sort_order.toUpperCase() === "ASC") {
     orderDirection = "ASC";
   }
+
+  // Jobs without a visible salary always come last when sorting by salary
+  const salaryOrder = ["salary_min", "salary_max"].includes(sort_by)
+    ? [[literal(`CASE WHEN "Job"."is_salary_visible" = false THEN NULL ELSE "Job"."${sort_by}" END`), `${orderDirection} NULLS LAST`]]
+    : [];
 
   const { count, rows } = await Job.findAndCountAll({
     where,
@@ -172,7 +197,7 @@ const getJobs = async (query = {}) => {
         where: companyWhere,
       },
     ],
-    order: [[orderColumn, orderDirection]],
+    order: [...salaryOrder, ["created_at", orderDirection], ["id", "ASC"]],
     limit: pageLimit,
     offset,
     distinct: true,
@@ -186,6 +211,38 @@ const getJobs = async (query = {}) => {
       limit: pageLimit,
       totalPages: Math.ceil(count / pageLimit),
     },
+  };
+};
+
+/** Filter choices that currently lead to at least one open job, with job counts. */
+const getJobFilters = async () => {
+  const { jobAutoExpireDays } = await settingsService.getSettings();
+  const rows = await Job.findAll({
+    where: openJobWhere(jobAutoExpireDays),
+    attributes: [[fn("COUNT", col("Job.id")), "count"]],
+    include: [
+      { model: Company, attributes: ["name", "industry"], where: { status: "ACTIVE" } },
+      { model: Category, as: "category", attributes: ["id", "name"], required: false },
+    ],
+    group: ["Company.id", "category.id"],
+    raw: true,
+  });
+
+  const tally = (valueKey, labelKey = valueKey) => {
+    const options = new Map();
+    for (const row of rows) {
+      if (!row[valueKey]) continue;
+      const option = options.get(row[valueKey]) || { value: row[valueKey], label: row[labelKey], count: 0 };
+      option.count += Number(row.count);
+      options.set(option.value, option);
+    }
+    return [...options.values()].sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
+  };
+
+  return {
+    industries: tally("Company.industry"),
+    companies: tally("Company.name"),
+    categories: tally("category.id", "category.name"),
   };
 };
 
@@ -215,12 +272,15 @@ const getJobById = async (jobId, user = null) => {
     throw error;
   }
 
+  const { jobAutoExpireDays } = await settingsService.getSettings();
+  markExpired(job, jobAutoExpireDays);
+
   if (user && (await authorizationService.hasCompanyPermission(user, job.company_id, "jobs.view"))) {
     return job;
   }
 
   const canView =
-    isPubliclyVisible(job) ||
+    isPubliclyVisible(job, jobAutoExpireDays) ||
     (user && (await Application.count({ where: { job_id: job.id, user_id: user.id } })) > 0);
 
   if (!canView) {
@@ -270,6 +330,11 @@ const updateJob = async (jobId, user, jobData) => {
     throw error;
   }
 
+  assertCanPublish(
+    jobData.status,
+    jobData.application_deadline === undefined ? job.application_deadline : jobData.application_deadline
+  );
+
   await job.update(jobData);
 
   return job;
@@ -317,6 +382,8 @@ const updateJobStatus = async (jobId, user, status) => {
     error.statusCode = 403;
     throw error;
   }
+
+  assertCanPublish(status, job.application_deadline);
 
   const updateFields = { status };
   if (status === "ARCHIVED") {
@@ -433,12 +500,14 @@ const getMyJobs = async (user, query = {}) => {
     order: [["created_at", "DESC"]],
   });
 
-  return jobs;
+  const { jobAutoExpireDays } = await settingsService.getSettings();
+  return jobs.map((job) => markExpired(job, jobAutoExpireDays));
 };
 
 module.exports = {
   createJob,
   getJobs,
+  getJobFilters,
   getJobById,
   updateJob,
   updateJobStatus,

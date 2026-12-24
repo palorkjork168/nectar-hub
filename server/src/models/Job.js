@@ -59,7 +59,7 @@ const Job = sequelize.define(
     workplace_type: {
       type: DataTypes.STRING,
       allowNull: false,
-      defaultValue: "ON_SITE", // 'ON_SITE', 'REMOTE', 'HYBRID'
+      defaultValue: "ONSITE", // 'ONSITE', 'REMOTE', 'HYBRID'
     },
 
     experience_level: {
@@ -151,6 +151,11 @@ const Job = sequelize.define(
       defaultValue: "DRAFT",
     },
 
+    published_at: {
+      type: DataTypes.DATE,
+      allowNull: true,
+    },
+
     deleted_at: {
       type: DataTypes.DATE,
       allowNull: true,
@@ -161,6 +166,12 @@ const Job = sequelize.define(
     timestamps: true,
     underscored: true,
     paranoid: false, // We handle deleted_at soft delete
+    hooks: {
+      // Publishing (again) restarts the expiry period
+      beforeSave: (job) => {
+        if (job.changed("status") && job.status === "PUBLISHED") job.published_at = new Date();
+      },
+    },
   }
 );
 

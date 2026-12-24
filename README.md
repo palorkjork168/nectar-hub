@@ -80,6 +80,8 @@ Copy `server/.env.example` to `server/.env`:
 # Server Port & Mode
 PORT=5001
 NODE_ENV=development
+# Number of reverse proxies in front of the API; needed for correct rate limiting
+TRUST_PROXY=0
 
 # Database Connection
 DB_HOST=localhost
@@ -195,7 +197,7 @@ All sample email addresses use reserved example domains. No emails are sent by t
 
 ### Backend regression tests
 
-Use a disposable PostgreSQL database and a locally running backend configured against it. The suites create and modify test records. The suites use the same `PORT` as the backend (`5001` by default). Start that backend with `EMAIL_PROVIDER=mock` and `UPLOAD_PROVIDER=mock` so no real emails or uploads are sent. The database user must be allowed to create databases, because one suite sets up a temporary empty one.
+Use a disposable PostgreSQL database and a locally running backend configured against it. The suites create and modify test records. The suites use the same `PORT` as the backend (`5001` by default). Start that backend with `EMAIL_PROVIDER=mock` and `UPLOAD_PROVIDER=mock` so no real emails or uploads are sent, and run both from this checkout because the tests read the mock mailbox file. The database user must be allowed to create databases, because one suite sets up a temporary empty one.
 
 ```bash
 cd server
@@ -227,13 +229,16 @@ npm run build
    ```bash
    node assign_admin.js you@example.com
    ```
-4. **Health Probe**: Configure container or load balancer health check to probe:
+   Existing databases, including development ones, also need this command after an update that adds migrations.
+4. **Email**: Set `EMAIL_PROVIDER=smtp` and the `SMTP_*` values. Password resets and the contact form need it. Then set the support email in Admin > Settings; contact messages go there. Links in emails use the first address in `CLIENT_URL`.
+5. **Proxy**: Set `TRUST_PROXY` to the number of proxies in front of the API, otherwise all visitors share one rate limit.
+6. **Health Probe**: Configure container or load balancer health check to probe:
    ```http
    GET /api/health
    ```
    A healthy service returns HTTP 200 with `{ "status": "ok", "database": "connected" }`.
-5. **Process Manager**: Use a production process manager (e.g., PM2, Docker, or Kubernetes) to manage Node.js processes. Graceful shutdown (`SIGTERM`/`SIGINT`) is built-in.
-6. **Frontend Static Hosting**: Build the frontend (`npm run build`) and serve `client/dist` through a CDN or Nginx reverse proxy routing `/api` to the backend.
+7. **Process Manager**: Use a production process manager (e.g., PM2, Docker, or Kubernetes) to manage Node.js processes. Graceful shutdown (`SIGTERM`/`SIGINT`) is built-in.
+8. **Frontend Static Hosting**: Build the frontend (`npm run build`) and serve `client/dist` through a CDN or Nginx reverse proxy routing `/api` to the backend.
 
 ---
 

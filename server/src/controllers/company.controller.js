@@ -10,7 +10,10 @@ const createCompany = async (req, res, next) => {
 
     res.status(201).json({
       success: true,
-      message: "Company registration submitted for Super Admin review!",
+      message:
+        company.status === "ACTIVE"
+          ? "Company registered. You can start posting jobs."
+          : "Company registration submitted for Super Admin review!",
       data: {
         company,
       },

@@ -92,9 +92,9 @@ export default function JobSeekersPage() {
   const handleResetPassword = async (userRecord: UserRecord) => {
     try {
       await api.post(`/admin/users/${userRecord.id}/reset-password`);
-      toast.success(`Password reset link securely dispatched to ${userRecord.email}`);
+      toast.success(`Password reset link sent to ${userRecord.email}`);
     } catch (err: any) {
-      toast.error("Failed to trigger password recovery.");
+      toast.error(err.response?.data?.message || "Failed to send the password reset link.");
     }
   };
 

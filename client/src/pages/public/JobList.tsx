@@ -1,8 +1,10 @@
-import { useState, useMemo } from "react";
+import { useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import api from "../../services/api";
 import type { GetJobsResponse, Job } from "../../types/job";
+import JobFilterGroup from "../../components/public/JobFilterGroup";
+import { useJobFilters } from "../../hooks/usePublicData";
 import JobCard from "../../components/public/JobCard";
 import JobSearchField from "../../components/public/JobSearchField";
 import {
@@ -12,8 +14,6 @@ import {
   ChevronRight,
   Briefcase,
   AlertCircle,
-  ChevronDown,
-  ChevronUp,
 } from "lucide-react";
 
 export default function JobList() {
@@ -25,6 +25,7 @@ export default function JobList() {
   const employmentType = searchParams.get("employment_type") || "";
   const industry = searchParams.get("industry") || "";
   const company = searchParams.get("company") || "";
+  const categoryId = searchParams.get("category_id") || "";
   const minSalary = searchParams.get("salary_min") || "";
   const maxSalary = searchParams.get("salary_max") || "";
   const sortBy = searchParams.get("sort_by") || "created_at";
@@ -32,9 +33,8 @@ export default function JobList() {
   const page = parseInt(searchParams.get("page") || "1", 10) || 1;
   const limit = 10;
 
-  // Local UI expansion toggles
-  const [showMoreIndustries, setShowMoreIndustries] = useState(false);
-  const [showMoreCompanies, setShowMoreCompanies] = useState(false);
+  const { data: filters } = useJobFilters();
+  const categoryName = filters?.categories.find((option) => option.value === categoryId)?.label;
 
   // Build params object for API call
   const queryParams = useMemo(() => {
@@ -48,10 +48,13 @@ export default function JobList() {
     if (location.trim().toLowerCase() === "remote") p.is_remote = "true";
     else if (location) p.location = location;
     if (employmentType) p.employment_type = employmentType;
+    if (industry) p.industry = industry;
+    if (company) p.company = company;
+    if (categoryId) p.category_id = categoryId;
     if (minSalary) p.salary_min = minSalary;
     if (maxSalary) p.salary_max = maxSalary;
     return p;
-  }, [search, location, employmentType, minSalary, maxSalary, sortBy, sortOrder, page]);
+  }, [search, location, employmentType, industry, company, categoryId, minSalary, maxSalary, sortBy, sortOrder, page]);
 
   // Fetch jobs
   const { data, isLoading, isError, refetch } = useQuery({
@@ -83,40 +86,11 @@ export default function JobList() {
   };
 
   const hasActiveFilters = Boolean(
-    search || location || employmentType || industry || company || minSalary || maxSalary
+    search || location || employmentType || industry || company || categoryId || minSalary || maxSalary
   );
 
   const pagination = data?.pagination;
   const totalJobsCount = pagination?.total ?? (data?.jobs?.length ?? 0);
-
-  // Industry options
-  const industryList = [
-    "Technology / SaaS",
-    "Microfinance & Banking",
-    "Education & Training",
-    "Healthcare & Pharma",
-    "Sales & Marketing",
-    "Logistics & Supply Chain",
-    "HR & Staff Outsourcing",
-    "Hospitality & Tourism",
-    "Real Estate & Construction",
-    "Legal & Accounting",
-  ];
-
-  // Company options
-  const companyList = [
-    "MR Training and Jobs Center",
-    "Nectar Enterprise Hub",
-    "ICS International School",
-    "OXLEY WORLDBRIDGE",
-    "Angkor Social Innovation Park",
-    "TechGlobal Solutions",
-    "InnovateAI Southeast Asia",
-    "Nexus Enterprises",
-  ];
-
-  const displayedIndustries = showMoreIndustries ? industryList : industryList.slice(0, 4);
-  const displayedCompanies = showMoreCompanies ? companyList : companyList.slice(0, 4);
 
   return (
     <div className="public-container">
@@ -156,6 +130,7 @@ export default function JobList() {
                 { label: "Internship", value: "INTERNSHIP" },
                 { label: "Part-time", value: "PART_TIME" },
                 { label: "Contract", value: "CONTRACT" },
+                { label: "Freelance", value: "FREELANCE" },
               ].map((item) => (
                 <label key={item.value} className="filter-checkbox-item">
                   <input
@@ -170,34 +145,9 @@ export default function JobList() {
             </div>
           </div>
 
-          {/* 2. Industry Checkboxes */}
-          <div className="filter-section">
-            <div className="filter-section-title">Industry</div>
-            <div className="filter-checkbox-list">
-              {displayedIndustries.map((ind) => (
-                <label key={ind} className="filter-checkbox-item">
-                  <input
-                    type="checkbox"
-                    className="custom-checkbox"
-                    checked={industry === ind}
-                    onChange={(e) => updateFilter("industry", e.target.checked ? ind : "")}
-                  />
-                  <span>{ind}</span>
-                </label>
-              ))}
-            </div>
-            <button
-              type="button"
-              className="filter-show-more-btn"
-              onClick={() => setShowMoreIndustries(!showMoreIndustries)}
-            >
-              {showMoreIndustries ? (
-                <>Show less <ChevronUp size={14} /></>
-              ) : (
-                <>Show {industryList.length - 4} more <ChevronDown size={14} /></>
-              )}
-            </button>
-          </div>
+          <JobFilterGroup title="Category" options={filters?.categories ?? []} selected={categoryId} onChange={(value) => updateFilter("category_id", value)} />
+
+          <JobFilterGroup title="Industry" options={filters?.industries ?? []} selected={industry} onChange={(value) => updateFilter("industry", value)} />
 
           {/* 3. Salary Range Inputs & Slider */}
           <div className="filter-section">
@@ -214,7 +164,7 @@ export default function JobList() {
                   className="salary-number-input"
                   placeholder="0"
                   value={minSalary}
-                  onChange={(e) => updateFilter("salary_min", e.target.value)}
+                  onChange={(e) => updateFilter("salary_min", e.target.value.replace(/\D/g, ""))}
                 />
               </div>
               <span style={{ color: "var(--color-text-muted)" }}>to</span>
@@ -225,40 +175,13 @@ export default function JobList() {
                   className="salary-number-input"
                   placeholder="5000"
                   value={maxSalary}
-                  onChange={(e) => updateFilter("salary_max", e.target.value)}
+                  onChange={(e) => updateFilter("salary_max", e.target.value.replace(/\D/g, ""))}
                 />
               </div>
             </div>
           </div>
 
-          {/* 4. Company Filter */}
-          <div className="filter-section">
-            <div className="filter-section-title">Company</div>
-            <div className="filter-checkbox-list">
-              {displayedCompanies.map((c) => (
-                <label key={c} className="filter-checkbox-item">
-                  <input
-                    type="checkbox"
-                    className="custom-checkbox"
-                    checked={company === c}
-                    onChange={(e) => updateFilter("company", e.target.checked ? c : "")}
-                  />
-                  <span>{c}</span>
-                </label>
-              ))}
-            </div>
-            <button
-              type="button"
-              className="filter-show-more-btn"
-              onClick={() => setShowMoreCompanies(!showMoreCompanies)}
-            >
-              {showMoreCompanies ? (
-                <>Show less <ChevronUp size={14} /></>
-              ) : (
-                <>Show {companyList.length - 4} more <ChevronDown size={14} /></>
-              )}
-            </button>
-          </div>
+          <JobFilterGroup title="Company" options={filters?.companies ?? []} selected={company} onChange={(value) => updateFilter("company", value)} />
 
           {/* Clear All Filters Action */}
           <button
@@ -320,6 +243,24 @@ export default function JobList() {
                 <span className="filter-chip">
                   Type: {employmentType}
                   <X size={12} className="chip-remove-icon" onClick={() => updateFilter("employment_type", "")} />
+                </span>
+              )}
+              {categoryId && (
+                <span className="filter-chip">
+                  Category: {categoryName ?? "Selected"}
+                  <X size={12} className="chip-remove-icon" onClick={() => updateFilter("category_id", "")} />
+                </span>
+              )}
+              {industry && (
+                <span className="filter-chip">
+                  Industry: {industry}
+                  <X size={12} className="chip-remove-icon" onClick={() => updateFilter("industry", "")} />
+                </span>
+              )}
+              {company && (
+                <span className="filter-chip">
+                  Company: {company}
+                  <X size={12} className="chip-remove-icon" onClick={() => updateFilter("company", "")} />
                 </span>
               )}
               {minSalary && (

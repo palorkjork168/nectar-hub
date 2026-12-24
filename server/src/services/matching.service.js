@@ -4,7 +4,8 @@ const {
   UserSkill,
   Company,
 } = require("../models");
-const { PUBLIC_COMPANY_ATTRIBUTES, redactHiddenSalary } = require("../utils/jobVisibility");
+const settingsService = require("./settings.service");
+const { PUBLIC_COMPANY_ATTRIBUTES, openJobWhere, redactHiddenSalary } = require("../utils/jobVisibility");
 
 const normalizeSkill = (skill) => {
   return skill
@@ -51,12 +52,11 @@ const getRecommendedJobs = async (
       },
     });
 
+  const { jobAutoExpireDays } = await settingsService.getSettings();
+
   const jobs =
     await Job.findAll({
-      where: {
-        status: "PUBLISHED",
-        deleted_at: null,
-      },
+      where: openJobWhere(jobAutoExpireDays),
 
       include: [
         {

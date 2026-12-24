@@ -1,5 +1,6 @@
 const { Op } = require("sequelize");
 const { SavedJob, Job, Company } = require("../models");
+const settingsService = require("./settings.service");
 const { isPubliclyVisible, redactHiddenSalary } = require("../utils/jobVisibility");
 
 const saveJob = async (userId, jobId) => {
@@ -7,7 +8,9 @@ const saveJob = async (userId, jobId) => {
     include: [{ model: Company, attributes: ["id", "status"] }],
   });
 
-  if (!job || !isPubliclyVisible(job)) {
+  const { jobAutoExpireDays } = await settingsService.getSettings();
+
+  if (!job || !isPubliclyVisible(job, jobAutoExpireDays)) {
     const error = new Error("Job not found");
     error.statusCode = 404;
     throw error;

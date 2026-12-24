@@ -60,7 +60,7 @@ export default function EmployerDashboard() {
   const conversations = messagesQuery.data || [];
 
   const totalJobs = jobs.length;
-  const publishedJobs = jobs.filter((j) => j.status === "PUBLISHED").length;
+  const publishedJobs = jobs.filter((j) => j.status === "PUBLISHED" && !j.is_expired).length;
   const pausedJobs = jobs.filter((j) => j.status === "PAUSED").length;
 
   const allApplications = jobs.flatMap((j) => j.Applications || []);

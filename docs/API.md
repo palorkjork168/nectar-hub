@@ -122,6 +122,12 @@ Authentication uses JWT Bearer tokens passed via the `Authorization: Bearer <tok
 - **Query Params**: `search`, `type`, `location`, `page`, `limit`
 - **Response**: `200 OK` (Only `PUBLISHED` jobs returned publicly)
 
+### `GET /api/jobs/filters`
+- **Auth**: None (Public)
+- **Response**: `200 OK` with `industries`, `companies` and `categories` that have open jobs. Each option has `value`, `label` and `count`; pass the `value` to `GET /api/jobs` as `industry`, `company` or `category_id`.
+
+Jobs stop being public after their `application_deadline` day. Without a deadline they expire a number of days after publishing (`job_auto_expire_days` in the admin settings). Employers see `is_expired: true`; publishing the job again restarts the period.
+
 ### `GET /api/jobs/:id`
 - **Auth**: Optional
 - **Behavior**: Published jobs of approved companies are public. Any other job returns `404` unless the caller belongs to the company, is an admin, or has applied to it. Only public company fields are returned, and a hidden salary is `null` for everyone outside the company. `GET /api/jobs/:id/skills` follows the same rules.
@@ -182,6 +188,25 @@ Authentication uses JWT Bearer tokens passed via the `Authorization: Bearer <tok
 ### `POST /api/profile/skills`, `POST /api/profile/education`, `POST /api/profile/experience`
 - **Auth**: Authenticated (`JOB_SEEKER`)
 - **CRUD**: Full CRUD for candidate career assets
+
+---
+
+## Password Reset, Contact & Public Data
+
+### `POST /api/auth/forgot-password`
+- **Body**: `{ "email": "..." }`
+- **Response**: Always `200 OK`, whether or not the account exists. Emails a link that works once and expires in 1 hour.
+
+### `POST /api/auth/reset-password`
+- **Body**: `{ "token": "...", "password": "..." }`
+- **Response**: `200 OK`, and every existing session ends. `400` if the link is invalid, used or expired.
+
+### `POST /api/contact`
+- **Body**: `{ "name": "...", "email": "...", "subject": "...", "message": "..." }`
+- **Response**: `200 OK` when emailed to the support address, `502` when the email could not be sent.
+
+### `GET /api/settings/public` and `GET /api/categories`
+- **Auth**: None (Public)
 
 ---
 

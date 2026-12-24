@@ -9,6 +9,8 @@ class DevelopmentProvider extends EmailProvider {
 
   async send({ to, subject, text, html }) {
     console.log(`[Email Service - Dev Mode] Simulated delivery -> Recipient: "${to}" | Subject: "${subject}"`);
+    // Links such as password resets must never reach production logs
+    if (process.env.NODE_ENV !== "production") console.log(text);
     return {
       messageId: `dev-simulated-${Date.now()}`,
       accepted: [to],

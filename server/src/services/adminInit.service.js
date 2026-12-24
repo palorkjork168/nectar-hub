@@ -1,4 +1,5 @@
 const { Category, ModerationReport, PlatformSetting } = require("../models");
+const settingsService = require("./settings.service");
 
 const DEFAULT_CATEGORIES = [
   { name: "Software Development", slug: "software-development", icon: "Code", description: "Frontend, Backend, Fullstack, Mobile, and DevOps engineering" },
@@ -9,15 +10,6 @@ const DEFAULT_CATEGORIES = [
   { name: "Customer Support & Success", slug: "customer-success", icon: "Headphones", description: "Help desk, Support operations, and Customer relationship retention" },
   { name: "Human Resources & Talent", slug: "hr-talent", icon: "Users", description: "Talent acquisition, People operations, Compensation & benefits" },
   { name: "Product & Project Management", slug: "product-management", icon: "Layers", description: "Product discovery, Agile delivery, Scrum, and Roadmap execution" },
-];
-
-const DEFAULT_SETTINGS = [
-  { key: "platform_name", value: "Nectar Hub", description: "Global platform name" },
-  { key: "company_approval_required", value: "true", description: "Whether new company registrations require Super Admin review" },
-  { key: "job_auto_expire_days", value: "60", description: "Default vacancy listing expiration period in days" },
-  { key: "allow_public_registration", value: "true", description: "Allow public job seekers and employers to register" },
-  { key: "maintenance_mode", value: "false", description: "Platform maintenance status" },
-  { key: "support_email", value: "governance@nectar.local", description: "Primary platform trust and support email" },
 ];
 
 async function ensureAdminTables() {
@@ -32,13 +24,7 @@ async function ensureAdminTables() {
       await Category.bulkCreate(DEFAULT_CATEGORIES);
     }
 
-    // Seed default settings if empty
-    for (const s of DEFAULT_SETTINGS) {
-      const exists = await PlatformSetting.findByPk(s.key);
-      if (!exists) {
-        await PlatformSetting.create(s);
-      }
-    }
+    await settingsService.ensureDefaults();
   } catch (error) {
     console.error("Admin init warning (non-fatal):", error.message);
   }

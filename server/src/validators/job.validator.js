@@ -1,5 +1,11 @@
 const { z } = require("zod");
 
+const deadline = z
+  .string()
+  .refine((value) => !Number.isNaN(Date.parse(value)), "Invalid application deadline")
+  .nullable()
+  .optional();
+
 const createJobSchema = z.object({
   company_id: z.string().uuid("Invalid company ID"),
 
@@ -55,7 +61,7 @@ const createJobSchema = z.object({
 
   is_remote: z.boolean().optional(),
 
-  application_deadline: z.string().optional(),
+  application_deadline: deadline,
 
   workplace_type: z.enum(["ONSITE", "HYBRID", "REMOTE"]).optional(),
   salary_type: z.enum(["FIXED", "RANGE", "NEGOTIABLE"]).optional(),
@@ -123,11 +129,13 @@ const updateJobSchema = z.object({
   salary_min: z
     .number()
     .nonnegative()
+    .nullable()
     .optional(),
 
   salary_max: z
     .number()
     .nonnegative()
+    .nullable()
     .optional(),
 
   salary_currency: z
@@ -142,7 +150,7 @@ const updateJobSchema = z.object({
 
   is_remote: z.boolean().optional(),
 
-  application_deadline: z.string().optional(),
+  application_deadline: deadline,
 
   workplace_type: z.enum(["ONSITE", "HYBRID", "REMOTE"]).optional(),
   salary_type: z.enum(["FIXED", "RANGE", "NEGOTIABLE"]).optional(),
@@ -188,6 +196,8 @@ const getJobsQuerySchema = z.object({
     .optional(),
   is_remote: z.enum(["true", "false"]).optional(),
   industry: z.string().optional(),
+  company: z.string().optional(),
+  category_id: z.string().uuid("Invalid category").optional(),
   salary_min: z.string().regex(/^\d+$/).optional(),
   salary_max: z.string().regex(/^\d+$/).optional(),
   date_posted: z.enum(["today", "week", "month"]).optional(),

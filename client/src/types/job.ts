@@ -86,6 +86,8 @@ export interface Job {
   application_deadline?: string | null;
   status: JobStatus;
   deleted_at?: string | null;
+  /** Published, but past its deadline or expiry period */
+  is_expired?: boolean;
   created_at: string;
   updated_at: string;
   Company?: Company | null;

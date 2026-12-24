@@ -22,7 +22,6 @@ import {
   FileText,
   Link2,
   Share2,
-  Eye,
   DollarSign,
   Copy,
   Check,
@@ -277,8 +276,6 @@ export default function JobDetails() {
     );
   }
 
-  const viewCount = Math.abs(id ? id.split("").reduce((acc, char) => acc + char.charCodeAt(0), 129) : 129) % 400 + 45;
-
   const getInitials = (name?: string) => {
     if (!name) return "NH";
     const parts = name.trim().split(" ");
@@ -399,7 +396,7 @@ export default function JobDetails() {
               </div>
             </div>
 
-            {/* Meta Row: Location, Salary, Deadline, Views */}
+            {/* Meta Row: Location, Salary, Deadline */}
             <div className="job-details-meta-row">
               <div className="job-details-meta-item">
                 <MapPin size={16} style={{ color: "#64748b" }} />
@@ -414,11 +411,6 @@ export default function JobDetails() {
               <div className="job-details-meta-item">
                 <Clock size={16} style={{ color: "#64748b" }} />
                 <span>{jobData.application_deadline ? formatDisplayDate(jobData.application_deadline) : "No closing date"}</span>
-              </div>
-
-              <div className="job-details-meta-item">
-                <Eye size={16} style={{ color: "#64748b" }} />
-                <span>{viewCount} Views</span>
               </div>
             </div>
           </div>
@@ -530,6 +522,10 @@ export default function JobDetails() {
             {applySuccess ? (
               <div className="badge badge-success" style={{ width: "100%", justifyContent: "center", padding: "0.85rem", fontSize: "0.9375rem", marginBottom: "1rem" }}>
                 <CheckCircle2 size={18} /> Application Submitted
+              </div>
+            ) : jobData.status !== "PUBLISHED" || jobData.is_expired ? (
+              <div className="badge" style={{ width: "100%", justifyContent: "center", padding: "0.85rem", fontSize: "0.9375rem", marginBottom: "1rem" }}>
+                Not accepting applications
               </div>
             ) : (
               <button

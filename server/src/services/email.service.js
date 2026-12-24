@@ -53,6 +53,7 @@ class EmailService {
   async sendEmail({
     to,
     from,
+    replyTo,
     subject,
     html,
     text,
@@ -70,10 +71,16 @@ class EmailService {
       const result = await this.provider.send({
         to: to.trim().toLowerCase(),
         from,
+        replyTo,
         subject,
         html,
         text,
       });
+
+      if (result?.simulated && process.env.NODE_ENV === "production") {
+        console.error(`[EmailService] "${templateName}" was not sent: set EMAIL_PROVIDER=smtp and the SMTP_* values`);
+        return { success: false, error: "Email is not configured" };
+      }
 
       return {
         success: true,
@@ -134,6 +141,7 @@ class EmailService {
         html,
         text,
         templateName,
+        replyTo: options.replyTo,
         metadata: options.metadata || {},
         companyId: options.companyId || null,
         actorUserId: options.actorUserId || null,

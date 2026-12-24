@@ -3,6 +3,7 @@ const sequelize = require("../config/database");
 const { Company, CompanyUserRole, Job, User, Role } = require("../models");
 const authorizationService = require("./authorization.service");
 const auditService = require("./audit.service");
+const settingsService = require("./settings.service");
 
 const createCompany = async (userId, companyData, req) => {
   const existingCompany = await Company.findOne({
@@ -18,10 +19,15 @@ const createCompany = async (userId, companyData, req) => {
     throw error;
   }
 
+  // Someone turned down before is always reviewed, even when approval is automatic
+  const { companyApprovalRequired } = await settingsService.getSettings();
+  const wasRejected = (await Company.count({ where: { owner_id: userId, status: "REJECTED" } })) > 0;
+  const status = companyApprovalRequired || wasRejected ? "PENDING" : "ACTIVE";
+
   // The owner needs the EMPLOYER role to reach the employer portal, so both succeed or neither does
   const company = await sequelize.transaction(async (transaction) => {
     const created = await Company.create(
-      { ...companyData, owner_id: userId, status: "PENDING" },
+      { ...companyData, owner_id: userId, status },
       { transaction }
     );
     const employerRole = await Role.findOne({ where: { name: "EMPLOYER" }, transaction });
@@ -37,7 +43,7 @@ const createCompany = async (userId, companyData, req) => {
       action: "COMPANY_REGISTERED",
       entityType: "Company",
       entityId: company.id,
-      description: `New company "${company.name}" registered and placed in Super Admin review queue.`,
+      description: `New company "${company.name}" registered with status ${status}.`,
       metadata: { registrationNumber: company.business_registration_number },
       req,
     });
@@ -103,7 +109,8 @@ const updateCompany = async (companyId, user, companyData, req) => {
   let requiresReVerification = false;
 
   // Sensitive modifications by Company Admin trigger re-verification
-  if (!isAdmin && company.status === "ACTIVE") {
+  const { companyApprovalRequired } = await settingsService.getSettings();
+  if (!isAdmin && companyApprovalRequired && company.status === "ACTIVE") {
     const nameChanged = patch.name && patch.name.trim() !== company.name.trim();
     const regNumChanged =
       patch.business_registration_number &&

@@ -19,6 +19,8 @@ const router = express.Router();
 
 router.get("/", jobController.getJobs);
 
+router.get("/filters", jobController.getJobFilters);
+
 router.get(
   "/my",
   authenticate,

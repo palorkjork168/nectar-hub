@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import type { Job } from "../../types/job";
-import { MapPin, Clock, Building2, Eye, DollarSign, Bookmark, BookmarkCheck, ArrowRight } from "lucide-react";
+import { MapPin, Clock, Building2, DollarSign, Bookmark, BookmarkCheck, ArrowRight } from "lucide-react";
 import { useAuth } from "../../contexts/AuthContext";
 import { useToast } from "../../contexts/ToastContext";
 import api from "../../services/api";
@@ -128,9 +128,6 @@ export default function JobCard({ job, actionButton, variant = "default" }: JobC
       </article>
     );
   }
-  // Deterministic view counter based on job ID
-  const viewCount = Math.abs(job.id.split("").reduce((acc, char) => acc + char.charCodeAt(0), 120)) % 400 + 45;
-
   return (
     <div className="card job-card-reference">
       <Link to={`/jobs/${job.id}`} className="job-card-inner-link" style={{ textDecoration: "none", color: "inherit" }}>
@@ -185,11 +182,6 @@ export default function JobCard({ job, actionButton, variant = "default" }: JobC
         {/* Bottom Meta Bar & Action Buttons */}
         <div className="job-card-bottom-row">
           <div className="job-card-meta-list">
-            <span className="job-card-meta-item">
-              <Eye size={15} style={{ color: "#64748b" }} />
-              <span>{viewCount} Views</span>
-            </span>
-
             <span className="job-card-meta-item">
               <MapPin size={15} style={{ color: "#64748b" }} />
               <span>{job.location || "Phnom Penh"}</span>

@@ -1,10 +1,10 @@
 const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
-const rateLimit = require("express-rate-limit");
 const sequelize = require("./config/database");
 
 const authRoutes = require("./routes/auth.routes");
+const { authLimiter } = require("./middleware/rateLimit.middleware");
 const errorHandler = require("./middleware/error.middleware");
 const companyRoutes = require("./routes/company.routes");
 const jobRoutes = require("./routes/job.routes");
@@ -19,9 +19,14 @@ const messageRoutes = require("./routes/message.routes");
 const roleRoutes = require("./routes/role.routes");
 const notificationRoutes = require("./routes/notification.routes");
 const analyticsRoutes = require("./routes/analytics.routes");
+const publicRoutes = require("./routes/public.routes");
 const auditRoutes = require("./routes/audit.routes");
 
 const app = express();
+
+// Number of reverse proxies in front of the API. Without it, every visitor behind a proxy
+// shares one address and one rate limit.
+app.set("trust proxy", Number(process.env.TRUST_PROXY) || 0);
 
 // Security Headers via Helmet
 app.use(helmet({ contentSecurityPolicy: false }));
@@ -49,18 +54,6 @@ app.use(
 
 app.use(express.json());
 
-// Rate Limiter for Authentication endpoints
-const authLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 100, // Max 100 attempts per window
-  message: {
-    success: false,
-    message: "Too many authentication requests from this IP, please try again later.",
-  },
-  standardHeaders: true,
-  legacyHeaders: false,
-});
-
 // Lightweight Health Check Endpoint with DB probe
 app.get("/api/health", async (req, res) => {
   try {
@@ -85,9 +78,13 @@ app.get("/api/health", async (req, res) => {
 // Apply rate limiter to auth endpoints
 app.use("/api/auth/login", authLimiter);
 app.use("/api/auth/register", authLimiter);
+app.use("/api/auth/reset-password", authLimiter);
 
 // Authentication routes
 app.use("/api/auth", authRoutes);
+
+// Public settings, categories and contact form
+app.use("/api", publicRoutes);
 
 // Companies
 app.use("/api/companies", companyRoutes);

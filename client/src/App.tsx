@@ -63,6 +63,9 @@ const Interviews = lazy(() => import("./pages/employer/Interviews"));
 const MessagesPage = lazy(() => import("./pages/employer/MessagesPage"));
 const AccountSettings = lazy(() => import("./pages/employer/AccountSettings"));
 
+const ForgotPassword = lazy(() => import("./pages/auth/ForgotPassword"));
+const ResetPassword = lazy(() => import("./pages/auth/ResetPassword"));
+
 // Lazy-loaded Notifications
 const Notifications = lazy(() => import("./pages/notifications/Notifications"));
 
@@ -93,6 +96,8 @@ function App() {
                 {/* Authentication Pages */}
                 <Route path="/login" element={<Login />} />
                 <Route path="/register" element={<Register />} />
+                <Route path="/forgot-password" element={<ForgotPassword />} />
+                <Route path="/reset-password" element={<ResetPassword />} />
 
                 {/* Protected Super Admin V1 Portal Routes */}
                 <Route element={<ProtectedRoute requireAdmin={true} />}>

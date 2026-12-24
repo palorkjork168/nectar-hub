@@ -102,12 +102,12 @@ export default function CompanyProfile() {
       const res = await api.post("/companies", payload);
       return res.data;
     },
-    onSuccess: async () => {
+    onSuccess: async (data) => {
       // The server has just made this account an employer
       await refreshUser();
       queryClient.invalidateQueries({ queryKey: ["currentEmployerCompany"] });
       queryClient.invalidateQueries({ queryKey: ["myCompanies"] });
-      toast.success("Company registered. Submitted for verification.");
+      toast.success(data.message);
       resetForm();
     },
     onError: (err: any) => {

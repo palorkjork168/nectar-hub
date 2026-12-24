@@ -23,6 +23,8 @@ import {
   DollarSign,
   ListChecks,
 } from "lucide-react";
+import { useCategories } from "../../hooks/usePublicData";
+import { getApiError } from "../../utils/apiError";
 import BackButton from "../../components/common/BackButton";
 
 export default function EditJob() {
@@ -35,6 +37,8 @@ export default function EditJob() {
   // Basic Info
   const [title, setTitle] = useState("");
   const [department, setDepartment] = useState("");
+  const [categoryId, setCategoryId] = useState("");
+  const { data: categories = [] } = useCategories();
   const [vacancyCount, setVacancyCount] = useState<number>(1);
   const [workplaceType, setWorkplaceType] = useState<WorkplaceType>("ONSITE");
   const [employmentType, setEmploymentType] = useState<EmploymentType>("FULL_TIME");
@@ -81,6 +85,7 @@ export default function EditJob() {
     if (job) {
       setTitle(job.title || "");
       setDepartment(job.department || "");
+      setCategoryId(job.category_id || "");
       setVacancyCount(job.vacancy_count || 1);
       setWorkplaceType(job.workplace_type || (job.is_remote ? "REMOTE" : "ONSITE"));
       setEmploymentType(job.employment_type || "FULL_TIME");
@@ -126,7 +131,7 @@ export default function EditJob() {
       setTimeout(() => setSuccessMessage(""), 3500);
     },
     onError: (err: any) => {
-      setFormError(err.response?.data?.message || "Failed to update job posting");
+      setFormError(getApiError(err, "Failed to update job posting"));
     },
   });
 
@@ -157,6 +162,7 @@ export default function EditJob() {
     const payload: any = {
       title: title.trim(),
       department: department.trim() || undefined,
+      category_id: categoryId || null,
       vacancy_count: vacancyCount > 0 ? vacancyCount : 1,
       workplace_type: workplaceType,
       is_remote: workplaceType === "REMOTE",
@@ -168,12 +174,12 @@ export default function EditJob() {
       responsibilities: responsibilities.trim() || undefined,
       benefits: benefitsArray,
       salary_type: salaryType,
-      salary_min: salaryType === "RANGE" && salaryMin ? parseFloat(salaryMin) : salaryType === "FIXED" && salaryMin ? parseFloat(salaryMin) : undefined,
-      salary_max: salaryType === "RANGE" && salaryMax ? parseFloat(salaryMax) : salaryType === "FIXED" && salaryMin ? parseFloat(salaryMin) : undefined,
+      salary_min: salaryType === "RANGE" && salaryMin ? parseFloat(salaryMin) : salaryType === "FIXED" && salaryMin ? parseFloat(salaryMin) : null,
+      salary_max: salaryType === "RANGE" && salaryMax ? parseFloat(salaryMax) : salaryType === "FIXED" && salaryMin ? parseFloat(salaryMin) : null,
       salary_currency: salaryCurrency,
       pay_period: payPeriod,
       is_salary_visible: isSalaryVisible,
-      application_deadline: applicationDeadline ? new Date(applicationDeadline).toISOString() : undefined,
+      application_deadline: applicationDeadline ? new Date(applicationDeadline).toISOString() : null,
       application_requirements: {
         require_cv: requireCv,
         require_cover_letter: requireCoverLetter,
@@ -334,6 +340,24 @@ export default function EditJob() {
                   placeholder="e.g. Product Engineering"
                   style={{ width: "100%", height: "40px" }}
                 />
+              </div>
+
+              <div>
+                <label htmlFor="category" style={{ display: "block", fontSize: "0.8125rem", fontWeight: 700, marginBottom: "0.375rem" }}>
+                  Category
+                </label>
+                <select
+                  id="category"
+                  className="input"
+                  value={categoryId}
+                  onChange={(e) => setCategoryId(e.target.value)}
+                  style={{ width: "100%", height: "40px" }}
+                >
+                  <option value="">No category</option>
+                  {categories.map((category) => (
+                    <option key={category.id} value={category.id}>{category.name}</option>
+                  ))}
+                </select>
               </div>
 
               <div>
