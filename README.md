@@ -174,6 +174,27 @@ npm run dev
 
 ## 🧪 Testing & Verification
 
+### Local sample data
+
+After starting the development backend once to create its tables and default roles, run:
+
+```bash
+cd server
+npm run db:seed:demo
+```
+
+This adds fictional Cambodian businesses and connected recruitment and HR records: about 10 per business table, plus 21 users for separate employer, employee/job seeker, and administrator accounts. Existing records and passwords are preserved, and rerunning the script does not duplicate its sample records. Roles, permissions, and platform settings keep their application defaults. The script requires a local database and `NODE_ENV=development`.
+
+Demo accounts all start with password `NectarDemo!2026` (or set `SEED_DEMO_PASSWORD` before the first seed):
+
+| Portal | Email |
+| --- | --- |
+| Administrator | `sothea.nhem@nectar.example` |
+| Employer | `sokha.chan@nectar.example` |
+| Employee / Job seeker | `dara.sok@nectar.example` |
+
+All sample email addresses use reserved example domains. No emails are sent by this script. Uploaded CVs, avatars, and registration documents are left empty instead of linking to nonexistent files.
+
 ### Backend regression tests
 
 Use a disposable PostgreSQL database and a locally running backend configured against it. The suites create and modify test records. Many legacy suites expect the backend on port `5000`, so set `PORT=5000` on the test backend for those runs. The regular development setup uses `5001`.

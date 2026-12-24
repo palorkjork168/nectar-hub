@@ -12,9 +12,10 @@ interface JobCardProps {
   job: Job;
   matchPercentage?: number;
   actionButton?: React.ReactNode;
+  variant?: "default" | "compact";
 }
 
-export default function JobCard({ job, actionButton }: JobCardProps) {
+export default function JobCard({ job, actionButton, variant = "default" }: JobCardProps) {
   const { user } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();
@@ -97,6 +98,36 @@ export default function JobCard({ job, actionButton }: JobCardProps) {
   };
 
   const salaryDisplay = formatSalary();
+  if (variant === "compact") {
+    const showSalary = job.is_salary_visible !== false && job.salary_type !== "NEGOTIABLE";
+    const currency = job.salary_currency || "USD";
+    const amount = (value: number) => `${currency} ${Number(value).toLocaleString(undefined, { maximumFractionDigits: 0 })}`;
+    const salary = !showSalary || (job.salary_min == null && job.salary_max == null)
+      ? "Salary negotiable"
+      : job.salary_min != null && job.salary_max != null
+        ? `${amount(job.salary_min)} – ${Number(job.salary_max).toLocaleString()}`
+        : job.salary_min != null ? `From ${amount(job.salary_min)}` : `Up to ${amount(job.salary_max!)}`;
+    return (
+      <article className="discovery-job-card">
+        <Link to={`/jobs/${job.id}`} className="discovery-job-link">
+          <div className="discovery-job-visual">
+            <span className="discovery-job-type">{formatEmploymentType(job.employment_type)}</span>
+            <div className="discovery-company-mark">
+              {job.Company?.logo_url ? <img src={job.Company.logo_url} alt="" onError={event => { event.currentTarget.src = letterMark; event.currentTarget.onerror = null; }} /> : <span>{getInitials(company)}</span>}
+            </div>
+            <span className="discovery-job-visual-label">{job.Company?.industry || "Career opportunity"}</span>
+            <ArrowRight size={18} className="discovery-job-arrow" aria-hidden="true" />
+          </div>
+          <div className="discovery-job-details">
+            <p className="discovery-job-company">{company || "Company"}</p>
+            <h3>{title}</h3>
+            <p className="discovery-job-location"><MapPin size={13} aria-hidden="true" />{job.location || "Location not specified"}</p>
+            <div className="discovery-job-salary"><span>{salary}</span>{showSalary && (job.salary_min != null || job.salary_max != null) && <small>/ {job.pay_period === "HOURLY" ? "hour" : job.pay_period === "YEARLY" ? "year" : "month"}</small>}</div>
+          </div>
+        </Link>
+      </article>
+    );
+  }
   // Deterministic view counter based on job ID
   const viewCount = Math.abs(job.id.split("").reduce((acc, char) => acc + char.charCodeAt(0), 120)) % 400 + 45;
 
