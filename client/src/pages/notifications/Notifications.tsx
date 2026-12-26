@@ -62,12 +62,12 @@ export default function Notifications() {
               margin: "0 0 0.375rem 0",
             }}
           >
-            <Bell size={26} style={{ color: "var(--color-primary-text, #2563eb)" }} />
+            <Bell size={26} style={{ color: "var(--color-primary-text, #b4481c)" }} />
             <span>Notification Center</span>
           </h1>
           <p
             className="page-subtitle"
-            style={{ margin: 0, color: "var(--color-text-secondary, #64748b)", fontSize: "0.9375rem" }}
+            style={{ margin: 0, color: "var(--color-text-secondary, #6f6861)", fontSize: "0.9375rem" }}
           >
             Stay updated with your applications and interviews.
           </p>
@@ -97,7 +97,7 @@ export default function Notifications() {
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
-          borderBottom: "1px solid var(--color-border, #e2e8f0)",
+          borderBottom: "1px solid var(--color-border, #e9e4df)",
           marginBottom: "1.5rem",
           gap: "0.5rem",
         }}
@@ -110,10 +110,10 @@ export default function Notifications() {
               padding: "0.625rem 1rem",
               fontSize: "0.875rem",
               fontWeight: activeFilter === "ALL" ? 700 : 500,
-              color: activeFilter === "ALL" ? "var(--color-primary, #2563eb)" : "var(--color-text-secondary, #64748b)",
+              color: activeFilter === "ALL" ? "var(--brand-deep)" : "var(--color-text-secondary, #6f6861)",
               border: "none",
               background: "none",
-              borderBottom: activeFilter === "ALL" ? "2px solid var(--color-primary, #2563eb)" : "2px solid transparent",
+              borderBottom: activeFilter === "ALL" ? "2px solid var(--color-primary, #b4481c)" : "2px solid transparent",
               cursor: "pointer",
               transition: "all 0.15s ease",
             }}
@@ -127,10 +127,10 @@ export default function Notifications() {
               padding: "0.625rem 1rem",
               fontSize: "0.875rem",
               fontWeight: activeFilter === "UNREAD" ? 700 : 500,
-              color: activeFilter === "UNREAD" ? "var(--color-primary, #2563eb)" : "var(--color-text-secondary, #64748b)",
+              color: activeFilter === "UNREAD" ? "var(--brand-deep)" : "var(--color-text-secondary, #6f6861)",
               border: "none",
               background: "none",
-              borderBottom: activeFilter === "UNREAD" ? "2px solid var(--color-primary, #2563eb)" : "2px solid transparent",
+              borderBottom: activeFilter === "UNREAD" ? "2px solid var(--color-primary, #b4481c)" : "2px solid transparent",
               cursor: "pointer",
               transition: "all 0.15s ease",
             }}
@@ -140,7 +140,7 @@ export default function Notifications() {
         </div>
 
         {isFetching && (
-          <div style={{ display: "flex", alignItems: "center", gap: "0.375rem", color: "var(--color-text-secondary, #64748b)", fontSize: "0.75rem" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "0.375rem", color: "var(--color-text-secondary, #6f6861)", fontSize: "0.75rem" }}>
             <Loader2 size={14} className="animate-spin" />
             <span>Updating...</span>
           </div>
@@ -152,14 +152,14 @@ export default function Notifications() {
         style={{
           backgroundColor: "var(--color-surface, #ffffff)",
           borderRadius: "var(--radius-xl, 1rem)",
-          border: "1px solid var(--color-border, #e2e8f0)",
+          border: "1px solid var(--color-border, #e9e4df)",
           boxShadow: "0 1px 3px rgba(0, 0, 0, 0.05)",
           overflow: "hidden",
         }}
       >
         {isLoading ? (
-          <div style={{ padding: "4rem 2rem", textAlign: "center", color: "var(--color-text-secondary, #64748b)" }}>
-            <Loader2 size={32} className="animate-spin" style={{ margin: "0 auto 1rem auto", color: "var(--color-primary-text, #2563eb)" }} />
+          <div style={{ padding: "4rem 2rem", textAlign: "center", color: "var(--color-text-secondary, #6f6861)" }}>
+            <Loader2 size={32} className="animate-spin" style={{ margin: "0 auto 1rem auto", color: "var(--color-primary-text, #b4481c)" }} />
             <p style={{ margin: 0, fontSize: "0.9375rem" }}>Loading notification feed...</p>
           </div>
         ) : notifications.length === 0 ? (
@@ -178,11 +178,11 @@ export default function Notifications() {
                 width: "56px",
                 height: "56px",
                 borderRadius: "50%",
-                backgroundColor: "var(--color-surface-muted, #f1f5f9)",
+                backgroundColor: "var(--color-surface-muted, #f5f2ef)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                color: "var(--color-text-secondary, #64748b)",
+                color: "var(--color-text-secondary, #6f6861)",
                 marginBottom: "1rem",
               }}
             >
@@ -193,7 +193,7 @@ export default function Notifications() {
                 margin: "0 0 0.5rem 0",
                 fontSize: "1.125rem",
                 fontWeight: 700,
-                color: "var(--color-text, #0f172a)",
+                color: "var(--color-text, #171412)",
               }}
             >
               {activeFilter === "UNREAD" ? "No unread notifications" : "You're all caught up"}
@@ -202,7 +202,7 @@ export default function Notifications() {
               style={{
                 margin: 0,
                 fontSize: "0.875rem",
-                color: "var(--color-text-secondary, #64748b)",
+                color: "var(--color-text-secondary, #6f6861)",
                 maxWidth: "380px",
                 lineHeight: 1.5,
               }}
@@ -236,7 +236,7 @@ export default function Notifications() {
             padding: "0 0.5rem",
           }}
         >
-          <span style={{ fontSize: "0.875rem", color: "var(--color-text-secondary, #64748b)" }}>
+          <span style={{ fontSize: "0.875rem", color: "var(--color-text-secondary, #6f6861)" }}>
             Showing page {pagination.page} of {pagination.totalPages} ({pagination.total} items)
           </span>
 

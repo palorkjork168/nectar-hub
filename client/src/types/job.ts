@@ -78,6 +78,7 @@ export interface Job {
   benefits?: string[];
   application_requirements?: ApplicationRequirementsConfig;
   category_id?: string | null;
+  category?: { id: string; name: string } | null;
   salary_min?: number | null;
   salary_max?: number | null;
   salary_currency?: string | null;

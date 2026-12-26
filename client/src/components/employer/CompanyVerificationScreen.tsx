@@ -75,7 +75,7 @@ export default function CompanyVerificationScreen({ company }: CompanyVerificati
             width: "64px",
             height: "64px",
             borderRadius: "16px",
-            background: "rgba(255, 225, 124, 0.2)",
+            background: "rgba(245, 134, 81, 0.2)",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -112,7 +112,7 @@ export default function CompanyVerificationScreen({ company }: CompanyVerificati
       {/* Status Hero Card */}
       <div
         style={{
-          border: `1px solid ${isRejected ? "rgba(239, 68, 68, 0.3)" : isSuspended ? "rgba(245, 158, 11, 0.3)" : "rgba(255, 225, 124, 0.4)"}`,
+          border: `1px solid ${isRejected ? "rgba(239, 68, 68, 0.3)" : isSuspended ? "rgba(245, 158, 11, 0.3)" : "rgba(245, 134, 81, 0.4)"}`,
           borderRadius: "16px",
           background: "var(--color-surface)",
           padding: "2rem",
@@ -134,7 +134,7 @@ export default function CompanyVerificationScreen({ company }: CompanyVerificati
                 ? "rgba(239, 68, 68, 0.12)"
                 : isSuspended
                 ? "rgba(245, 158, 11, 0.12)"
-                : "rgba(255, 225, 124, 0.25)",
+                : "rgba(245, 134, 81, 0.25)",
               color: isRejected ? "#ef4444" : isSuspended ? "#f59e0b" : "#b45309",
             }}
           >
@@ -160,7 +160,7 @@ export default function CompanyVerificationScreen({ company }: CompanyVerificati
                     ? "rgba(239, 68, 68, 0.15)"
                     : isSuspended
                     ? "rgba(245, 158, 11, 0.15)"
-                    : "rgba(255, 225, 124, 0.35)",
+                    : "rgba(245, 134, 81, 0.35)",
                   color: isRejected ? "#dc2626" : isSuspended ? "#d97706" : "#92400e",
                 }}
               >

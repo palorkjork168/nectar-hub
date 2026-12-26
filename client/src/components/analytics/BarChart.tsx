@@ -23,7 +23,7 @@ export function BarChart({
         style={{
           background: "var(--color-surface, #ffffff)",
           borderRadius: "12px",
-          border: "1px solid var(--color-border, #e2e8f0)",
+          border: "1px solid var(--color-border, #e9e4df)",
           padding: "1.25rem",
           display: "flex",
           flexDirection: "column",
@@ -58,7 +58,7 @@ export function BarChart({
       style={{
         background: "var(--color-surface, #ffffff)",
         borderRadius: "12px",
-        border: "1px solid var(--color-border, #e2e8f0)",
+        border: "1px solid var(--color-border, #e9e4df)",
         padding: "1.25rem",
         display: "flex",
         flexDirection: "column",
@@ -91,7 +91,7 @@ export function BarChart({
                 style={{
                   height: "7px",
                   borderRadius: "4px",
-                  background: "var(--color-surface-muted, #f1f5f9)",
+                  background: "var(--color-surface-muted, #f5f2ef)",
                   overflow: "hidden",
                 }}
               >

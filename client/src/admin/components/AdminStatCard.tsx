@@ -25,7 +25,7 @@ export default function AdminStatCard({
   const getAccentColor = () => {
     switch (accent) {
       case "info":
-        return "var(--nectar-sky, #0284c7)";
+        return "var(--nectar-sky, #b4481c)";
       case "success":
         return "var(--nectar-success, #10b981)";
       case "warning":
@@ -33,10 +33,10 @@ export default function AdminStatCard({
       case "danger":
         return "var(--nectar-danger, #ef4444)";
       case "indigo":
-        return "var(--nectar-indigo, #4f46e5)";
+        return "var(--nectar-indigo, #8f3714)";
       case "primary":
       default:
-        return "var(--nectar-brand, #ffe17c)";
+        return "var(--nectar-brand, #f58651)";
     }
   };
 

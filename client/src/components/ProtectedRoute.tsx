@@ -31,7 +31,7 @@ export default function ProtectedRoute({
           <h2 style={{ fontSize: "1.25rem", fontWeight: 700, margin: "0 0 0.5rem 0", color: "var(--color-danger, #ef4444)" }}>
             Access Restricted
           </h2>
-          <p style={{ fontSize: "0.875rem", color: "var(--color-text-secondary, #475569)", margin: "0 0 1.25rem 0" }}>
+          <p style={{ fontSize: "0.875rem", color: "var(--color-text-secondary, #575049)", margin: "0 0 1.25rem 0" }}>
             You do not have administrative permissions to view this section.
           </p>
           <a href="/" className="btn btn-secondary">

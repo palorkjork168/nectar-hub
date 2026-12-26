@@ -28,7 +28,7 @@ export function TrendChart({
         style={{
           background: "var(--color-surface, #ffffff)",
           borderRadius: "12px",
-          border: "1px solid var(--color-border, #e2e8f0)",
+          border: "1px solid var(--color-border, #e9e4df)",
           padding: "1.25rem",
           display: "flex",
           flexDirection: "column",
@@ -87,7 +87,7 @@ export function TrendChart({
       style={{
         background: "var(--color-surface, #ffffff)",
         borderRadius: "12px",
-        border: "1px solid var(--color-border, #e2e8f0)",
+        border: "1px solid var(--color-border, #e9e4df)",
         padding: "1.25rem",
         display: "flex",
         flexDirection: "column",
@@ -122,7 +122,7 @@ export function TrendChart({
             y1={paddingY}
             x2={svgWidth - paddingX}
             y2={paddingY}
-            stroke="var(--color-border-subtle, #f1f5f9)"
+            stroke="var(--color-border-subtle, #f5f2ef)"
             strokeWidth="1"
             strokeDasharray="3 3"
           />
@@ -131,7 +131,7 @@ export function TrendChart({
             y1={paddingY + chartHeight / 2}
             x2={svgWidth - paddingX}
             y2={paddingY + chartHeight / 2}
-            stroke="var(--color-border-subtle, #f1f5f9)"
+            stroke="var(--color-border-subtle, #f5f2ef)"
             strokeWidth="1"
             strokeDasharray="3 3"
           />
@@ -140,7 +140,7 @@ export function TrendChart({
             y1={paddingY + chartHeight}
             x2={svgWidth - paddingX}
             y2={paddingY + chartHeight}
-            stroke="var(--color-border-subtle, #f1f5f9)"
+            stroke="var(--color-border-subtle, #f5f2ef)"
             strokeWidth="1"
           />
 
@@ -175,7 +175,7 @@ export function TrendChart({
               left: `${(hoveredPoint.x / svgWidth) * 100}%`,
               top: `${(hoveredPoint.y / svgHeight) * 100}%`,
               transform: "translate(-50%, -120%)",
-              background: "#0f172a",
+              background: "#171412",
               color: "#ffffff",
               padding: "0.25rem 0.6rem",
               borderRadius: "6px",
@@ -187,7 +187,7 @@ export function TrendChart({
             }}
           >
             <div>{hoveredPoint.point.count.toLocaleString()}</div>
-            <div style={{ fontSize: "0.6875rem", color: "#94a3b8" }}>{hoveredPoint.point.date}</div>
+            <div style={{ fontSize: "0.6875rem", color: "#a39b93" }}>{hoveredPoint.point.date}</div>
           </div>
         )}
       </div>

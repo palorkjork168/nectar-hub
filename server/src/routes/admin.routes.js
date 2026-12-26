@@ -3,6 +3,9 @@ const router = express.Router();
 const adminController = require("../controllers/admin.controller");
 const authenticate = require("../middleware/auth.middleware");
 const authorize = require("../middleware/authorize.middleware");
+const validate = require("../middleware/validate.middleware");
+const feedbackController = require("../controllers/feedback.controller");
+const { feedbackReviewSchema } = require("../validators/feedback.validator");
 
 // Protect all admin routes — Super Admin role strictly enforced
 router.use(authenticate);
@@ -34,6 +37,10 @@ router.put("/categories/:id", adminController.updateCategory);
 // Phase 7: Reports and Moderation Center
 router.get("/reports", adminController.getReports);
 router.patch("/reports/:id", adminController.updateReport);
+
+// Homepage feedback approval
+router.get("/feedback", feedbackController.getForReview);
+router.patch("/feedback/:id", validate(feedbackReviewSchema), feedbackController.review);
 
 // Phase 8: Platform Audit Logs
 router.get("/audit-logs", adminController.getAllAuditLogs);

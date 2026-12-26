@@ -17,7 +17,7 @@ This rule defines mandatory technical, architectural, product, and safety standa
 ## 2. Design System & Brand Identity
 
 - **Brand Tokens & Assets**: Adhere strictly to existing Nectar Hub brand assets and tokens:
-  - Official colors: Primary amber/honey (`#ffe17c`, `rgb(255, 225, 124)`), surface backgrounds, and neutral borders.
+  - Official colors: Taken from the logo: coral `#f58651` (primary), honey `#ffe07c`, deep coral `#b4481c` for text on white, surface backgrounds, and neutral borders.
   - Typography: `Onest`, `Bricolage Grotesque`, and `Space Mono`.
   - Component assets: Always reuse `<NectarLogo />` (`client/src/components/brand/NectarLogo.tsx`) and verified SVG/PNG assets. Do not fabricate or import unofficial logos.
 - **Theme Architecture**: Respect the existing dual light/dark theme system (`data-theme="light"` / `data-theme="dark"`). Always use CSS variables (`var(--color-bg-primary)`, `var(--color-surface)`, `var(--color-text-primary)`, `var(--color-border)`). Never hardcode static hex values that break in opposing themes.

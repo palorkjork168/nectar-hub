@@ -1,11 +1,12 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 
-export const DEFAULT_PAGE_TITLE = "Nectar Hub — Good work. Great possibilities.";
+export const DEFAULT_PAGE_TITLE = "Nectar Hub — Find the job. Find the person.";
 
 const ROUTE_TITLE_MAP: Record<string, string> = {
-  "/": "Nectar Hub — Good work. Great possibilities.",
+  "/": "Nectar Hub — Find the job. Find the person.",
   "/jobs": "Nectar Hub | Jobs",
+  "/feedback": "Nectar Hub | Share Feedback",
   "/login": "Nectar Hub | Sign In",
   "/register": "Nectar Hub | Join Nectar Hub",
   "/forgot-password": "Nectar Hub | Forgot Password",
@@ -15,6 +16,7 @@ const ROUTE_TITLE_MAP: Record<string, string> = {
   // Admin Routes
   "/admin/dashboard": "Nectar Hub | Admin Portal",
   "/admin/analytics": "Nectar Hub | Platform Analytics",
+  "/admin/feedback": "Nectar Hub | Feedback",
   "/admin/roles": "Nectar Hub | Roles & Permissions",
 
   // Job Seeker Routes

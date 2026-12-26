@@ -48,11 +48,11 @@ export default function Pagination({
         alignItems: "center",
         justifyContent: "space-between",
         padding: "0.85rem 1rem",
-        borderTop: "1px solid var(--color-border-subtle, #f1f5f9)",
+        borderTop: "1px solid var(--color-border-subtle, #f5f2ef)",
         gap: "1rem",
         flexWrap: "wrap",
         fontSize: "0.8125rem",
-        color: "var(--color-text-muted, #64748b)",
+        color: "var(--color-text-muted, #6f6861)",
       }}
     >
       {/* Range text */}

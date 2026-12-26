@@ -83,8 +83,8 @@ function EmployerLayoutContent() {
                   alignItems: "center",
                   gap: "0.375rem",
                   fontWeight: 700,
-                  backgroundColor: "var(--color-primary, #ffe17c)",
-                  color: "#111827",
+                  backgroundColor: "var(--color-primary, #f58651)",
+                  color: "#171412",
                 }}
               >
                 <PlusCircle size={15} />

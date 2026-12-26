@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import api from "../../services/api";
 import type { GetJobsResponse, Job } from "../../types/job";
+import { retryWhileFailing } from "../../utils/lastCopy";
 import JobFilterGroup from "../../components/public/JobFilterGroup";
 import { useJobFilters } from "../../hooks/usePublicData";
 import JobCard from "../../components/public/JobCard";
@@ -58,7 +59,8 @@ export default function JobList() {
   }, [search, location, employmentType, industry, company, categoryId, minSalary, maxSalary, sortBy, sortOrder, page]);
 
   // Fetch jobs
-  const { data, isLoading, isError, refetch } = useQuery({
+  const { data, isLoading: isFetchingFirst, errorUpdateCount, refetch } = useQuery({
+    refetchInterval: retryWhileFailing,
     queryKey: ["jobs", queryParams],
     queryFn: async () => {
       const response = await api.get<GetJobsResponse>("/jobs", {
@@ -67,6 +69,9 @@ export default function JobList() {
       return response.data.data;
     },
   });
+  // Stays true during the automatic retries, so the page doesn't flicker
+  const isFailing = !data && errorUpdateCount > 0;
+  const isLoading = isFetchingFirst && !isFailing;
 
   const updateFilter = (key: string, value: string) => {
     const newParams = new URLSearchParams(searchParams);
@@ -296,12 +301,12 @@ export default function JobList() {
                 <div key={i} className="card skeleton" style={{ height: "180px", borderRadius: "1rem" }} />
               ))}
             </div>
-          ) : isError ? (
+          ) : isFailing ? (
             <div className="card" style={{ padding: "3rem", textAlign: "center" }}>
               <AlertCircle size={36} style={{ color: "#ef4444", margin: "0 auto 1rem" }} />
-              <h3 style={{ margin: "0 0 0.5rem" }}>Failed to load jobs</h3>
+              <h3 style={{ margin: "0 0 0.5rem" }}>We can't load the jobs right now</h3>
               <p style={{ color: "var(--color-text-muted)", marginBottom: "1.5rem" }}>
-                An error occurred while fetching job listings from the server.
+                We keep trying, and they'll appear here by themselves once the connection is back.
               </p>
               <button onClick={() => refetch()} className="btn btn-secondary">
                 Try Again

@@ -144,9 +144,9 @@ export default function Applicants() {
       case "OFFERED":
         return <span style={{ padding: "0.2rem 0.6rem", borderRadius: "999px", background: "rgba(16, 185, 129, 0.12)", color: "#10b981", fontWeight: 700, fontSize: "0.75rem" }}>Offered</span>;
       case "INTERVIEW":
-        return <span style={{ padding: "0.2rem 0.6rem", borderRadius: "999px", background: "rgba(37, 99, 235, 0.12)", color: "#2563eb", fontWeight: 700, fontSize: "0.75rem" }}>Interview</span>;
+        return <span style={{ padding: "0.2rem 0.6rem", borderRadius: "999px", background: "rgba(180, 72, 28, 0.12)", color: "#b4481c", fontWeight: 700, fontSize: "0.75rem" }}>Interview</span>;
       case "SHORTLISTED":
-        return <span style={{ padding: "0.2rem 0.6rem", borderRadius: "999px", background: "rgba(124, 58, 237, 0.12)", color: "#7c3aed", fontWeight: 700, fontSize: "0.75rem" }}>Shortlisted</span>;
+        return <span style={{ padding: "0.2rem 0.6rem", borderRadius: "999px", background: "rgba(58, 52, 47, 0.12)", color: "#3a342f", fontWeight: 700, fontSize: "0.75rem" }}>Shortlisted</span>;
       case "REVIEWING":
         return <span style={{ padding: "0.2rem 0.6rem", borderRadius: "999px", background: "rgba(245, 158, 11, 0.12)", color: "#d97706", fontWeight: 700, fontSize: "0.75rem" }}>Reviewing</span>;
       case "REJECTED":
@@ -157,10 +157,10 @@ export default function Applicants() {
   };
 
   const kanbanColumns: Array<{ id: ApplicationStatus; title: string; color: string }> = [
-    { id: "APPLIED", title: "Applied / New", color: "#6b7280" },
+    { id: "APPLIED", title: "Applied / New", color: "#6f6861" },
     { id: "REVIEWING", title: "Reviewing", color: "#d97706" },
-    { id: "SHORTLISTED", title: "Shortlisted", color: "#7c3aed" },
-    { id: "INTERVIEW", title: "Interview", color: "#2563eb" },
+    { id: "SHORTLISTED", title: "Shortlisted", color: "#3a342f" },
+    { id: "INTERVIEW", title: "Interview", color: "#b4481c" },
     { id: "OFFERED", title: "Offered", color: "#10b981" },
     { id: "HIRED", title: "Hired", color: "#16a34a" },
   ];
@@ -199,8 +199,8 @@ export default function Applicants() {
                 padding: "0.35rem 0.65rem",
                 borderRadius: "6px",
                 border: "none",
-                background: viewMode === "table" ? "var(--color-primary, #ffe17c)" : "transparent",
-                color: viewMode === "table" ? "#111827" : "var(--color-text-secondary)",
+                background: viewMode === "table" ? "var(--brand-gradient)" : "transparent",
+                color: viewMode === "table" ? "#171412" : "var(--color-text-secondary)",
                 fontWeight: 700,
                 fontSize: "0.8125rem",
                 cursor: "pointer",
@@ -221,8 +221,8 @@ export default function Applicants() {
                 padding: "0.35rem 0.65rem",
                 borderRadius: "6px",
                 border: "none",
-                background: viewMode === "kanban" ? "var(--color-primary, #ffe17c)" : "transparent",
-                color: viewMode === "kanban" ? "#111827" : "var(--color-text-secondary)",
+                background: viewMode === "kanban" ? "var(--brand-gradient)" : "transparent",
+                color: viewMode === "kanban" ? "#171412" : "var(--color-text-secondary)",
                 fontWeight: 700,
                 fontSize: "0.8125rem",
                 cursor: "pointer",

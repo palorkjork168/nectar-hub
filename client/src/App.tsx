@@ -18,6 +18,7 @@ const JobDetails = lazy(() => import("./pages/public/JobDetails"));
 const AboutUs = lazy(() => import("./pages/public/AboutUs"));
 const Events = lazy(() => import("./pages/public/Events"));
 const Blogs = lazy(() => import("./pages/public/Blogs"));
+const ShareFeedback = lazy(() => import("./pages/public/ShareFeedback"));
 const Contact = lazy(() => import("./pages/public/Contact"));
 const Tools = lazy(() => import("./pages/public/Tools"));
 const ComingSoon = lazy(() => import("./pages/public/ComingSoon"));
@@ -37,6 +38,7 @@ const SuperAdminCategories = lazy(() => import("./admin/pages/Categories/Categor
 const SuperAdminJobSeekers = lazy(() => import("./admin/pages/Users/JobSeekersPage"));
 const SuperAdminCompanyAdmins = lazy(() => import("./admin/pages/Users/CompanyAdminsPage"));
 const SuperAdminReports = lazy(() => import("./admin/pages/Reports/ReportsPage"));
+const SuperAdminFeedback = lazy(() => import("./admin/pages/Feedback/FeedbackPage"));
 const SuperAdminAuditLogs = lazy(() => import("./admin/pages/AuditLogs/AuditLogsPage"));
 const SuperAdminSettings = lazy(() => import("./admin/pages/Settings/SettingsPage"));
 
@@ -88,6 +90,7 @@ function App() {
                   <Route path="/events" element={<Events />} />
                   <Route path="/blogs" element={<Blogs />} />
                   <Route path="/contact" element={<Contact />} />
+                  <Route path="/feedback" element={<ShareFeedback />} />
                   <Route path="/tools" element={<Tools />} />
                   <Route path="/tools/:toolId" element={<Tools />} />
                   <Route path="/coming-soon" element={<ComingSoon />} />
@@ -111,6 +114,7 @@ function App() {
                     <Route path="/admin/users/job-seekers" element={<SuperAdminJobSeekers />} />
                     <Route path="/admin/users/company-admins" element={<SuperAdminCompanyAdmins />} />
                     <Route path="/admin/reports" element={<SuperAdminReports />} />
+                    <Route path="/admin/feedback" element={<SuperAdminFeedback />} />
                     <Route path="/admin/audit-logs" element={<SuperAdminAuditLogs />} />
                     <Route path="/admin/settings" element={<SuperAdminSettings />} />
                   </Route>

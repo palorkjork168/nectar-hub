@@ -23,8 +23,8 @@ export default function NotificationBell() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          color: isOpen ? "var(--color-primary-text, #111827)" : "var(--color-text-secondary, #64748b)",
-          backgroundColor: isOpen ? "var(--color-primary-soft, rgba(255, 225, 124, 0.16))" : "transparent",
+          color: isOpen ? "var(--color-primary-text, #171412)" : "var(--color-text-secondary, #6f6861)",
+          backgroundColor: isOpen ? "var(--color-primary-soft, rgba(245, 134, 81, 0.16))" : "transparent",
           borderRadius: "var(--radius-md, 0.375rem)",
           transition: "all 0.15s ease",
         }}

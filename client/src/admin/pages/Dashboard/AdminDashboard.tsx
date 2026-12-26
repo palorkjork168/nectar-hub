@@ -250,7 +250,7 @@ export default function AdminDashboard() {
 
           {isLoading ? (
             <div style={{ textAlign: "center", padding: "2rem 0" }}>
-              <Loader2 size={24} className="admin-spin" style={{ margin: "0 auto", color: "var(--nectar-brand)" }} />
+              <Loader2 size={24} className="admin-spin" style={{ margin: "0 auto", color: "var(--brand-deep)" }} />
             </div>
           ) : !data?.pending_companies || data.pending_companies.length === 0 ? (
             <div style={{ textAlign: "center", padding: "2rem 1rem", color: "var(--admin-text-muted)" }}>
@@ -317,7 +317,7 @@ export default function AdminDashboard() {
 
           {isLoading ? (
             <div style={{ textAlign: "center", padding: "2rem 0" }}>
-              <Loader2 size={24} className="admin-spin" style={{ margin: "0 auto", color: "var(--nectar-brand)" }} />
+              <Loader2 size={24} className="admin-spin" style={{ margin: "0 auto", color: "var(--brand-deep)" }} />
             </div>
           ) : !data?.recent_jobs || data.recent_jobs.length === 0 ? (
             <div style={{ textAlign: "center", padding: "2rem 1rem", color: "var(--admin-text-muted)" }}>
@@ -382,7 +382,7 @@ export default function AdminDashboard() {
 
         {isLoading ? (
           <div style={{ textAlign: "center", padding: "2rem 0" }}>
-            <Loader2 size={24} className="admin-spin" style={{ margin: "0 auto", color: "var(--nectar-brand)" }} />
+            <Loader2 size={24} className="admin-spin" style={{ margin: "0 auto", color: "var(--brand-deep)" }} />
           </div>
         ) : !data?.recent_audit_logs || data.recent_audit_logs.length === 0 ? (
           <div style={{ textAlign: "center", padding: "2rem 1rem", color: "var(--admin-text-muted)" }}>

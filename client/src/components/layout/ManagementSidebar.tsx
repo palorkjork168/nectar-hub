@@ -223,7 +223,7 @@ export default function ManagementSidebar({
                           ? "var(--color-text-muted)"
                           : "var(--color-text-secondary)",
                         background: active
-                          ? "var(--color-primary, #ffe17c)"
+                          ? "var(--brand-gradient)"
                           : "transparent",
                         transition: "all 0.15s ease",
                         opacity: isLocked && !active ? 0.7 : 1,
@@ -270,8 +270,8 @@ export default function ManagementSidebar({
                 width: "34px",
                 height: "34px",
                 borderRadius: "50%",
-                background: "var(--color-primary, #ffe17c)",
-                color: "#111827",
+                background: "var(--brand-gradient)",
+                color: "#171412",
                 fontWeight: 700,
                 fontSize: "0.8125rem",
                 display: "flex",

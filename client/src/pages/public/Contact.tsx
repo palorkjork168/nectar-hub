@@ -58,7 +58,7 @@ export default function Contact() {
           </div>
 
           <div className="card" style={{ padding: "1.75rem", borderRadius: "var(--radius-xl)", display: "flex", gap: "1.25rem", alignItems: "flex-start" }}>
-            <div style={{ width: "44px", height: "44px", borderRadius: "10px", background: "rgba(255, 225, 124, 0.12)", color: "var(--color-primary-text)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+            <div style={{ width: "44px", height: "44px", borderRadius: "10px", background: "rgba(245, 134, 81, 0.12)", color: "var(--color-primary-text)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
               <Phone size={22} />
             </div>
             <div>
@@ -87,7 +87,7 @@ export default function Contact() {
         <div className="card" style={{ padding: "2.5rem", borderRadius: "var(--radius-xl)" }}>
           {submitted ? (
             <div style={{ textAlign: "center", padding: "2rem 1rem" }}>
-              <div style={{ width: "54px", height: "54px", borderRadius: "50%", background: "rgba(255, 225, 124, 0.15)", color: "var(--color-primary-text)", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 1.25rem" }}>
+              <div style={{ width: "54px", height: "54px", borderRadius: "50%", background: "rgba(245, 134, 81, 0.15)", color: "var(--color-primary-text)", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 1.25rem" }}>
                 <CheckCircle2 size={32} />
               </div>
               <h3 style={{ fontSize: "1.5rem", fontWeight: 800, margin: "0 0 0.5rem" }}>Message Sent</h3>

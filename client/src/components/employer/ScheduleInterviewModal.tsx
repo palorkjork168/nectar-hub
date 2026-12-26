@@ -150,7 +150,7 @@ export default function ScheduleInterviewModal({
                   borderRadius: "var(--radius-md)",
                   fontSize: "0.875rem",
                   marginBottom: "1.25rem",
-                  border: "1px solid rgba(255, 225, 124, 0.2)",
+                  border: "1px solid rgba(245, 134, 81, 0.2)",
                 }}
               >
                 <CheckCircle2 size={16} />
@@ -240,9 +240,9 @@ export default function ScheduleInterviewModal({
                           ? "2px solid var(--primary)"
                           : "1px solid var(--border-color)",
                         backgroundColor: isSelected
-                          ? "rgba(37, 99, 235, 0.08)"
+                          ? "rgba(180, 72, 28, 0.08)"
                           : "var(--bg-color)",
-                        color: isSelected ? "var(--primary)" : "var(--text-main)",
+                        color: isSelected ? "var(--brand-deep)" : "var(--text-main)",
                         fontWeight: isSelected ? 600 : 500,
                         fontSize: "0.8125rem",
                         cursor: "pointer",

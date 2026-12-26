@@ -133,8 +133,8 @@ export default function NectarLogo({
           width: `${size + 10}px`,
           height: `${size + 10}px`,
           borderRadius: "10px",
-          backgroundColor: "rgba(255, 225, 124, 0.16)",
-          border: "1px solid rgba(255, 225, 124, 0.35)",
+          backgroundColor: "rgba(245, 134, 81, 0.16)",
+          border: "1px solid rgba(245, 134, 81, 0.35)",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
@@ -178,7 +178,7 @@ export default function NectarLogo({
             <span
               style={{
                 fontSize: "0.75rem",
-                color: "var(--color-text-muted, #94a3b8)",
+                color: "var(--color-text-muted, #a39b93)",
                 marginTop: "2px",
               }}
             >

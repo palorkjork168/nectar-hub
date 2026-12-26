@@ -34,7 +34,7 @@
 }
 
 .flux-logo-period {
-  color: var(--color-flux-yellow, #ffe17c);
+  color: var(--color-flux-yellow, #f58651);
   font-size: 2.35rem;
   line-height: 1;
 }
@@ -64,7 +64,7 @@
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  background-color: var(--color-flux-charcoal, #171e19);
+  background-color: var(--color-flux-charcoal, #171412);
   color: #ffffff;
   padding: 0.6rem 1.35rem;
   border-radius: 9999px;
@@ -140,7 +140,7 @@
   left: 28%;
   width: 520px;
   height: 520px;
-  background: radial-gradient(circle, rgba(255, 225, 124, 0.45) 0%, rgba(255, 217, 92, 0.15) 50%, transparent 75%);
+  background: radial-gradient(circle, rgba(245, 134, 81, 0.45) 0%, rgba(238, 119, 64, 0.15) 50%, transparent 75%);
   animation: fluxOrbFloat1 18s ease-in-out infinite alternate;
 }
 
@@ -149,7 +149,7 @@
   right: 12%;
   width: 440px;
   height: 440px;
-  background: radial-gradient(circle, rgba(56, 189, 248, 0.22) 0%, rgba(14, 165, 233, 0.08) 50%, transparent 75%);
+  background: radial-gradient(circle, rgba(251, 186, 106, 0.22) 0%, rgba(180, 72, 28, 0.08) 50%, transparent 75%);
   animation: fluxOrbFloat2 22s ease-in-out infinite alternate;
 }
 
@@ -230,8 +230,8 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background-color: var(--color-flux-yellow, #ffe17c);
-  box-shadow: 0 0 10px rgba(255, 225, 124, 0.85);
+  background-color: var(--color-flux-yellow, #f58651);
+  box-shadow: 0 0 10px rgba(245, 134, 81, 0.85);
   display: inline-block;
   flex-shrink: 0;
 }
@@ -267,16 +267,16 @@
 .flux-highlight-box {
   position: absolute;
   inset: 6% -3% 2% -3%;
-  background-color: var(--color-flux-yellow, #ffe17c);
+  background-color: var(--color-flux-yellow, #f58651);
   z-index: 1;
   border-radius: 4px;
-  box-shadow: 0 4px 14px rgba(255, 225, 124, 0.35);
+  box-shadow: 0 4px 14px rgba(245, 134, 81, 0.35);
 }
 
 .flux-highlight-word {
   position: relative;
   z-index: 2;
-  color: #171e19;
+  color: #171412;
   text-shadow: none;
 }
 
@@ -308,21 +308,21 @@
   text-transform: uppercase;
   padding: 0.95rem 2rem;
   border-radius: 10px;
-  background-color: var(--color-flux-yellow, #ffe17c);
-  color: #171e19;
+  background-color: var(--color-flux-yellow, #f58651);
+  color: #171412;
   text-decoration: none;
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  box-shadow: 0 4px 15px rgba(255, 225, 124, 0.4);
+  box-shadow: 0 4px 15px rgba(245, 134, 81, 0.4);
   transition: all 250ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .flux-hero-primary-btn:hover {
   transform: translateY(-2px);
-  background-color: var(--color-flux-yellow-hover, #ffd95c);
-  box-shadow: 0 8px 22px rgba(255, 225, 124, 0.6);
-  color: #171e19;
+  background-color: var(--color-flux-yellow-hover, #ee7740);
+  box-shadow: 0 8px 22px rgba(245, 134, 81, 0.6);
+  color: #171412;
 }
 
 .flux-hero-primary-btn:active,
@@ -353,7 +353,7 @@
 
 .flux-hero-secondary-btn:hover {
   transform: translateY(-2px);
-  border-color: var(--color-flux-yellow, #ffe17c);
+  border-color: var(--color-flux-yellow, #f58651);
   color: var(--color-text);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 }
@@ -447,7 +447,7 @@
 
 .flux-light-red { background-color: #ef4444; }
 .flux-light-yellow { background-color: #f59e0b; }
-.flux-light-green { background-color: #ffe17c; }
+.flux-light-green { background-color: #f58651; }
 
 .flux-mockup-title {
   font-size: 0.8125rem;
@@ -476,7 +476,7 @@
   width: 44px;
   height: 44px;
   border-radius: 12px;
-  background-color: #171e19;
+  background-color: #171412;
   margin-bottom: 0.75rem;
 }
 
@@ -539,7 +539,7 @@
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background-color: var(--color-flux-yellow, #ffe17c);
+  background-color: var(--color-flux-yellow, #f58651);
 }
 
 .flux-canvas-dual-grid {
@@ -579,12 +579,12 @@
 }
 
 .flux-cursor-svg {
-  color: #171e19;
+  color: #171412;
   filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
 }
 
 .flux-cursor-label {
-  background-color: #171e19;
+  background-color: #171412;
   color: #ffffff;
   font-family: var(--font-body, 'Onest', sans-serif);
   font-size: 0.6875rem;
@@ -648,9 +648,9 @@
 }
 
 .flux-layout-toggle-btn.active {
-  background-color: #171e19;
+  background-color: #171412;
   color: #ffffff;
-  border-color: #171e19;
+  border-color: #171412;
 }
 
 .flux-color-row {
@@ -663,7 +663,7 @@
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  background-color: #ffe17c;
+  background-color: #f58651;
   border: 2px solid rgba(0, 0, 0, 0.1);
   display: inline-block;
 }
@@ -746,11 +746,11 @@
    3. PROBLEM-SOLUTION HIGH-CONTRAST SECTION (Reference Screenshot 3)
    -------------------------------------------------------------------------- */
 .flux-contrast-section {
-  background-color: #171e19;
+  background-color: #171412;
   color: #ffffff;
   padding: 6.5rem 1.5rem;
-  border-top: 1px solid rgba(183, 198, 194, 0.1);
-  border-bottom: 1px solid rgba(183, 198, 194, 0.1);
+  border-top: 1px solid rgba(201, 192, 184, 0.1);
+  border-bottom: 1px solid rgba(201, 192, 184, 0.1);
 }
 
 .flux-contrast-container {
@@ -784,21 +784,21 @@
 }
 
 .flux-way-title.old-title {
-  color: rgba(183, 198, 194, 0.38);
+  color: rgba(201, 192, 184, 0.38);
 }
 
 .flux-solution-card {
   background-color: #272727;
   border-radius: 18px;
   padding: 2.75rem 2.5rem;
-  border: 1px solid rgba(183, 198, 194, 0.14);
+  border: 1px solid rgba(201, 192, 184, 0.14);
   box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4);
 }
 
 .flux-yellow-accent-bar {
   width: 6px;
   height: 52px;
-  background-color: #ffe17c;
+  background-color: #f58651;
   border-radius: 3px;
   flex-shrink: 0;
 }
@@ -829,7 +829,7 @@
 }
 
 .flux-item-icon-wrap.yellow-icon {
-  color: #ffe17c;
+  color: #f58651;
 }
 
 .flux-item-content {
@@ -861,12 +861,12 @@
 }
 
 .flux-item-desc.old-desc {
-  color: #b7c6c2;
+  color: #c9c0b8;
   opacity: 0.75;
 }
 
 .flux-item-desc.new-desc {
-  color: #cbd5e1;
+  color: #d8d2cb;
 }
 
 @media (max-width: 860px) {
@@ -943,14 +943,14 @@
 }
 
 .flux-card-light {
-  background-color: var(--color-flux-card-bg, #f8f9fa);
+  background-color: var(--color-flux-card-bg, #faf8f6);
   color: var(--color-text);
 }
 
 .flux-card-dark {
-  background-color: #171e19;
+  background-color: #171412;
   color: #ffffff;
-  border-color: rgba(183, 198, 194, 0.12);
+  border-color: rgba(201, 192, 184, 0.12);
 }
 
 .flux-card-badge-row {
@@ -972,15 +972,15 @@
 }
 
 .flux-mini-tag.yellow {
-  background-color: var(--color-flux-yellow, #ffe17c);
-  color: #171e19;
+  background-color: var(--color-flux-yellow, #f58651);
+  color: #171412;
   border-color: transparent;
 }
 
 .flux-mini-tag.dark-yellow {
-  background-color: rgba(255, 225, 124, 0.15);
-  color: #ffe17c;
-  border-color: rgba(255, 225, 124, 0.3);
+  background-color: rgba(245, 134, 81, 0.15);
+  color: #f58651;
+  border-color: rgba(245, 134, 81, 0.3);
 }
 
 .flux-bento-card-title {
@@ -1001,7 +1001,7 @@
 }
 
 .text-white { color: #ffffff !important; }
-.text-sage { color: #b7c6c2 !important; }
+.text-sage { color: #c9c0b8 !important; }
 
 /* Radar UI in Card 1 */
 .flux-radar-ui {
@@ -1014,7 +1014,7 @@
 .flux-radar-screen {
   position: relative;
   height: 150px;
-  background: radial-gradient(circle, rgba(255, 225, 124, 0.06) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(245, 134, 81, 0.06) 0%, transparent 70%);
   border-radius: 8px;
   overflow: hidden;
   display: flex;
@@ -1026,7 +1026,7 @@
 .flux-radar-circle {
   position: absolute;
   border-radius: 50%;
-  border: 1px solid rgba(255, 225, 124, 0.2);
+  border: 1px solid rgba(245, 134, 81, 0.2);
 }
 
 .circle-1 { width: 50px; height: 50px; }
@@ -1036,7 +1036,7 @@
 .flux-radar-sweep {
   position: absolute;
   inset: 0;
-  background: conic-gradient(from 0deg, transparent 0deg, rgba(255, 225, 124, 0.25) 60deg, transparent 65deg);
+  background: conic-gradient(from 0deg, transparent 0deg, rgba(245, 134, 81, 0.25) 60deg, transparent 65deg);
   animation: radarRotate 4s linear infinite;
 }
 
@@ -1061,15 +1061,15 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background-color: #ffe17c;
-  box-shadow: 0 0 8px #ffe17c;
+  background-color: #f58651;
+  box-shadow: 0 0 8px #f58651;
 }
 
 .blip-label {
   font-size: 0.6875rem;
   font-weight: 700;
   padding: 0.15rem 0.4rem;
-  background-color: #171e19;
+  background-color: #171412;
   color: #ffffff;
   border-radius: 4px;
   white-space: nowrap;
@@ -1106,7 +1106,7 @@
   background-color: #272727;
   border-radius: 12px;
   padding: 1.25rem;
-  border: 1px solid rgba(183, 198, 194, 0.12);
+  border: 1px solid rgba(201, 192, 184, 0.12);
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
@@ -1116,7 +1116,7 @@
   font-family: var(--font-display, 'Bricolage Grotesque', sans-serif);
   font-size: 2rem;
   letter-spacing: 0.05em;
-  color: #ffe17c;
+  color: #f58651;
 }
 
 .flux-geo-coords {
@@ -1124,7 +1124,7 @@
   align-items: center;
   gap: 0.35rem;
   font-size: 0.75rem;
-  color: #b7c6c2;
+  color: #c9c0b8;
   margin-top: 0.25rem;
 }
 
@@ -1146,8 +1146,8 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background-color: #ffe17c;
-  box-shadow: 0 0 10px #ffe17c;
+  background-color: #f58651;
+  box-shadow: 0 0 10px #f58651;
 }
 
 .punch-text {
@@ -1161,8 +1161,8 @@
   font-size: 0.75rem;
   font-weight: 700;
   padding: 0.35rem 0.75rem;
-  background-color: #ffe17c;
-  color: #171e19;
+  background-color: #f58651;
+  color: #171412;
   border: none;
   border-radius: 6px;
   cursor: default;
@@ -1170,10 +1170,10 @@
 
 /* Terminal in Card 3 */
 .flux-code-terminal {
-  background-color: #0c100e;
+  background-color: #171412;
   border-radius: 12px;
   overflow: hidden;
-  border: 1px solid rgba(183, 198, 194, 0.1);
+  border: 1px solid rgba(201, 192, 184, 0.1);
 }
 
 .terminal-header {
@@ -1198,12 +1198,12 @@
 
 .t-dot.red { background-color: #ef4444; }
 .t-dot.yellow { background-color: #f59e0b; }
-.t-dot.green { background-color: #ffe17c; }
+.t-dot.green { background-color: #f58651; }
 
 .terminal-file {
   font-family: var(--font-mono);
   font-size: 0.6875rem;
-  color: #b7c6c2;
+  color: #c9c0b8;
 }
 
 .terminal-body {
@@ -1211,7 +1211,7 @@
   margin: 0;
   font-family: var(--font-mono);
   font-size: 0.8125rem;
-  color: #38bdf8;
+  color: #fbba6a;
   line-height: 1.5;
   overflow-x: auto;
 }
@@ -1245,7 +1245,7 @@
   height: 38px;
   border-radius: 50%;
   border: 2px solid var(--color-surface);
-  background-color: #171e19;
+  background-color: #171412;
   color: #ffffff;
   display: flex;
   align-items: center;
@@ -1260,10 +1260,10 @@
   margin-left: 0;
 }
 
-.av-1 { background-color: #171e19; }
+.av-1 { background-color: #171412; }
 .av-2 { background-color: #272727; }
 .av-3 { background-color: #d97706; }
-.av-4 { background-color: #0284c7; }
+.av-4 { background-color: #b4481c; }
 
 .av-status-dot {
   position: absolute;
@@ -1275,7 +1275,7 @@
   border: 2px solid var(--color-surface);
 }
 
-.av-status-dot.online { background-color: #ffe17c; }
+.av-status-dot.online { background-color: #f58651; }
 .av-status-dot.busy { background-color: #f59e0b; }
 
 .flux-avatar-counter {
@@ -1302,8 +1302,8 @@
 }
 
 .flux-dept-tag.active {
-  background-color: var(--color-flux-yellow, #ffe17c);
-  color: #171e19;
+  background-color: var(--color-flux-yellow, #f58651);
+  color: #171412;
   border-color: transparent;
 }
 
@@ -1371,7 +1371,7 @@
 }
 
 .flux-title-dot {
-  color: var(--color-flux-yellow, #ffe17c);
+  color: var(--color-flux-yellow, #f58651);
 }
 
 .flux-how-subtitle {
@@ -1390,20 +1390,20 @@
   font-size: 1.125rem;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  background-color: var(--color-flux-yellow, #ffe17c);
-  color: #171e19;
+  background-color: var(--color-flux-yellow, #f58651);
+  color: #171412;
   padding: 0.875rem 1.75rem;
   border-radius: 10px;
   text-decoration: none;
-  box-shadow: 0 4px 15px rgba(255, 225, 124, 0.4);
+  box-shadow: 0 4px 15px rgba(245, 134, 81, 0.4);
   transition: all 300ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .flux-how-cta-btn:hover {
   transform: translateY(-2px);
-  background-color: var(--color-flux-yellow-hover, #ffd95c);
-  box-shadow: 0 8px 22px rgba(255, 225, 124, 0.6);
-  color: #171e19;
+  background-color: var(--color-flux-yellow-hover, #ee7740);
+  box-shadow: 0 8px 22px rgba(245, 134, 81, 0.6);
+  color: #171412;
 }
 
 .flux-how-right-col {
@@ -1424,7 +1424,7 @@
 
 .flux-step-card:hover {
   transform: translateY(-3px);
-  border-color: var(--color-flux-yellow, #ffe17c);
+  border-color: var(--color-flux-yellow, #f58651);
   box-shadow: 0 15px 35px rgba(0, 0, 0, 0.07);
 }
 
@@ -1447,13 +1447,13 @@
   font-family: var(--font-display, 'Bricolage Grotesque', sans-serif);
   font-size: clamp(4.5rem, 8vw, 6.75rem);
   line-height: 0.8;
-  color: rgba(255, 225, 124, 0.25);
+  color: rgba(245, 134, 81, 0.25);
   transition: all 300ms cubic-bezier(0.4, 0, 0.2, 1);
   user-select: none;
 }
 
 .flux-step-card:hover .flux-step-numeral {
-  color: var(--color-flux-yellow, #ffe17c);
+  color: var(--color-flux-yellow, #f58651);
   transform: scale(1.05);
 }
 
@@ -1533,9 +1533,9 @@
 }
 
 .flux-browse-all-btn:hover {
-  background-color: var(--color-flux-yellow, #ffe17c);
-  color: #171e19;
-  border-color: var(--color-flux-yellow, #ffe17c);
+  background-color: var(--color-flux-yellow, #f58651);
+  color: #171412;
+  border-color: var(--color-flux-yellow, #f58651);
 }
 
 .flux-jobs-grid {
@@ -1581,7 +1581,7 @@
 }
 
 .clean-job-card:hover {
-  border-color: var(--color-flux-yellow-hover, #ffd95c);
+  border-color: var(--color-flux-yellow-hover, #ee7740);
   color: var(--color-text);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
 }
@@ -1675,7 +1675,7 @@
 
 .job-card-reference:hover {
   transform: translateY(-4px) !important;
-  border-color: var(--color-flux-yellow, #ffe17c) !important;
+  border-color: var(--color-flux-yellow, #f58651) !important;
   box-shadow: 0 18px 35px rgba(0, 0, 0, 0.09) !important;
 }
 
@@ -1690,7 +1690,7 @@
 }
 
 .job-card-salary-badge {
-  background-color: rgba(255, 225, 124, 0.25) !important;
+  background-color: rgba(245, 134, 81, 0.25) !important;
   color: #b45309 !important;
   font-weight: 700 !important;
 }
@@ -1706,7 +1706,7 @@
 .laptop-banner-container {
   max-width: 1240px;
   margin: 0 auto;
-  background: #090d14;
+  background: #171412;
   border-radius: 28px;
   padding: 4rem 3.5rem;
   display: grid;
@@ -1734,7 +1734,7 @@
   width: 60%;
   height: 100%;
   pointer-events: none;
-  background: radial-gradient(circle at 70% 40%, rgba(255, 225, 124, 0.12) 0%, rgba(56, 189, 248, 0.07) 35%, transparent 70%);
+  background: radial-gradient(circle at 70% 40%, rgba(245, 134, 81, 0.12) 0%, rgba(251, 186, 106, 0.07) 35%, transparent 70%);
   border-radius: 28px;
   z-index: 0;
 }
@@ -1752,8 +1752,8 @@
   gap: 0.45rem;
   padding: 0.35rem 0.85rem;
   border-radius: 9999px;
-  background: rgba(255, 225, 124, 0.12);
-  color: #ffe17c;
+  background: rgba(245, 134, 81, 0.12);
+  color: #f58651;
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -1796,14 +1796,14 @@
 
 .laptop-input-wrapper:focus-within {
   transform: translateY(-1px);
-  box-shadow: 0 10px 30px rgba(255, 225, 124, 0.25);
+  box-shadow: 0 10px 30px rgba(245, 134, 81, 0.25);
 }
 
 .laptop-email-input {
   border: none;
   outline: none;
   background: transparent;
-  color: #0f172a;
+  color: #171412;
   font-size: 0.9375rem;
   font-family: inherit;
   flex: 1;
@@ -1811,11 +1811,11 @@
 }
 
 .laptop-email-input::placeholder {
-  color: #94a3b8;
+  color: #a39b93;
 }
 
 .laptop-subscribe-btn {
-  background: #090d14;
+  background: #171412;
   color: #ffffff;
   border: none;
   border-radius: 9999px;
@@ -1828,8 +1828,8 @@
 }
 
 .laptop-subscribe-btn:hover {
-  background: #ffe17c;
-  color: #090d14;
+  background: #f58651;
+  color: #171412;
 }
 
 .laptop-banner-success {
@@ -1969,7 +1969,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  color: #ffe17c;
+  color: #f58651;
   text-decoration: none;
   font-weight: 700;
   font-size: 0.8125rem;
@@ -2041,7 +2041,7 @@
 
 .flux-service-card:hover {
   transform: translateY(-4px);
-  border-color: var(--color-flux-yellow, #ffe17c);
+  border-color: var(--color-flux-yellow, #f58651);
   box-shadow: 0 16px 30px rgba(0, 0, 0, 0.08);
 }
 
@@ -2066,8 +2066,8 @@
 }
 
 .flux-service-card:hover .flux-service-icon-box {
-  background-color: var(--color-flux-yellow, #ffe17c);
-  color: #171e19;
+  background-color: var(--color-flux-yellow, #f58651);
+  color: #171412;
 }
 
 .flux-service-title {
@@ -2104,9 +2104,9 @@
 }
 
 .flux-service-link:hover {
-  background-color: var(--color-flux-yellow, #ffe17c);
-  color: #171e19;
-  border-color: var(--color-flux-yellow, #ffe17c);
+  background-color: var(--color-flux-yellow, #f58651);
+  color: #171412;
+  border-color: var(--color-flux-yellow, #f58651);
   transform: translateX(2px);
 }
 .flux-testimonials-section {
@@ -2159,10 +2159,10 @@
 }
 
 .card-dark-center {
-  background-color: #171e19;
+  background-color: #171412;
   color: #ffffff;
   transform: translateY(16px);
-  border: 1px solid rgba(183, 198, 194, 0.14);
+  border: 1px solid rgba(201, 192, 184, 0.14);
   box-shadow: 0 25px 50px rgba(0, 0, 0, 0.35);
 }
 
@@ -2177,12 +2177,12 @@
 .flux-stars-row {
   display: flex;
   gap: 0.35rem;
-  color: #ffe17c;
+  color: #f58651;
   margin-bottom: 1.5rem;
 }
 
 .flux-star-icon {
-  fill: #ffe17c;
+  fill: #f58651;
 }
 
 .flux-testimonial-quote {
@@ -2259,7 +2259,7 @@
 }
 
 .card-dark-center .flux-author-role {
-  color: #b7c6c2;
+  color: #c9c0b8;
 }
 
 @media (max-width: 900px) {
@@ -2268,260 +2268,6 @@
   }
   .card-dark-center {
     transform: none;
-  }
-}
-
-/* --------------------------------------------------------------------------
-   8. HIGH-IMPACT FINAL CTA (Golden Yellow #ffe17c, Watermark NECTAR)
-   -------------------------------------------------------------------------- */
-.flux-final-cta-section {
-  background-color: var(--color-flux-yellow, #ffe17c);
-  color: #171e19;
-  position: relative;
-  overflow: hidden;
-  padding: 6.5rem 2rem;
-}
-
-.flux-watermark-text {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  font-family: var(--font-display, 'Bricolage Grotesque', sans-serif);
-  font-size: clamp(8rem, 25vw, 24rem);
-  line-height: 1;
-  color: rgba(23, 30, 25, 0.08);
-  pointer-events: none;
-  user-select: none;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-  z-index: 0;
-}
-
-.flux-final-cta-container {
-  position: relative;
-  z-index: 1;
-  max-width: 1280px;
-  margin: 0 auto;
-  display: grid;
-  grid-template-columns: 1.05fr 1fr;
-  align-items: center;
-  gap: 3.5rem;
-}
-
-@media (max-width: 980px) {
-  .flux-final-cta-container {
-    grid-template-columns: 1fr;
-    gap: 3rem;
-  }
-}
-
-.flux-final-cta-left {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  text-align: left;
-}
-
-@media (max-width: 980px) {
-  .flux-final-cta-left {
-    align-items: center;
-    text-align: center;
-  }
-}
-
-.flux-final-headline {
-  font-family: var(--font-display, 'Bricolage Grotesque', sans-serif);
-  font-size: clamp(2.75rem, 5vw, 5.25rem);
-  line-height: 0.95;
-  text-transform: uppercase;
-  letter-spacing: normal;
-  color: #171e19;
-  margin: 0 0 1.25rem;
-  font-weight: 900;
-}
-
-.flux-final-subtext {
-  font-family: var(--font-body, 'Onest', sans-serif);
-  font-size: clamp(1.1rem, 2vw, 1.35rem);
-  line-height: 1.5;
-  color: rgba(23, 30, 25, 0.88);
-  max-width: 520px;
-  margin: 0 0 2.25rem;
-  font-weight: 500;
-}
-
-.flux-final-actions {
-  display: flex;
-  align-items: center;
-  gap: 1.25rem;
-  flex-wrap: wrap;
-  margin-bottom: 2rem;
-}
-
-@media (max-width: 980px) {
-  .flux-final-actions {
-    justify-content: center;
-  }
-}
-
-.flux-final-primary-btn {
-  font-family: var(--font-display, 'Bricolage Grotesque', sans-serif);
-  font-size: 1.25rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  padding: 1.1rem 2.25rem;
-  border-radius: 12px;
-  background-color: #171e19;
-  color: #ffffff;
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.65rem;
-  box-shadow: 0 10px 25px rgba(23, 30, 25, 0.25);
-  transition: all 250ms cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.flux-final-primary-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 14px 30px rgba(23, 30, 25, 0.35);
-  color: #ffffff;
-}
-
-.flux-final-secondary-btn {
-  font-family: var(--font-display, 'Bricolage Grotesque', sans-serif);
-  font-size: 1.25rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  padding: 1.1rem 2.25rem;
-  border-radius: 12px;
-  background-color: transparent;
-  color: #171e19;
-  border: 2px solid #171e19;
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.65rem;
-  transition: all 250ms cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.flux-final-secondary-btn:hover {
-  background-color: rgba(23, 30, 25, 0.08);
-  transform: translateY(-2px);
-  color: #171e19;
-}
-
-.flux-final-footer-note {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: rgba(23, 30, 25, 0.75);
-  flex-wrap: wrap;
-}
-
-@media (max-width: 980px) {
-  .flux-final-footer-note {
-    justify-content: center;
-  }
-}
-
-.flux-final-footer-note .dot {
-  opacity: 0.5;
-}
-
-/* --------------------------------------------------------------------------
-   FINAL CTA LAPTOP SHOWCASE (CLEAN SMOOTH LEVITATION - NO ROTATION)
-   -------------------------------------------------------------------------- */
-.flux-final-laptop-showcase {
-  margin-top: 0;
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  position: relative;
-  z-index: 2;
-}
-
-@media (max-width: 980px) {
-  .flux-final-laptop-showcase {
-    margin-top: 2rem;
-  }
-}
-
-.flux-final-laptop-frame {
-  position: relative;
-  width: 100%;
-  max-width: 620px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  animation: laptopGentleLevitate 5s ease-in-out infinite alternate;
-  will-change: transform;
-}
-
-@keyframes laptopGentleLevitate {
-  0% {
-    transform: translateY(0px);
-  }
-  100% {
-    transform: translateY(-16px);
-  }
-}
-
-.flux-final-laptop-img {
-  width: 100%;
-  height: auto;
-  border: 6px solid #171e19;
-  border-radius: 16px;
-  filter: drop-shadow(0 26px 42px rgba(23, 30, 25, 0.28));
-  user-select: none;
-  pointer-events: none;
-  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), filter 0.4s ease;
-}
-
-.flux-final-laptop-frame:hover .flux-final-laptop-img {
-  transform: scale(1.025);
-  filter: drop-shadow(0 34px 56px rgba(23, 30, 25, 0.36));
-}
-
-.flux-final-laptop-shadow {
-  position: absolute;
-  bottom: -22px;
-  width: 80%;
-  height: 40px;
-  background: radial-gradient(ellipse at center, rgba(23, 30, 25, 0.42) 0%, rgba(23, 30, 25, 0.12) 50%, transparent 75%);
-  filter: blur(14px);
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: -1;
-  animation: laptopShadowLevitate 5s ease-in-out infinite alternate;
-}
-
-@keyframes laptopShadowLevitate {
-  0% {
-    transform: scale(1);
-    opacity: 0.72;
-  }
-  100% {
-    transform: scale(0.88);
-    opacity: 0.42;
-  }
-}
-
-@media (max-width: 600px) {
-  .flux-hero-actions,
-  .flux-final-actions {
-    flex-direction: column;
-    width: 100%;
-  }
-  .flux-hero-primary-btn,
-  .flux-hero-secondary-btn,
-  .flux-final-primary-btn,
-  .flux-final-secondary-btn {
-    width: 100%;
-    justify-content: center;
   }
 }
 

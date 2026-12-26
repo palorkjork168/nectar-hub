@@ -220,7 +220,7 @@ export default function EmployerAnalytics() {
             <div className="nectar-stat-card">
               <div className="nectar-stat-top">
                 <span className="nectar-stat-label">Active Jobs</span>
-                <div className="nectar-stat-icon-wrap" style={{ background: "rgba(255, 225, 124, 0.2)", color: "#111827" }}>
+                <div className="nectar-stat-icon-wrap" style={{ background: "rgba(245, 134, 81, 0.2)", color: "#171412" }}>
                   <Briefcase size={20} />
                 </div>
               </div>
@@ -233,12 +233,12 @@ export default function EmployerAnalytics() {
             <div className="nectar-stat-card">
               <div className="nectar-stat-top">
                 <span className="nectar-stat-label">Total Applications</span>
-                <div className="nectar-stat-icon-wrap" style={{ background: "rgba(124, 58, 237, 0.1)", color: "#7c3aed" }}>
+                <div className="nectar-stat-icon-wrap" style={{ background: "rgba(58, 52, 47, 0.1)", color: "#3a342f" }}>
                   <Users size={20} />
                 </div>
               </div>
               <div className="nectar-stat-val">{funnel.applications || overview.applicationsTotal || 0}</div>
-              <div className="nectar-stat-meta" style={{ color: "#7c3aed" }}>
+              <div className="nectar-stat-meta" style={{ color: "#3a342f" }}>
                 <span>In selected date period</span>
               </div>
             </div>
@@ -246,12 +246,12 @@ export default function EmployerAnalytics() {
             <div className="nectar-stat-card">
               <div className="nectar-stat-top">
                 <span className="nectar-stat-label">Interviews Conducted</span>
-                <div className="nectar-stat-icon-wrap" style={{ background: "rgba(37, 99, 235, 0.1)", color: "#2563eb" }}>
+                <div className="nectar-stat-icon-wrap" style={{ background: "rgba(180, 72, 28, 0.1)", color: "#b4481c" }}>
                   <Calendar size={20} />
                 </div>
               </div>
               <div className="nectar-stat-val">{funnel.interview || overview.interviewsTotal || 0}</div>
-              <div className="nectar-stat-meta" style={{ color: "#2563eb" }}>
+              <div className="nectar-stat-meta" style={{ color: "#b4481c" }}>
                 <span>
                   {formatRate(funnel.conversionRates?.reviewToInterviewRate)} review-to-interview
                 </span>
@@ -307,8 +307,8 @@ export default function EmployerAnalytics() {
               </div>
 
               <div style={{ padding: "1rem", borderRadius: "10px", background: "var(--color-bg-secondary, rgba(0,0,0,0.02))", border: "1px solid var(--color-border)" }}>
-                <div style={{ fontSize: "0.75rem", fontWeight: 700, color: "#2563eb", textTransform: "uppercase" }}>3. Interview</div>
-                <div style={{ fontSize: "1.5rem", fontWeight: 800, margin: "0.35rem 0", color: "#2563eb" }}>{funnel.interview || 0}</div>
+                <div style={{ fontSize: "0.75rem", fontWeight: 700, color: "#b4481c", textTransform: "uppercase" }}>3. Interview</div>
+                <div style={{ fontSize: "1.5rem", fontWeight: 800, margin: "0.35rem 0", color: "#b4481c" }}>{funnel.interview || 0}</div>
                 <div style={{ fontSize: "0.75rem", color: "var(--color-text-secondary)" }}>
                   {formatRate(funnel.conversionRates?.reviewToInterviewRate)}
                 </div>
@@ -373,8 +373,8 @@ export default function EmployerAnalytics() {
                               fontWeight: 700,
                               padding: "0.2rem 0.5rem",
                               borderRadius: "4px",
-                              background: job.status === "PUBLISHED" ? "rgba(34, 197, 94, 0.1)" : "rgba(107, 114, 128, 0.1)",
-                              color: job.status === "PUBLISHED" ? "#16a34a" : "#4b5563",
+                              background: job.status === "PUBLISHED" ? "rgba(34, 197, 94, 0.1)" : "rgba(111, 104, 97, 0.1)",
+                              color: job.status === "PUBLISHED" ? "#16a34a" : "#575049",
                             }}
                           >
                             {job.status}

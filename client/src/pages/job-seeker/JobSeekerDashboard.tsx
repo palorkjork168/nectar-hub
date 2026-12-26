@@ -87,19 +87,19 @@ export default function JobSeekerDashboard() {
         );
       case "REVIEWING":
         return (
-          <span style={{ fontSize: "0.75rem", fontWeight: 700, padding: "0.25rem 0.65rem", borderRadius: "9999px", backgroundColor: "rgba(59, 130, 246, 0.12)", color: "#2563eb", border: "1px solid rgba(59, 130, 246, 0.3)" }}>
+          <span style={{ fontSize: "0.75rem", fontWeight: 700, padding: "0.25rem 0.65rem", borderRadius: "9999px", backgroundColor: "rgba(180, 72, 28, 0.12)", color: "#b4481c", border: "1px solid rgba(180, 72, 28, 0.3)" }}>
             Reviewing
           </span>
         );
       case "INTERVIEW":
         return (
-          <span style={{ fontSize: "0.75rem", fontWeight: 700, padding: "0.25rem 0.65rem", borderRadius: "9999px", backgroundColor: "rgba(139, 92, 246, 0.12)", color: "#7c3aed", border: "1px solid rgba(139, 92, 246, 0.3)" }}>
+          <span style={{ fontSize: "0.75rem", fontWeight: 700, padding: "0.25rem 0.65rem", borderRadius: "9999px", backgroundColor: "rgba(58, 52, 47, 0.12)", color: "#3a342f", border: "1px solid rgba(58, 52, 47, 0.3)" }}>
             Interview Stage
           </span>
         );
       case "ACCEPTED":
         return (
-          <span style={{ fontSize: "0.75rem", fontWeight: 700, padding: "0.25rem 0.65rem", borderRadius: "9999px", backgroundColor: "rgba(255, 225, 124, 0.12)", color: "var(--color-primary-text)", border: "1px solid rgba(255, 225, 124, 0.3)" }}>
+          <span style={{ fontSize: "0.75rem", fontWeight: 700, padding: "0.25rem 0.65rem", borderRadius: "9999px", backgroundColor: "rgba(245, 134, 81, 0.12)", color: "var(--color-primary-text)", border: "1px solid rgba(245, 134, 81, 0.3)" }}>
             Accepted Offer
           </span>
         );
@@ -160,13 +160,13 @@ export default function JobSeekerDashboard() {
               <span className="nectar-stat-label">Active Applications</span>
               <div
                 className="nectar-stat-icon-wrap"
-                style={{ backgroundColor: "rgba(37, 99, 235, 0.1)", color: "#2563eb", border: "1px solid rgba(37, 99, 235, 0.2)" }}
+                style={{ backgroundColor: "rgba(180, 72, 28, 0.1)", color: "#b4481c", border: "1px solid rgba(180, 72, 28, 0.2)" }}
               >
                 <FileText size={20} />
               </div>
             </div>
             <div className="nectar-stat-val">{applications.length}</div>
-            <div className="nectar-stat-meta" style={{ color: "#2563eb" }}>
+            <div className="nectar-stat-meta" style={{ color: "#b4481c" }}>
               <span>Track progress</span>
               <ArrowRight size={13} />
             </div>
@@ -196,13 +196,13 @@ export default function JobSeekerDashboard() {
               <span className="nectar-stat-label">Interviews</span>
               <div
                 className="nectar-stat-icon-wrap"
-                style={{ backgroundColor: "rgba(124, 58, 237, 0.1)", color: "#7c3aed", border: "1px solid rgba(124, 58, 237, 0.2)" }}
+                style={{ backgroundColor: "rgba(58, 52, 47, 0.1)", color: "#3a342f", border: "1px solid rgba(58, 52, 47, 0.2)" }}
               >
                 <Calendar size={20} />
               </div>
             </div>
             <div className="nectar-stat-val">{upcomingInterviews.length}</div>
-            <div className="nectar-stat-meta" style={{ color: "#7c3aed" }}>
+            <div className="nectar-stat-meta" style={{ color: "#3a342f" }}>
               <span>Scheduled meetings</span>
               <ArrowRight size={13} />
             </div>
@@ -214,7 +214,7 @@ export default function JobSeekerDashboard() {
               <span className="nectar-stat-label">Profile Strength</span>
               <div
                 className="nectar-stat-icon-wrap"
-                style={{ backgroundColor: "rgba(255, 225, 124, 0.1)", color: "var(--color-primary-text)", border: "1px solid rgba(255, 225, 124, 0.2)" }}
+                style={{ backgroundColor: "rgba(245, 134, 81, 0.1)", color: "var(--color-primary-text)", border: "1px solid rgba(245, 134, 81, 0.2)" }}
               >
                 <Award size={20} />
               </div>
@@ -395,7 +395,7 @@ export default function JobSeekerDashboard() {
           <div className="nectar-card">
             <div className="nectar-card-header">
               <h3 className="nectar-card-title">
-                <Calendar size={18} style={{ color: "#7c3aed" }} />
+                <Calendar size={18} style={{ color: "#3a342f" }} />
                 Scheduled Interviews
               </h3>
               <Link to="/job-seeker/interviews" className="btn btn-ghost" style={{ fontSize: "0.8125rem", padding: "0.35rem 0.75rem" }}>

@@ -8,6 +8,7 @@ import {
   Users,
   ShieldCheck,
   Flag,
+  MessageSquareQuote,
   ScrollText,
   Settings,
   User,
@@ -52,6 +53,7 @@ export default function AdminSidebar({ open, onClose }: AdminSidebarProps) {
         { label: "Companies", path: "/admin/companies", icon: Building2 },
         { label: "Jobs", path: "/admin/jobs", icon: Briefcase },
         { label: "Categories", path: "/admin/categories", icon: Layers },
+        { label: "Feedback", path: "/admin/feedback", icon: MessageSquareQuote },
       ],
     },
     {

@@ -21,7 +21,7 @@ You are the **Senior UI/UX Engineer** for Nectar Hub. Your responsibility is to 
 Audit the target views across these core dimensions:
 
 1. **Brand Tokens & Visual Hierarchy**:
-   - Check official color tokens (`#ffe17c`, surface backgrounds, neutral borders). Ensure no rogue hex values bypass the design system.
+   - Check official color tokens (logo honey `#ffe07c` to coral `#f58651`, surface backgrounds, neutral borders). Ensure no rogue hex values bypass the design system.
    - Verify typography consistency (`Onest` body, `Bricolage Grotesque` display/headings, `Space Mono` code/numeric badges).
    - Ensure component reuse: `<NectarLogo />`, `<BackButton />`, `<Modal />`, `<Pagination />`.
 2. **Dual Theme Architecture (Light & Dark)**:

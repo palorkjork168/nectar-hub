@@ -17,9 +17,9 @@ interface StagedSkill {
 }
 
 const SKILL_LEVELS: { value: SkillLevel; label: string; color: string }[] = [
-  { value: "BEGINNER", label: "Beginner", color: "#64748b" },
-  { value: "INTERMEDIATE", label: "Intermediate", color: "#0284c7" },
-  { value: "ADVANCED", label: "Advanced", color: "#7c3aed" },
+  { value: "BEGINNER", label: "Beginner", color: "#6f6861" },
+  { value: "INTERMEDIATE", label: "Intermediate", color: "#b4481c" },
+  { value: "ADVANCED", label: "Advanced", color: "#3a342f" },
   { value: "EXPERT", label: "Expert", color: "#059669" },
 ];
 
@@ -378,7 +378,7 @@ export default function SkillsSection({ skills = [] }: SkillsSectionProps) {
                       padding: "0.25rem 0.6rem",
                       fontSize: "0.75rem",
                       borderRadius: "9999px",
-                      background: "var(--color-surface-muted, #f1f5f9)",
+                      background: "var(--color-surface-muted, #f5f2ef)",
                       color: "var(--color-text)",
                       border: "1px solid var(--color-border)",
                       cursor: "pointer",
@@ -436,7 +436,7 @@ export default function SkillsSection({ skills = [] }: SkillsSectionProps) {
                   textAlign: "center",
                   color: "var(--color-text-secondary)",
                   fontSize: "0.875rem",
-                  background: "var(--color-surface-muted, #f8fafc)",
+                  background: "var(--color-surface-muted, #faf8f6)",
                   borderRadius: "10px",
                   border: "1px dashed var(--color-border)",
                 }}
@@ -480,7 +480,7 @@ export default function SkillsSection({ skills = [] }: SkillsSectionProps) {
                         fontSize: "0.75rem",
                         borderRadius: "6px",
                         border: "1px solid var(--color-border)",
-                        backgroundColor: "var(--color-surface-muted, #f8fafc)",
+                        backgroundColor: "var(--color-surface-muted, #faf8f6)",
                         color: "var(--color-text)",
                         cursor: "pointer",
                       }}

@@ -1,11 +1,7 @@
-import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import type { Job } from "../../types/job";
 import { MapPin, Clock, Building2, DollarSign, Bookmark, BookmarkCheck, ArrowRight } from "lucide-react";
-import { useAuth } from "../../contexts/AuthContext";
-import { useToast } from "../../contexts/ToastContext";
-import api from "../../services/api";
-import { getApiError } from "../../utils/apiError";
+import { useSaveJob } from "../../hooks/useSaveJob";
 import letterMark from "../../assets/logo/letterMark.png";
 import { getPublicJobLabels } from "../../utils/publicJobLabels";
 
@@ -13,25 +9,12 @@ interface JobCardProps {
   job: Job;
   matchPercentage?: number;
   actionButton?: React.ReactNode;
-  variant?: "default" | "compact";
 }
 
-export default function JobCard({ job, actionButton, variant = "default" }: JobCardProps) {
-  const { user } = useAuth();
-  const toast = useToast();
+export default function JobCard({ job, actionButton }: JobCardProps) {
   const navigate = useNavigate();
-  const [isSaved, setIsSaved] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
+  const { isSaved, isSaving, toggleSave } = useSaveJob(job.id);
   const { title, company } = getPublicJobLabels(job);
-
-  const getInitials = (name?: string) => {
-    if (!name) return "NH";
-    const parts = name.trim().split(" ");
-    if (parts.length >= 2) {
-      return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
-    }
-    return name.slice(0, 2).toUpperCase();
-  };
 
   const formatEmploymentType = (type: string) => {
     switch (type) {
@@ -68,65 +51,13 @@ export default function JobCard({ job, actionButton, variant = "default" }: JobC
     return "Negotiable";
   };
 
-  const handleToggleSave = async (e: React.MouseEvent) => {
+  const handleToggleSave = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-
-    if (!user) {
-      toast.info("Please sign in to save this job");
-      navigate("/login?redirect=" + encodeURIComponent(`/jobs/${job.id}`));
-      return;
-    }
-
-    try {
-      setIsSaving(true);
-      if (isSaved) {
-        await api.delete(`/jobs/${job.id}/save`);
-        setIsSaved(false);
-        toast.info("Job removed from saved list");
-      } else {
-        await api.post(`/jobs/${job.id}/save`);
-        setIsSaved(true);
-        toast.success("Job saved successfully");
-      }
-    } catch (error) {
-      toast.error(getApiError(error, "Could not update your saved jobs. Please try again."));
-    } finally {
-      setIsSaving(false);
-    }
+    void toggleSave();
   };
 
   const salaryDisplay = formatSalary();
-  if (variant === "compact") {
-    const showSalary = job.is_salary_visible !== false && job.salary_type !== "NEGOTIABLE";
-    const currency = job.salary_currency || "USD";
-    const amount = (value: number) => `${currency} ${Number(value).toLocaleString(undefined, { maximumFractionDigits: 0 })}`;
-    const salary = !showSalary || (job.salary_min == null && job.salary_max == null)
-      ? "Salary negotiable"
-      : job.salary_min != null && job.salary_max != null
-        ? `${amount(job.salary_min)} – ${Number(job.salary_max).toLocaleString()}`
-        : job.salary_min != null ? `From ${amount(job.salary_min)}` : `Up to ${amount(job.salary_max!)}`;
-    return (
-      <article className="discovery-job-card">
-        <Link to={`/jobs/${job.id}`} className="discovery-job-link">
-          <div className="discovery-job-visual">
-            <span className="discovery-job-type">{formatEmploymentType(job.employment_type)}</span>
-            <div className="discovery-company-mark">
-              {job.Company?.logo_url ? <img src={job.Company.logo_url} alt="" onError={event => { event.currentTarget.src = letterMark; event.currentTarget.onerror = null; }} /> : <span>{getInitials(company)}</span>}
-            </div>
-            <span className="discovery-job-visual-label">{job.Company?.industry || "Career opportunity"}</span>
-            <ArrowRight size={18} className="discovery-job-arrow" aria-hidden="true" />
-          </div>
-          <div className="discovery-job-details">
-            <p className="discovery-job-company">{company || "Company"}</p>
-            <h3>{title}</h3>
-            <p className="discovery-job-location"><MapPin size={13} aria-hidden="true" />{job.location || "Location not specified"}</p>
-            <div className="discovery-job-salary"><span>{salary}</span>{showSalary && (job.salary_min != null || job.salary_max != null) && <small>/ {job.pay_period === "HOURLY" ? "hour" : job.pay_period === "YEARLY" ? "year" : "month"}</small>}</div>
-          </div>
-        </Link>
-      </article>
-    );
-  }
   return (
     <div className="card job-card-reference">
       <Link to={`/jobs/${job.id}`} className="job-card-inner-link" style={{ textDecoration: "none", color: "inherit" }}>
@@ -182,18 +113,18 @@ export default function JobCard({ job, actionButton, variant = "default" }: JobC
         <div className="job-card-bottom-row">
           <div className="job-card-meta-list">
             <span className="job-card-meta-item">
-              <MapPin size={15} style={{ color: "#64748b" }} />
+              <MapPin size={15} style={{ color: "#6f6861" }} />
               <span>{job.location || "Phnom Penh"}</span>
             </span>
 
             <span className="job-card-meta-item">
-              <DollarSign size={15} style={{ color: "#64748b" }} />
+              <DollarSign size={15} style={{ color: "#6f6861" }} />
               <span style={{ fontWeight: 600 }}>{salaryDisplay}</span>
             </span>
 
             <span className="job-card-meta-item">
-              <Clock size={15} style={{ color: "#64748b" }} />
-              <span>TBD</span>
+              <Clock size={15} style={{ color: "#6f6861" }} />
+              <span>{job.application_deadline ? `Apply by ${new Date(job.application_deadline).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}` : "Open until filled"}</span>
             </span>
           </div>
 

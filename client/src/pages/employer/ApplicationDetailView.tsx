@@ -193,9 +193,9 @@ export default function ApplicationDetailView() {
       case "OFFERED":
         return <span style={{ padding: "0.25rem 0.75rem", borderRadius: "999px", background: "rgba(16, 185, 129, 0.15)", color: "#10b981", fontWeight: 700, fontSize: "0.75rem" }}>Offer Extended</span>;
       case "INTERVIEW":
-        return <span style={{ padding: "0.25rem 0.75rem", borderRadius: "999px", background: "rgba(37, 99, 235, 0.15)", color: "#2563eb", fontWeight: 700, fontSize: "0.75rem" }}>Interview Stage</span>;
+        return <span style={{ padding: "0.25rem 0.75rem", borderRadius: "999px", background: "rgba(180, 72, 28, 0.15)", color: "#b4481c", fontWeight: 700, fontSize: "0.75rem" }}>Interview Stage</span>;
       case "SHORTLISTED":
-        return <span style={{ padding: "0.25rem 0.75rem", borderRadius: "999px", background: "rgba(124, 58, 237, 0.15)", color: "#7c3aed", fontWeight: 700, fontSize: "0.75rem" }}>Shortlisted</span>;
+        return <span style={{ padding: "0.25rem 0.75rem", borderRadius: "999px", background: "rgba(58, 52, 47, 0.15)", color: "#3a342f", fontWeight: 700, fontSize: "0.75rem" }}>Shortlisted</span>;
       case "REVIEWING":
         return <span style={{ padding: "0.25rem 0.75rem", borderRadius: "999px", background: "rgba(245, 158, 11, 0.15)", color: "#d97706", fontWeight: 700, fontSize: "0.75rem" }}>Reviewing</span>;
       case "REJECTED":
@@ -228,8 +228,8 @@ export default function ApplicationDetailView() {
                   width: "60px",
                   height: "60px",
                   borderRadius: "50%",
-                  background: "var(--color-primary, #ffe17c)",
-                  color: "#111827",
+                  background: "var(--brand-gradient)",
+                  color: "#171412",
                   fontWeight: 800,
                   fontSize: "1.25rem",
                   display: "flex",
@@ -514,8 +514,8 @@ export default function ApplicationDetailView() {
                       fontSize: "0.8125rem",
                       padding: "0.3rem 0.75rem",
                       borderRadius: "8px",
-                      background: "rgba(255, 225, 124, 0.2)",
-                      color: "#111827",
+                      background: "rgba(245, 134, 81, 0.2)",
+                      color: "#171412",
                       fontWeight: 600,
                     }}
                   >
@@ -659,8 +659,8 @@ export default function ApplicationDetailView() {
                       width: "12px",
                       height: "12px",
                       borderRadius: "50%",
-                      background: "var(--color-primary, #ffe17c)",
-                      border: "2px solid #111827",
+                      background: "var(--brand-gradient)",
+                      border: "2px solid #171412",
                     }}
                   />
                   <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
@@ -719,8 +719,8 @@ export default function ApplicationDetailView() {
                       maxWidth: "75%",
                       padding: "0.75rem 1rem",
                       borderRadius: "12px",
-                      background: isCandidateSender ? "var(--color-surface)" : "var(--color-primary, #ffe17c)",
-                      color: isCandidateSender ? "var(--color-text-primary)" : "#111827",
+                      background: isCandidateSender ? "var(--color-surface)" : "var(--brand-gradient)",
+                      color: isCandidateSender ? "var(--color-text-primary)" : "#171412",
                       border: "1px solid var(--color-border)",
                       fontSize: "0.875rem",
                     }}
@@ -843,7 +843,7 @@ export default function ApplicationDetailView() {
                             style={{
                               fontSize: "0.8125rem",
                               fontWeight: 600,
-                              color: "#2563eb",
+                              color: "#b4481c",
                               textDecoration: "none",
                               display: "inline-flex",
                               alignItems: "center",

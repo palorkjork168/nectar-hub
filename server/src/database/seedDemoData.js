@@ -52,6 +52,13 @@ async function main() {
     const admin = await put('User', 'admin', { first_name: 'Sothea', last_name: 'Nhem', email: 'sothea.nhem@nectar.example', password_hash, status: 'ACTIVE', email_notifications_enabled: false });
     await grant(admin, 'ADMIN');
 
+    const quotes = [
+      ['mekong-digital-studio:employee', 'Frontend Engineer', 'I applied on a Sunday evening and saw the status change on Tuesday. I never had to email anyone to ask if they had read it.', 'APPROVED'],
+      ['palm-grove-hospitality:owner', 'People and Operations Manager, hotel', 'We used to keep applicants in a Telegram group and a spreadsheet. Now the three of us look at the same list and know who is calling whom.', 'APPROVED'],
+      ['jasmine-learning-centre:employee', 'English Language Instructor', 'The interview time and the address were in my account, so I could check them again on the way there.', 'APPROVED'],
+      ['saffron-market-collective:employee', 'Digital Marketing Specialist', 'I like that I can filter by salary. It would help to see how many people have already applied.', 'PENDING'],
+    ];
+
     for (const [i, story] of stories.entries()) {
       const [name, industry, city, departmentName, title, skill, categoryName, ownerFirst, ownerLast, first, last, institution, field, min, max, description, stage] = story;
       const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
@@ -61,6 +68,8 @@ async function main() {
       await grant(owner, 'EMPLOYER');
       await grant(seeker, 'JOB_SEEKER');
       const company = await put('Company', slug, { owner_id: owner.id, name, description: `${name} is a locally focused ${industry.toLowerCase()} team based in ${city}. We value thoughtful work, professional growth, and lasting community relationships.`, industry, city, country: 'Cambodia', company_size: i % 3 === 0 ? '51-200' : '11-50', website: `https://${slug}.example`, email: `careers@${slug}.example`, address: `${city} business district`, status: 'ACTIVE', contact_person_name: `${ownerFirst} ${ownerLast}`, contact_person_position: 'People & Operations Manager' });
+      // Drawn for these fictional companies; a logo someone uploaded is never replaced
+      if (!company.logo_url) await company.update({ logo_url: `/demo-logos/${slug}.svg` }, { transaction });
       await put('CompanyUserRole', slug, { user_id: owner.id, company_id: company.id, role_id: roles.HR.id, created_by: owner.id });
       const [category] = await M.Category.findOrCreate({ where: { name: categoryName }, defaults: { slug: categoryName.toLowerCase().replace(/[^a-z0-9]+/g, '-'), description: `Career opportunities in ${categoryName.toLowerCase()}.`, icon: 'Briefcase' }, transaction });
       const bio = `${title} based in ${city}, with practical experience in ${skill.toLowerCase()}. I enjoy collaborative teams and work that makes daily life easier for customers.`;
@@ -80,6 +89,11 @@ async function main() {
       await put('Notification', slug, { user_id: seeker.id, type: 'APPLICATION_STATUS_CHANGED', title: stage === 'HIRED' ? 'Welcome to your new team' : 'Your application has an update', message: `${name} updated your application for ${title}.`, link: '/job-seeker/applications', is_read: i % 2 === 0, read_at: i % 2 === 0 ? date(-1) : null, metadata: { application_id: application.id, status: stage }, createdAt: date(changed) });
       await put('AuditLog', slug, { company_id: company.id, actor_user_id: owner.id, action: 'APPLICATION_STATUS_CHANGED', entity_type: 'Application', entity_id: application.id, description: `${ownerFirst} ${ownerLast} updated the ${title} application to ${stage.toLowerCase()}.`, metadata: { demo: true, status: stage }, createdAt: date(changed) });
       await put('ModerationReport', slug, { reporter_id: seeker.id, entity_type: 'JOB', entity_id: job.id, reason: ['Please clarify whether the salary range is monthly or annual.', 'The listing could be clearer about which days require office attendance.', 'Please confirm whether equivalent practical experience is accepted.', 'The office location description needs more detail for interview visitors.', 'Please clarify the responsibilities shared with other team members.'][i % 5], status: i % 3 === 0 ? 'INVESTIGATING' : 'RESOLVED', investigation_notes: i % 3 === 0 ? 'The moderation team has asked the employer to clarify the listing.' : 'The employer clarified the listing and the updated details were reviewed.', action_taken: i % 3 === 0 ? null : 'Listing clarified', resolved_by: i % 3 === 0 ? null : admin.id });
+    }
+
+    for (const [key, headline, message, status] of quotes) {
+      const approved = status === 'APPROVED';
+      await put('Feedback', key, { user_id: id(`User:${key}`), headline, message, status, reviewed_by: approved ? admin.id : null, reviewed_at: approved ? date(-1) : null });
     }
   });
 

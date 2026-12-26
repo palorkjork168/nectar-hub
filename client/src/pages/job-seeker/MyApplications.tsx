@@ -88,9 +88,9 @@ export default function MyApplications() {
               fontWeight: 600,
               padding: "0.2rem 0.6rem",
               borderRadius: "9999px",
-              backgroundColor: "rgba(37, 99, 235, 0.12)",
-              color: "#1d4ed8",
-              border: "1px solid rgba(37, 99, 235, 0.3)",
+              backgroundColor: "rgba(180, 72, 28, 0.12)",
+              color: "#8f3714",
+              border: "1px solid rgba(180, 72, 28, 0.3)",
             }}
           >
             <Eye size={12} /> In Review
@@ -107,9 +107,9 @@ export default function MyApplications() {
               fontWeight: 600,
               padding: "0.2rem 0.6rem",
               borderRadius: "9999px",
-              backgroundColor: "rgba(124, 58, 237, 0.12)",
-              color: "#6d28d9",
-              border: "1px solid rgba(124, 58, 237, 0.3)",
+              backgroundColor: "rgba(58, 52, 47, 0.12)",
+              color: "#3a342f",
+              border: "1px solid rgba(58, 52, 47, 0.3)",
             }}
           >
             <HelpCircle size={12} /> Interview
@@ -126,9 +126,9 @@ export default function MyApplications() {
               fontWeight: 600,
               padding: "0.2rem 0.6rem",
               borderRadius: "9999px",
-              backgroundColor: "rgba(255, 225, 124, 0.12)",
+              backgroundColor: "rgba(245, 134, 81, 0.12)",
               color: "var(--color-primary-text)",
-              border: "1px solid rgba(255, 225, 124, 0.3)",
+              border: "1px solid rgba(245, 134, 81, 0.3)",
             }}
           >
             <CheckCircle2 size={12} /> Accepted
@@ -164,9 +164,9 @@ export default function MyApplications() {
               fontWeight: 600,
               padding: "0.2rem 0.6rem",
               borderRadius: "9999px",
-              backgroundColor: "#f3f4f6",
-              color: "#6b7280",
-              border: "1px solid #e5e7eb",
+              backgroundColor: "#f5f2ef",
+              color: "#6f6861",
+              border: "1px solid #e9e4df",
             }}
           >
             Withdrawn
@@ -257,7 +257,7 @@ export default function MyApplications() {
               height: "64px",
               borderRadius: "50%",
               backgroundColor: "var(--primary-bg)",
-              color: "var(--primary)",
+              color: "var(--brand-deep)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -306,7 +306,7 @@ export default function MyApplications() {
                             height: "38px",
                             borderRadius: "var(--radius-md)",
                             backgroundColor: "var(--primary-bg)",
-                            color: "var(--primary)",
+                            color: "var(--brand-deep)",
                             display: "flex",
                             alignItems: "center",
                             justifyContent: "center",
@@ -346,7 +346,7 @@ export default function MyApplications() {
                               textDecoration: "none",
                               display: "block",
                             }}
-                            onMouseEnter={(e) => (e.currentTarget.style.color = "var(--primary)")}
+                            onMouseEnter={(e) => (e.currentTarget.style.color = "var(--brand-deep)")}
                             onMouseLeave={(e) => (e.currentTarget.style.color = "var(--text-main)")}
                           >
                             {jobTitle}

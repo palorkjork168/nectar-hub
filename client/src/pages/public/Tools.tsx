@@ -95,7 +95,7 @@ export default function Tools() {
         {/* Resume ATS Checker Tool Card */}
         <div className="card" style={{ padding: "2.25rem", borderRadius: "var(--radius-xl)" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "1.5rem" }}>
-            <div style={{ width: "40px", height: "40px", borderRadius: "10px", background: "rgba(255, 225, 124, 0.12)", color: "var(--color-primary-text)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <div style={{ width: "40px", height: "40px", borderRadius: "10px", background: "rgba(245, 134, 81, 0.12)", color: "var(--color-primary-text)", display: "flex", alignItems: "center", justifyContent: "center" }}>
               <FileText size={20} />
             </div>
             <div>

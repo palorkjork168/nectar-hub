@@ -1,25 +1,25 @@
 /* ==========================================================================
    NECTAR HUB — SUPER ADMIN PORTAL V1 DESIGN SYSTEM
-   Brand Base: #ffe17c | UI Typography: Onest | Headings: Bricolage Grotesque
+   Brand Base: #f58651 | UI Typography: Onest | Headings: Bricolage Grotesque
    Strict WCAG AA contrast compliance across Light and Dark themes
    ========================================================================== */
 
 :root {
   /* Brand Yellow Palette */
-  --nectar-brand: #ffe17c;
-  --nectar-brand-hover: #ffd95c;
-  --nectar-brand-active: #f2c94c;
-  --nectar-brand-tint: #fff9df;
-  --nectar-brand-soft: rgba(255, 225, 124, 0.16);
-  --nectar-brand-border: rgba(255, 225, 124, 0.40);
-  --nectar-brand-text: #111827;
+  --nectar-brand: #f58651;
+  --nectar-brand-hover: #ee7740;
+  --nectar-brand-active: #de6831;
+  --nectar-brand-tint: #fff6ec;
+  --nectar-brand-soft: rgba(245, 134, 81, 0.16);
+  --nectar-brand-border: rgba(245, 134, 81, 0.40);
+  --nectar-brand-text: #171412;
 
   /* Supporting Semantic Accents */
   --nectar-amber: #f59e0b;
-  --nectar-dark-amber: #b45309;
-  --nectar-sky: #0284c7;
-  --nectar-indigo: #4f46e5;
-  --nectar-coral: #ff5757;
+  --nectar-dark-amber: #8f3714;
+  --nectar-sky: #b4481c;
+  --nectar-indigo: #8f3714;
+  --nectar-coral: #f58651;
   --nectar-success: #10b981;
   --nectar-danger: #ef4444;
 
@@ -31,17 +31,17 @@
 
 /* Light Theme Tokens */
 :root, [data-theme="light"] {
-  --admin-bg-page: #f8fafc;
-  --admin-bg-secondary: #f1f5f9;
+  --admin-bg-page: #faf8f6;
+  --admin-bg-secondary: #f5f2ef;
   --admin-surface: #ffffff;
-  --admin-surface-hover: #f1f5f9;
-  --admin-surface-subtle: #f8fafc;
-  --admin-text-heading: #0f172a;
-  --admin-text-body: #334155;
-  --admin-text-muted: #64748b;
-  --admin-border-subtle: rgba(15, 23, 42, 0.06);
-  --admin-border-default: rgba(15, 23, 42, 0.12);
-  --admin-border-strong: rgba(15, 23, 42, 0.22);
+  --admin-surface-hover: #f5f2ef;
+  --admin-surface-subtle: #faf8f6;
+  --admin-text-heading: #171412;
+  --admin-text-body: #45403b;
+  --admin-text-muted: #6f6861;
+  --admin-border-subtle: rgba(23, 20, 18, 0.06);
+  --admin-border-default: rgba(23, 20, 18, 0.12);
+  --admin-border-strong: rgba(23, 20, 18, 0.22);
   --admin-card-shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.03);
   --admin-modal-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
 }
@@ -277,7 +277,7 @@
 .admin-stat-card:hover {
   border-color: var(--admin-border-default);
   transform: translateY(-2px);
-  box-shadow: 0 8px 20px -3px rgba(15, 23, 42, 0.08), 0 3px 6px -2px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 8px 20px -3px rgba(23, 20, 18, 0.08), 0 3px 6px -2px rgba(23, 20, 18, 0.04);
 }
 
 /* Tables */
@@ -330,7 +330,7 @@
 }
 
 .admin-table tbody tr:nth-child(even) {
-  background-color: rgba(248, 250, 252, 0.6);
+  background-color: rgba(250, 248, 246, 0.6);
 }
 
 .admin-table tbody tr:hover {
@@ -397,8 +397,8 @@
 
 .admin-input:focus,
 .admin-input-group:focus-within {
-  border-color: var(--nectar-brand, #ffe17c);
-  box-shadow: 0 0 0 3px rgba(255, 225, 124, 0.45) !important;
+  border-color: var(--nectar-brand, #f58651);
+  box-shadow: 0 0 0 3px rgba(245, 134, 81, 0.45) !important;
   outline: none;
 }
 

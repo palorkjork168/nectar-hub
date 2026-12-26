@@ -211,7 +211,7 @@ export default function AuditLogsPage() {
         {/* Table */}
         {isLoading ? (
           <div style={{ textAlign: "center", padding: "4rem 0" }}>
-            <Loader2 size={32} className="admin-spin" style={{ margin: "0 auto", color: "var(--nectar-brand)" }} />
+            <Loader2 size={32} className="admin-spin" style={{ margin: "0 auto", color: "var(--brand-deep)" }} />
             <p style={{ marginTop: "0.5rem", fontSize: "0.8125rem", color: "var(--admin-text-muted)" }}>
               Loading audit trail...
             </p>

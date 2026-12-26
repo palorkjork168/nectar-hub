@@ -20,6 +20,7 @@ const Category = require("./Category");
 const ModerationReport = require("./ModerationReport");
 const PlatformSetting = require("./PlatformSetting");
 const Message = require("./Message");
+const Feedback = require("./Feedback");
 
 // User Role Many-to-Many
 User.belongsToMany(Role, {
@@ -274,6 +275,16 @@ Category.hasMany(Job, {
   as: "jobs",
 });
 
+User.hasOne(Feedback, {
+  foreignKey: "user_id",
+  onDelete: "CASCADE",
+});
+
+Feedback.belongsTo(User, {
+  foreignKey: "user_id",
+  as: "author",
+});
+
 module.exports = {
   User,
   Role,
@@ -297,5 +308,6 @@ module.exports = {
   ModerationReport,
   PlatformSetting,
   Message,
+  Feedback,
 };
 

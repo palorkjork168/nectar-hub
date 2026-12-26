@@ -37,13 +37,13 @@ export default function RecommendedJobs() {
           alignItems: "flex-start",
           gap: "0.75rem",
           padding: "1rem 1.25rem",
-          backgroundColor: "rgba(37, 99, 235, 0.05)",
-          border: "1px solid rgba(37, 99, 235, 0.15)",
+          backgroundColor: "rgba(180, 72, 28, 0.05)",
+          border: "1px solid rgba(180, 72, 28, 0.15)",
           borderRadius: "var(--radius-md)",
           marginBottom: "1.5rem",
         }}
       >
-        <Info size={18} style={{ color: "var(--primary)", flexShrink: 0, marginTop: "0.1rem" }} />
+        <Info size={18} style={{ color: "var(--brand-deep)", flexShrink: 0, marginTop: "0.1rem" }} />
         <div style={{ fontSize: "0.84375rem", color: "var(--text-main)", lineHeight: 1.5 }}>
           <strong>How recommendations work:</strong> Our matching engine evaluates the technical and soft skills listed in your profile against the required and preferred skills on active job postings. Adding more relevant skills to your profile increases recommendation accuracy.
         </div>
@@ -89,8 +89,8 @@ export default function RecommendedJobs() {
               width: "64px",
               height: "64px",
               borderRadius: "50%",
-              backgroundColor: "rgba(124, 58, 237, 0.1)",
-              color: "#7c3aed",
+              backgroundColor: "rgba(58, 52, 47, 0.1)",
+              color: "#3a342f",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",

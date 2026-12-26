@@ -80,10 +80,10 @@ export default class ErrorBoundary extends Component<Props, State> {
             </div>
 
             <div>
-              <h2 style={{ fontSize: "1.25rem", fontWeight: 700, margin: "0 0 0.5rem 0", color: "var(--color-text, #0f172a)" }}>
+              <h2 style={{ fontSize: "1.25rem", fontWeight: 700, margin: "0 0 0.5rem 0", color: "var(--color-text, #171412)" }}>
                 Something went wrong
               </h2>
-              <p style={{ fontSize: "0.875rem", color: "var(--color-text-secondary, #475569)", margin: 0, lineHeight: 1.5 }}>
+              <p style={{ fontSize: "0.875rem", color: "var(--color-text-secondary, #575049)", margin: 0, lineHeight: 1.5 }}>
                 An unexpected error occurred while loading this page. Please try refreshing the page or return home.
               </p>
             </div>

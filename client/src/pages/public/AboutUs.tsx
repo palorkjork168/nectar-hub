@@ -1,204 +1,167 @@
-import { ArrowUpRight, BriefcaseBusiness, ClipboardCheck, Compass, Minus, Plus, Search, Target, UsersRound } from "lucide-react";
-import { useState } from "react";
+import { useRef } from "react";
 import { Link } from "react-router-dom";
+import { BellRing, Check, ChevronLeft, ChevronRight, ClipboardCheck, Clock, Compass, LockKeyhole, Megaphone, MessageSquareQuote, Search, ShieldCheck, Target, UsersRound } from "lucide-react";
+import visionPhoto from "../../assets/images/phnom-penh-dusk.webp";
+import missionPhoto from "../../assets/images/ikat-weaving.webp";
 import architectPortrait from "../../assets/team/architect.webp";
 import designerPortrait from "../../assets/team/designer.webp";
 import operationsPortrait from "../../assets/team/operations.webp";
-import { useAuth } from "../../contexts/AuthContext";
+import AboutSlides from "../../components/about/AboutSlides";
+import { NectarIcon } from "../../components/brand/NectarLogo";
+import PhotoCredit from "../../components/home/PhotoCredit";
+import { useHireLink } from "../../hooks/useHireLink";
+import { useJobFilters } from "../../hooks/usePublicData";
+import "../../styles/home.css";
 import "../../styles/about.css";
 
-const teamMembers = [
-  {
-    title: "Lead Architect",
-    focus: "System & Infrastructure",
-    bio: "Builds the systems behind Nectar Hub, from the platform architecture to the data that moves through it.",
-    image: architectPortrait,
-  },
-  {
-    title: "Product Designer",
-    focus: "UI / UX & Experience",
-    bio: "Designs the interfaces and everyday workflows job seekers and employers use.",
-    image: designerPortrait,
-  },
-  {
-    title: "Head of Operations",
-    focus: "Talent & Partnerships",
-    bio: "Supports employer onboarding and coordinates operations and partnerships.",
-    image: operationsPortrait,
-  },
+const mission = [
+  "Tell every applicant where they stand",
+  "Give hiring teams one place to work",
+  "Review companies before their jobs go live",
+  "Keep profiles private until someone applies",
 ];
 
-const capabilities = [
-  {
-    id: "find",
-    audience: "Job seekers",
-    title: "Find open roles",
-    detail: "Search by keyword and location to find opportunities that fit what you’re looking for.",
-    icon: Search,
-  },
-  {
-    id: "track",
-    audience: "Job seekers",
-    title: "Track applications",
-    detail: "Apply with your profile and see where each application stands, including upcoming interviews.",
-    icon: ClipboardCheck,
-  },
-  {
-    id: "publish",
-    audience: "Employers",
-    title: "Post a job",
-    detail: "Share the role, its requirements, and what candidates should submit when they apply.",
-    icon: BriefcaseBusiness,
-  },
-  {
-    id: "review",
-    audience: "Employers",
-    title: "Review candidates",
-    detail: "Review applications, build a shortlist, and schedule interviews in one place.",
-    icon: UsersRound,
-  },
-] as const;
+const strengths = [
+  { icon: ShieldCheck, title: "Companies are reviewed", detail: "An admin approves each company before its jobs can go live." },
+  { icon: LockKeyhole, title: "Profiles stay private", detail: "A company sees yours only when you apply to one of its jobs." },
+  { icon: Clock, title: "Old jobs drop off", detail: "A job leaves the list once its deadline has passed." },
+  { icon: BellRing, title: "Changes reach you", detail: "You get a notification when the status of your application changes." },
+  { icon: MessageSquareQuote, title: "Feedback is unedited", detail: "We choose what to show, and never change what a member wrote." },
+];
 
-type Capability = (typeof capabilities)[number]["id"];
+const team = [
+  { title: "Lead Architect", focus: "Builds the platform and looks after its data", image: architectPortrait },
+  { title: "Product Designer", focus: "Designs what job seekers and employers use", image: designerPortrait },
+  { title: "Head of Operations", focus: "Helps employers get started", image: operationsPortrait },
+];
+
+/** Live numbers from the platform; left out while there is nothing to count. */
+function Numbers() {
+  const { data } = useJobFilters();
+  if (!data || data.companies.length === 0) return null;
+  const jobs = data.companies.reduce((sum, { count }) => sum + count, 0);
+  const cities = new Set(data.companies.map(({ city }) => city).filter(Boolean)).size;
+  const numbers = [
+    [jobs, jobs === 1 ? "open job" : "open jobs"],
+    [data.companies.length, data.companies.length === 1 ? "company hiring" : "companies hiring"],
+    [data.categories.length, data.categories.length === 1 ? "field of work" : "fields of work"],
+    [cities, cities === 1 ? "city or province" : "cities and provinces"],
+  ] as const;
+  return (
+    <section className="about-numbers" aria-label="Nectar Hub today">
+      <dl className="home-wrap">
+        {numbers.filter(([value]) => value > 0).map(([value, label]) => <div key={label}><dt>{label}</dt><dd>{value.toLocaleString()}</dd></div>)}
+      </dl>
+    </section>
+  );
+}
 
 export default function AboutUs() {
-  const { user, isEmployer, isJobSeeker } = useAuth();
-  const startHiring = user ? "/employer/company" : "/register?type=employer";
-  const [selectedCapability, setSelectedCapability] = useState<Capability | null>();
-  const activeCapability = selectedCapability === undefined ? (isEmployer ? "publish" : "find") : selectedCapability;
-  const capabilityLinks = {
-    find: { to: "/jobs", label: "Browse jobs" },
-    track: isJobSeeker
-      ? { to: "/job-seeker/applications", label: "My applications" }
-      : { to: "/register", label: "Create an account" },
-    publish: isEmployer
-      ? { to: "/employer/jobs/new", label: "Create a job post" }
-      : { to: startHiring, label: "Get started" },
-    review: isEmployer
-      ? { to: "/employer/applicants", label: "View applicants" }
-      : { to: startHiring, label: "Get started" },
-  };
+  const hireLink = useHireLink();
+  const row = useRef<HTMLUListElement>(null);
+  const services = [
+    { icon: Search, title: "Find open jobs", detail: "Search by keyword, place, type of work and salary.", to: "/jobs", action: "Browse jobs" },
+    { icon: ClipboardCheck, title: "Follow applications", detail: "See your status, interviews and messages in one account.", to: "/job-seeker/applications", action: "Your applications" },
+    { icon: Megaphone, title: "Post a job", detail: "Describe the role and what people should send you.", to: hireLink, action: "Post a job" },
+    { icon: UsersRound, title: "Review applicants", detail: "Shortlist, interview and decide together with your team.", to: hireLink, action: "Start hiring" },
+  ];
+
+  function slideRow(direction: number) {
+    const card = row.current?.firstElementChild as HTMLElement | null;
+    if (card) row.current?.scrollBy({ left: direction * (card.offsetWidth + 20) });
+  }
 
   return (
-    <div className="about-editorial">
-      <section className="about-opening" aria-labelledby="about-title">
-        <div className="about-opening-inner">
-          <div className="about-intro" data-rev>
-            <h1 id="about-title">About <span>Nectar Hub.</span></h1>
-            <p>Nectar Hub brings job seekers and employers together. We help people find their next role and give teams one place to manage hiring.</p>
+    <div className="home about">
+      <section className="about-top" aria-labelledby="about-title">
+        <div className="home-wrap">
+          <h1 id="about-title">Hiring should be easier to follow</h1>
+          <p>Nectar Hub helps people in Cambodia find work, and gives companies one place to run their hiring.</p>
+        </div>
+      </section>
+
+      <Numbers />
+      <AboutSlides />
+
+      <section className="home-section" aria-labelledby="about-purpose-title">
+        <div className="home-wrap">
+          <div className="home-head home-head--center"><h2 id="about-purpose-title">Vision and mission</h2></div>
+          <div className="about-purpose">
+            <article>
+              <img src={visionPhoto} alt="" loading="lazy" />
+              <Compass size={24} aria-hidden="true" />
+              <div>
+                <h3>Our vision</h3>
+                <p>Hiring in Cambodia where everyone knows where they stand and what comes next.</p>
+              </div>
+              <PhotoCredit author="Dmitry A. Mottl" source="https://commons.wikimedia.org/wiki/File:Phnom_Penh_sunset.jpg" license="CC BY-SA 4.0" licenseUrl="https://creativecommons.org/licenses/by-sa/4.0/" />
+            </article>
+            <article className="about-mission">
+              <img src={missionPhoto} alt="" loading="lazy" />
+              <Target size={24} aria-hidden="true" />
+              <div>
+                <h3>Our mission</h3>
+                <ul>{mission.map((item) => <li key={item}><Check size={18} aria-hidden="true" />{item}</li>)}</ul>
+              </div>
+              <PhotoCredit author="IM7100" source="https://commons.wikimedia.org/wiki/File:Cambodian_weaving_with_ikat_technique.jpg" license="CC BY 4.0" licenseUrl="https://creativecommons.org/licenses/by/4.0/" />
+            </article>
           </div>
         </div>
       </section>
 
-      <div className="about-shell">
-        <section className="about-focus" id="about-story" aria-labelledby="about-focus-title">
-          <div className="about-focus-copy" data-rev>
-            <p className="about-kicker">Our story</p>
-            <h2 id="about-focus-title">Hiring should be easier to follow.</h2>
-            <p>We started with a question. Why is it so hard to know what happens after someone applies?</p>
-          </div>
-          <div className="about-story-map" data-rev>
-            <svg className="about-story-route" viewBox="0 0 1200 208" preserveAspectRatio="none" aria-hidden="true">
-              <path
-                d="M0 107 C31 107 46 139 72 139 C156 139 175 51 272 51 C349 51 375 95 472 95 C566 95 614 120 679 96 C756 69 785 36 872 36 C969 36 1007 18 1080 22 S1167 42 1200 12"
-                pathLength="1"
-                vectorEffect="non-scaling-stroke"
-              />
-            </svg>
-            <ol className="about-story-stops" role="list">
-              <li>
-                <h3>Looking for work</h3>
-                <p>Finding a role is just the start. Once the application goes out, it can be hard to tell where you stand.</p>
-              </li>
-              <li>
-                <h3>Hiring a team</h3>
-                <p>Employers have to keep track of each opening, who applied, and which interviews come next.</p>
-              </li>
-              <li>
-                <h3>Why we built Nectar</h3>
-                <p>We brought those steps into one place so applicants can follow their progress and hiring teams can pick up where they left off.</p>
-              </li>
-            </ol>
-          </div>
-        </section>
-      </div>
-
-      <section className="about-platform" id="about-platform" aria-labelledby="about-platform-title">
-        <div className="about-shell">
-          <h2 id="about-platform-title" data-rev>What we do<span>.</span></h2>
-          <div className="about-capabilities" data-rev>
-            {capabilities.map(({ id, audience, title, detail, icon: Icon }) => {
-              const active = id === activeCapability;
-              const action = capabilityLinks[id];
-              const detailId = `about-capability-${id}`;
-              return (
-                <article className="about-capability" data-active={active} key={id}>
-                  <h3>
-                    <button type="button" aria-expanded={active} aria-controls={detailId} onClick={() => setSelectedCapability(active ? null : id)}>
-                      <span className="about-capability-header" aria-hidden="true">
-                        <span>{audience}</span>
-                        <span className="about-capability-indicator">{active ? <Minus size={17} /> : <Plus size={17} />}</span>
-                      </span>
-                      <span className="about-capability-art" aria-hidden="true">
-                        <span className="about-capability-sheet">
-                          <Icon size={38} strokeWidth={1.45} />
-                        </span>
-                      </span>
-                      <span className="about-capability-title">{title}</span>
-                    </button>
-                  </h3>
-                  <div className="about-capability-detail" id={detailId} hidden={!active}>
-                    <p>{detail}</p>
-                    <Link to={action.to}>{action.label} <ArrowUpRight size={16} aria-hidden="true" /></Link>
-                  </div>
-                </article>
-              );
-            })}
+      <section className="home-section about-band" aria-labelledby="about-why-title">
+        <div className="home-wrap about-why">
+          <div className="about-why-mark" aria-hidden="true"><NectarIcon size={180} /></div>
+          <div className="about-why-words">
+            <h2 id="about-why-title">The question we started with</h2>
+            <p className="about-why-question">Why is it so hard to know what happens after someone applies?</p>
+            <p>Applicants wait without news. Hiring teams search through messages and files. We put both in one place, so nobody has to guess.</p>
           </div>
         </div>
       </section>
 
-      <div className="about-shell">
-        <section className="about-purpose" id="about-purpose" aria-labelledby="about-purpose-title">
-          <h2 id="about-purpose-title" data-rev>Mission &amp; vision<span>.</span></h2>
-          <div className="about-purpose-grid">
-            <article className="about-purpose-card about-purpose-mission" data-rev>
-              <Target className="about-purpose-art" aria-hidden="true" strokeWidth={.55} />
-              <h3>Our mission</h3>
-              <p>Make hiring easier to follow for applicants and employers.</p>
-            </article>
-            <article className="about-purpose-card about-purpose-vision" data-rev style={{ "--d": "90ms" } as React.CSSProperties}>
-              <Compass className="about-purpose-art" aria-hidden="true" strokeWidth={.55} />
-              <h3>Our vision</h3>
-              <p>A hiring process where everyone knows where they stand and what comes next.</p>
-            </article>
-          </div>
-        </section>
-
-        <section className="about-team" id="about-team" aria-labelledby="about-team-title">
-          <header className="about-team-header" data-rev>
-            <h2 id="about-team-title">The people behind Nectar<span>.</span></h2>
-            <p>Engineering, design, and operations work together to build and support the platform.</p>
-          </header>
-          <ul className="about-team-gallery" role="list">
-            {teamMembers.map((member, index) => (
-              <li key={member.title} data-rev style={{ "--d": `${index * 65}ms` } as React.CSSProperties}>
-                <div className="about-team-portrait">
-                  <img src={member.image} alt="" loading="lazy" decoding="async" />
-                </div>
-                <h3>{member.title}</h3>
-                <p className="about-team-focus">{member.focus}</p>
-                <p>{member.bio}</p>
-              </li>
+      <section className="home-section" aria-labelledby="about-services-title">
+        <div className="home-wrap">
+          <div className="home-head home-head--center"><h2 id="about-services-title">What we do</h2><p>Two services for people looking for work, and two for companies.</p></div>
+          <ul className="services about-services">
+            {services.map(({ icon: Icon, title, detail, to, action }) => (
+              <li key={title}><span><Icon size={24} aria-hidden="true" /></span><h3>{title}</h3><p>{detail}</p><Link to={to}>{action}</Link></li>
             ))}
           </ul>
-        </section>
+        </div>
+      </section>
 
-        <section className="about-contact" aria-labelledby="about-contact-title" data-rev>
-          <h2 id="about-contact-title">Have a question about Nectar?</h2>
-          <Link to="/contact">Contact Nectar Hub <ArrowUpRight size={18} aria-hidden="true" /></Link>
-        </section>
-      </div>
+      <section className="home-section about-band" aria-labelledby="about-strengths-title">
+        <div className="home-wrap">
+          <div className="home-head">
+            <div><h2 id="about-strengths-title">How we work</h2><p>What you can count on, whichever side you are on.</p></div>
+            <div className="home-arrows">
+              <button type="button" aria-label="Scroll back" onClick={() => slideRow(-1)}><ChevronLeft size={20} aria-hidden="true" /></button>
+              <button type="button" aria-label="Scroll forward" onClick={() => slideRow(1)}><ChevronRight size={20} aria-hidden="true" /></button>
+            </div>
+          </div>
+          <ul className="about-strengths" ref={row} tabIndex={0} aria-label="How we work">
+            {strengths.map(({ icon: Icon, title, detail }) => <li key={title}><Icon size={26} aria-hidden="true" /><h3>{title}</h3><p>{detail}</p></li>)}
+          </ul>
+        </div>
+      </section>
+
+      <section className="home-section" aria-labelledby="about-team-title">
+        <div className="home-wrap">
+          <div className="home-head home-head--center"><h2 id="about-team-title">Meet our team</h2><p>The people who build and support Nectar Hub.</p></div>
+          <ul className="about-team">
+            {team.map(({ title, focus, image }) => <li key={title}><img src={image} alt="" loading="lazy" /><h3>{title}</h3><p>{focus}</p></li>)}
+          </ul>
+        </div>
+      </section>
+
+      <section className="home-section home-wrap" aria-labelledby="about-contact-title">
+        <div className="start-panel">
+          <h2 id="about-contact-title">Have a question?</h2>
+          <p>Write to us about a job, an application, or hiring for your company.</p>
+          <div className="home-actions"><Link to="/contact" className="home-button home-button--white">Contact us</Link></div>
+        </div>
+      </section>
     </div>
   );
 }

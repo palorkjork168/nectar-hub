@@ -214,8 +214,8 @@ export default function CompanyProfile() {
               display: "inline-flex",
               alignItems: "center",
               gap: "0.4rem",
-              backgroundColor: "var(--color-primary, #ffe17c)",
-              color: "#111827",
+              backgroundColor: "var(--color-primary, #f58651)",
+              color: "#171412",
             }}
           >
             <Edit3 size={15} />
@@ -246,8 +246,8 @@ export default function CompanyProfile() {
               width: "60px",
               height: "60px",
               borderRadius: "14px",
-              background: "rgba(255, 225, 124, 0.2)",
-              color: "#111827",
+              background: "rgba(245, 134, 81, 0.2)",
+              color: "#171412",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",

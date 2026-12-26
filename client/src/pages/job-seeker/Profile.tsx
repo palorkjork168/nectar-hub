@@ -313,13 +313,13 @@ export default function Profile() {
         className="card"
         style={{
           marginBottom: "1.5rem",
-          background: "linear-gradient(135deg, rgba(37, 99, 235, 0.05) 0%, rgba(59, 130, 246, 0.1) 100%)",
-          borderColor: "rgba(37, 99, 235, 0.2)",
+          background: "linear-gradient(135deg, rgba(180, 72, 28, 0.05) 0%, rgba(180, 72, 28, 0.1) 100%)",
+          borderColor: "rgba(180, 72, 28, 0.2)",
         }}
       >
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "1rem", marginBottom: "0.75rem" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "0.625rem" }}>
-            <Sparkles size={20} style={{ color: "var(--color-primary-text, #2563eb)" }} />
+            <Sparkles size={20} style={{ color: "var(--color-primary-text, #b4481c)" }} />
             <h3 style={{ margin: 0, fontSize: "1.0625rem", fontWeight: 600, color: "var(--color-text)" }}>
               Profile Strength: {completion.percentage}%
             </h3>
@@ -345,9 +345,9 @@ export default function Profile() {
               width: `${completion.percentage}%`,
               backgroundColor:
                 completion.percentage === 100
-                  ? "var(--color-success, #ffe17c)"
+                  ? "var(--color-success, #f58651)"
                   : completion.percentage >= 60
-                  ? "var(--color-primary, #2563eb)"
+                  ? "var(--color-primary, #b4481c)"
                   : "var(--color-warning, #f59e0b)",
               borderRadius: "9999px",
               transition: "width 0.4s ease",
@@ -388,8 +388,8 @@ export default function Profile() {
                   width: "88px",
                   height: "88px",
                   borderRadius: "50%",
-                  backgroundColor: "var(--color-primary-light, #eff6ff)",
-                  color: "var(--color-primary-text, #2563eb)",
+                  backgroundColor: "var(--color-primary-light, #fff6ec)",
+                  color: "var(--color-primary-text, #b4481c)",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
@@ -420,8 +420,8 @@ export default function Profile() {
                   position: "absolute",
                   bottom: 0,
                   right: 0,
-                  backgroundColor: "var(--color-primary, #2563eb)",
-                  color: "white",
+                  backgroundColor: "var(--color-primary, #b4481c)",
+                  color: "var(--color-primary-text)",
                   border: "2px solid var(--color-surface, #fff)",
                   borderRadius: "50%",
                   width: "30px",
@@ -453,7 +453,7 @@ export default function Profile() {
                 </h2>
               </div>
 
-              <div style={{ fontSize: "1rem", color: "var(--color-primary-text, #2563eb)", fontWeight: 500, marginTop: "0.25rem" }}>
+              <div style={{ fontSize: "1rem", color: "var(--color-primary-text, #b4481c)", fontWeight: 500, marginTop: "0.25rem" }}>
                 {up?.professional_title || "Job Seeker / Specialist"}
               </div>
 

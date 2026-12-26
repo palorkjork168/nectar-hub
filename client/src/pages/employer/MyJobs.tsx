@@ -98,7 +98,7 @@ export default function MyJobs() {
         );
       case "DRAFT":
         return (
-          <span style={{ fontSize: "0.75rem", fontWeight: 700, padding: "0.2rem 0.6rem", borderRadius: "999px", background: "rgba(107, 114, 128, 0.12)", color: "#6b7280" }}>
+          <span style={{ fontSize: "0.75rem", fontWeight: 700, padding: "0.2rem 0.6rem", borderRadius: "999px", background: "rgba(111, 104, 97, 0.12)", color: "#6f6861" }}>
             Draft
           </span>
         );
@@ -110,7 +110,7 @@ export default function MyJobs() {
         );
       case "ARCHIVED":
         return (
-          <span style={{ fontSize: "0.75rem", fontWeight: 700, padding: "0.2rem 0.6rem", borderRadius: "999px", background: "rgba(156, 163, 175, 0.2)", color: "#4b5563" }}>
+          <span style={{ fontSize: "0.75rem", fontWeight: 700, padding: "0.2rem 0.6rem", borderRadius: "999px", background: "rgba(163, 155, 147, 0.2)", color: "#575049" }}>
             Archived
           </span>
         );
@@ -150,8 +150,8 @@ export default function MyJobs() {
               display: "inline-flex",
               alignItems: "center",
               gap: "0.375rem",
-              backgroundColor: "var(--color-primary, #ffe17c)",
-              color: "#111827",
+              backgroundColor: "var(--color-primary, #f58651)",
+              color: "#171412",
             }}
           >
             <PlusCircle size={16} />
@@ -188,9 +188,9 @@ export default function MyJobs() {
                   borderRadius: "8px",
                   fontSize: "0.8125rem",
                   fontWeight: active ? 700 : 500,
-                  border: active ? "1px solid var(--color-primary, #ffe17c)" : "1px solid var(--color-border)",
-                  background: active ? "var(--color-primary, #ffe17c)" : "var(--color-surface)",
-                  color: active ? "#111827" : "var(--color-text-secondary)",
+                  border: active ? "1px solid var(--color-primary, #f58651)" : "1px solid var(--color-border)",
+                  background: active ? "var(--brand-gradient)" : "var(--color-surface)",
+                  color: active ? "#171412" : "var(--color-text-secondary)",
                   cursor: "pointer",
                   transition: "all 0.15s ease",
                   display: "inline-flex",
@@ -204,7 +204,7 @@ export default function MyJobs() {
                     fontSize: "0.6875rem",
                     padding: "0.1rem 0.35rem",
                     borderRadius: "999px",
-                    background: active ? "rgba(17, 24, 39, 0.12)" : "var(--color-bg-secondary, rgba(0,0,0,0.06))",
+                    background: active ? "rgba(23, 20, 18, 0.12)" : "var(--color-bg-secondary, rgba(0,0,0,0.06))",
                     fontWeight: 700,
                   }}
                 >
@@ -368,8 +368,8 @@ export default function MyJobs() {
                           gap: "0.3rem",
                           padding: "0.25rem 0.6rem",
                           borderRadius: "6px",
-                          background: applicantCount > 0 ? "rgba(124, 58, 237, 0.08)" : "var(--color-bg-secondary, rgba(0,0,0,0.03))",
-                          color: applicantCount > 0 ? "#7c3aed" : "var(--color-text-muted)",
+                          background: applicantCount > 0 ? "rgba(58, 52, 47, 0.08)" : "var(--color-bg-secondary, rgba(0,0,0,0.03))",
+                          color: applicantCount > 0 ? "#3a342f" : "var(--color-text-muted)",
                           fontSize: "0.8125rem",
                           fontWeight: 700,
                           textDecoration: "none",
@@ -496,7 +496,7 @@ export default function MyJobs() {
                               borderRadius: "6px",
                               padding: "0.3rem",
                               cursor: "pointer",
-                              color: "#2563eb",
+                              color: "#b4481c",
                             }}
                           >
                             <PlayCircle size={15} />

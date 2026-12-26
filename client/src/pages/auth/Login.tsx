@@ -95,12 +95,12 @@ export default function Login() {
                 width: "44px",
                 height: "44px",
                 borderRadius: "12px",
-                backgroundColor: "rgba(255, 225, 124, 0.12)",
-                border: "1px solid rgba(255, 225, 124, 0.25)",
+                backgroundColor: "rgba(245, 134, 81, 0.12)",
+                border: "1px solid rgba(245, 134, 81, 0.25)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                boxShadow: "0 2px 12px rgba(255, 225, 124, 0.2)",
+                boxShadow: "0 2px 12px rgba(245, 134, 81, 0.2)",
               }}
             >
               <NectarIcon size={24} />
@@ -110,7 +110,7 @@ export default function Login() {
                 Nectar Hub
               </span>
               <span style={{ fontSize: "0.75rem", fontWeight: 600, color: "var(--color-primary-text)", letterSpacing: "0.02em" }}>
-                Good work. Great possibilities.
+                Find the job. Find the person.
               </span>
             </div>
           </Link>

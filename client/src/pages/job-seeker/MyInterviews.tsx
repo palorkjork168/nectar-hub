@@ -79,9 +79,9 @@ export default function MyInterviews() {
             fontWeight: 600,
             padding: "0.2rem 0.6rem",
             borderRadius: "9999px",
-            backgroundColor: "rgba(107, 114, 128, 0.12)",
-            color: "#4b5563",
-            border: "1px solid rgba(107, 114, 128, 0.25)",
+            backgroundColor: "rgba(111, 104, 97, 0.12)",
+            color: "#575049",
+            border: "1px solid rgba(111, 104, 97, 0.25)",
           }}
         >
           Passed
@@ -98,9 +98,9 @@ export default function MyInterviews() {
               fontWeight: 600,
               padding: "0.2rem 0.6rem",
               borderRadius: "9999px",
-              backgroundColor: "rgba(37, 99, 235, 0.12)",
-              color: "#1d4ed8",
-              border: "1px solid rgba(37, 99, 235, 0.25)",
+              backgroundColor: "rgba(180, 72, 28, 0.12)",
+              color: "#8f3714",
+              border: "1px solid rgba(180, 72, 28, 0.25)",
             }}
           >
             Scheduled
@@ -162,9 +162,9 @@ export default function MyInterviews() {
               fontWeight: 600,
               padding: "0.2rem 0.6rem",
               borderRadius: "9999px",
-              backgroundColor: "rgba(255, 225, 124, 0.12)",
+              backgroundColor: "rgba(245, 134, 81, 0.12)",
               color: "var(--color-primary-text)",
-              border: "1px solid rgba(255, 225, 124, 0.25)",
+              border: "1px solid rgba(245, 134, 81, 0.25)",
             }}
           >
             Completed
@@ -261,7 +261,7 @@ export default function MyInterviews() {
               height: "64px",
               borderRadius: "50%",
               backgroundColor: "var(--primary-bg)",
-              color: "var(--primary)",
+              color: "var(--brand-deep)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -311,7 +311,7 @@ export default function MyInterviews() {
                         height: "48px",
                         borderRadius: "var(--radius-md)",
                         backgroundColor: "var(--primary-bg)",
-                        color: "var(--primary)",
+                        color: "var(--brand-deep)",
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",
@@ -363,7 +363,7 @@ export default function MyInterviews() {
                       {/* Date, Time & Format */}
                       <div style={{ display: "flex", alignItems: "center", gap: "1.25rem", flexWrap: "wrap", marginTop: "0.75rem", fontSize: "0.8125rem", color: "var(--text-main)" }}>
                         <div style={{ display: "flex", alignItems: "center", gap: "0.35rem" }}>
-                          <Calendar size={14} style={{ color: "var(--primary)" }} />
+                          <Calendar size={14} style={{ color: "var(--brand-deep)" }} />
                           <strong>
                             {scheduledDate.toLocaleDateString(undefined, {
                               weekday: "short",
@@ -375,7 +375,7 @@ export default function MyInterviews() {
                         </div>
 
                         <div style={{ display: "flex", alignItems: "center", gap: "0.35rem" }}>
-                          <Clock size={14} style={{ color: "var(--primary)" }} />
+                          <Clock size={14} style={{ color: "var(--brand-deep)" }} />
                           <span>
                             {scheduledDate.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })}
                           </span>
@@ -383,9 +383,9 @@ export default function MyInterviews() {
                         </div>
 
                         <div style={{ display: "flex", alignItems: "center", gap: "0.35rem" }}>
-                          {iv.interview_type === "VIDEO" && <Video size={14} style={{ color: "var(--primary)" }} />}
+                          {iv.interview_type === "VIDEO" && <Video size={14} style={{ color: "var(--brand-deep)" }} />}
                           {iv.interview_type === "IN_PERSON" && <MapPin size={14} style={{ color: "var(--color-primary-text)" }} />}
-                          {iv.interview_type === "PHONE" && <Phone size={14} style={{ color: "#7c3aed" }} />}
+                          {iv.interview_type === "PHONE" && <Phone size={14} style={{ color: "#3a342f" }} />}
                           <span style={{ fontWeight: 500 }}>
                             {iv.interview_type === "VIDEO"
                               ? "Video Meeting"

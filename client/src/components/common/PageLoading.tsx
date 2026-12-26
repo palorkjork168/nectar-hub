@@ -23,7 +23,7 @@ export default function PageLoading({
         width: "100%",
         padding: "2rem",
         gap: "1rem",
-        color: "var(--color-text-secondary, #475569)",
+        color: "var(--color-text-secondary, #575049)",
       }}
     >
       <div
@@ -31,7 +31,7 @@ export default function PageLoading({
           width: "48px",
           height: "48px",
           borderRadius: "var(--radius-xl, 16px)",
-          backgroundColor: "var(--color-primary-soft, rgba(255, 225, 124, 0.16))",
+          backgroundColor: "var(--color-primary-soft, rgba(245, 134, 81, 0.16))",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
@@ -41,7 +41,7 @@ export default function PageLoading({
         <Loader2
           size={24}
           style={{
-            color: "var(--color-primary-text, #111827)",
+            color: "var(--color-primary-text, #171412)",
             animation: "spin 1s linear infinite",
           }}
         />
@@ -51,7 +51,7 @@ export default function PageLoading({
         style={{
           fontSize: "0.875rem",
           fontWeight: 500,
-          color: "var(--color-text-muted, #64748b)",
+          color: "var(--color-text-muted, #6f6861)",
           margin: 0,
         }}
       >

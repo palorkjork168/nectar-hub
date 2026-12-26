@@ -130,6 +130,7 @@ export default function JobDetails() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["job-saved", id] });
+      queryClient.invalidateQueries({ queryKey: ["savedJobs"] });
     },
     onError: (err: any) => {
       toast.error(err.response?.data?.message || "Failed to update saved job.");
@@ -399,17 +400,17 @@ export default function JobDetails() {
             {/* Meta Row: Location, Salary, Deadline */}
             <div className="job-details-meta-row">
               <div className="job-details-meta-item">
-                <MapPin size={16} style={{ color: "#64748b" }} />
+                <MapPin size={16} style={{ color: "#6f6861" }} />
                 <span>{jobData.location || "Location not specified"}</span>
               </div>
 
               <div className="job-details-meta-item">
-                <DollarSign size={16} style={{ color: "#64748b" }} />
+                <DollarSign size={16} style={{ color: "#6f6861" }} />
                 <span>{formatSalary()}</span>
               </div>
 
               <div className="job-details-meta-item">
-                <Clock size={16} style={{ color: "#64748b" }} />
+                <Clock size={16} style={{ color: "#6f6861" }} />
                 <span>{jobData.application_deadline ? formatDisplayDate(jobData.application_deadline) : "No closing date"}</span>
               </div>
             </div>

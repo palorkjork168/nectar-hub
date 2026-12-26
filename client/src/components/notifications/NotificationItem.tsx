@@ -17,9 +17,9 @@ interface NotificationItemProps {
 function getNotificationIcon(type: NotificationType) {
   switch (type) {
     case "APPLICATION_RECEIVED":
-      return <FileText size={18} style={{ color: "#2563eb" }} />;
+      return <FileText size={18} style={{ color: "#b4481c" }} />;
     case "APPLICATION_STATUS_CHANGED":
-      return <FileText size={18} style={{ color: "#0284c7" }} />;
+      return <FileText size={18} style={{ color: "#b4481c" }} />;
     case "INTERVIEW_SCHEDULED":
     case "INTERVIEW_RESCHEDULED":
       return <Calendar size={18} style={{ color: "#d97706" }} />;
@@ -28,7 +28,7 @@ function getNotificationIcon(type: NotificationType) {
     case "CANDIDATE_HIRED":
       return <Briefcase size={18} style={{ color: "var(--color-primary-text)" }} />;
     default:
-      return <AlertCircle size={18} style={{ color: "#64748b" }} />;
+      return <AlertCircle size={18} style={{ color: "#6f6861" }} />;
   }
 }
 
@@ -97,8 +97,8 @@ export default function NotificationItem({
         padding: compact ? "0.75rem 1rem" : "1.125rem 1.25rem",
         backgroundColor: notification.is_read
           ? "transparent"
-          : "var(--color-primary-soft, rgba(37, 99, 235, 0.04))",
-        borderBottom: "1px solid var(--color-border, #e2e8f0)",
+          : "var(--color-primary-soft, rgba(180, 72, 28, 0.04))",
+        borderBottom: "1px solid var(--color-border, #e9e4df)",
         cursor: "pointer",
         transition: "background-color 0.15s ease",
         position: "relative",
@@ -106,12 +106,12 @@ export default function NotificationItem({
       onMouseEnter={(e) => {
         e.currentTarget.style.backgroundColor = notification.is_read
           ? "var(--color-surface-hover, rgba(0, 0, 0, 0.02))"
-          : "var(--color-primary-soft-hover, rgba(37, 99, 235, 0.08))";
+          : "var(--color-primary-soft-hover, rgba(180, 72, 28, 0.08))";
       }}
       onMouseLeave={(e) => {
         e.currentTarget.style.backgroundColor = notification.is_read
           ? "transparent"
-          : "var(--color-primary-soft, rgba(37, 99, 235, 0.04))";
+          : "var(--color-primary-soft, rgba(180, 72, 28, 0.04))";
       }}
     >
       {/* Icon Badge */}
@@ -121,7 +121,7 @@ export default function NotificationItem({
           height: compact ? "34px" : "40px",
           borderRadius: "50%",
           backgroundColor: "var(--color-surface, #ffffff)",
-          border: "1px solid var(--color-border, #e2e8f0)",
+          border: "1px solid var(--color-border, #e9e4df)",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
@@ -149,7 +149,7 @@ export default function NotificationItem({
               margin: 0,
               fontSize: compact ? "0.875rem" : "0.9375rem",
               fontWeight: notification.is_read ? 600 : 700,
-              color: "var(--color-text, #0f172a)",
+              color: "var(--color-text, #171412)",
               whiteSpace: "nowrap",
               overflow: "hidden",
               textOverflow: "ellipsis",
@@ -160,7 +160,7 @@ export default function NotificationItem({
           <span
             style={{
               fontSize: "0.75rem",
-              color: "var(--color-text-secondary, #64748b)",
+              color: "var(--color-text-secondary, #6f6861)",
               whiteSpace: "nowrap",
               flexShrink: 0,
             }}
@@ -174,8 +174,8 @@ export default function NotificationItem({
             margin: 0,
             fontSize: compact ? "0.8125rem" : "0.875rem",
             color: notification.is_read
-              ? "var(--color-text-secondary, #64748b)"
-              : "var(--color-text, #1e293b)",
+              ? "var(--color-text-secondary, #6f6861)"
+              : "var(--color-text, #2a2522)",
             lineHeight: 1.45,
             display: compact ? "-webkit-box" : "block",
             WebkitLineClamp: compact ? 2 : undefined,
@@ -194,7 +194,7 @@ export default function NotificationItem({
             width: "8px",
             height: "8px",
             borderRadius: "50%",
-            backgroundColor: "var(--color-primary, #2563eb)",
+            backgroundColor: "var(--color-primary, #b4481c)",
             flexShrink: 0,
             marginTop: "0.5rem",
           }}

@@ -194,13 +194,13 @@ export default function JobSkillsManager({
                 alignItems: "center",
                 gap: "0.5rem",
                 padding: "0.35rem 0.65rem",
-                backgroundColor: skill.is_required ? "rgba(37, 99, 235, 0.08)" : "var(--bg-color)",
-                border: `1px solid ${skill.is_required ? "rgba(37, 99, 235, 0.25)" : "var(--border-color)"}`,
+                backgroundColor: skill.is_required ? "rgba(180, 72, 28, 0.08)" : "var(--bg-color)",
+                border: `1px solid ${skill.is_required ? "rgba(180, 72, 28, 0.25)" : "var(--border-color)"}`,
                 borderRadius: "var(--radius-md)",
                 fontSize: "0.8125rem",
               }}
             >
-              <span style={{ fontWeight: 600, color: skill.is_required ? "var(--primary)" : "var(--text-main)" }}>
+              <span style={{ fontWeight: 600, color: skill.is_required ? "var(--brand-deep)" : "var(--text-main)" }}>
                 {skill.skill_name}
               </span>
               <span

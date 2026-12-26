@@ -196,6 +196,7 @@ const getJobs = async (query = {}) => {
         ],
         where: companyWhere,
       },
+      { model: Category, as: "category", attributes: ["id", "name"] },
     ],
     order: [...salaryOrder, ["created_at", orderDirection], ["id", "ASC"]],
     limit: pageLimit,
@@ -221,7 +222,7 @@ const getJobFilters = async () => {
     where: openJobWhere(jobAutoExpireDays),
     attributes: [[fn("COUNT", col("Job.id")), "count"]],
     include: [
-      { model: Company, attributes: ["name", "industry"], where: { status: "ACTIVE" } },
+      { model: Company, attributes: ["name", "industry", "city", "logo_url"], where: { status: "ACTIVE" } },
       { model: Category, as: "category", attributes: ["id", "name"], required: false },
     ],
     group: ["Company.id", "category.id"],
@@ -239,9 +240,14 @@ const getJobFilters = async () => {
     return [...options.values()].sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
   };
 
+  const companyDetails = new Map(rows.map((row) => [
+    row["Company.name"],
+    { industry: row["Company.industry"], city: row["Company.city"], logo_url: row["Company.logo_url"] },
+  ]));
+
   return {
     industries: tally("Company.industry"),
-    companies: tally("Company.name"),
+    companies: tally("Company.name").map((option) => ({ ...option, ...companyDetails.get(option.value) })),
     categories: tally("category.id", "category.name"),
   };
 };

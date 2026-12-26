@@ -77,7 +77,7 @@ export default function AdminConfirmDialog({
         return <CheckCircle2 size={24} style={{ color: "var(--nectar-success, #10b981)" }} />;
       case "primary":
       default:
-        return <AlertCircle size={24} style={{ color: "var(--nectar-brand, #ffe17c)" }} />;
+        return <AlertCircle size={24} style={{ color: "var(--brand-deep)" }} />;
     }
   };
 
@@ -111,7 +111,7 @@ export default function AdminConfirmDialog({
         style={{
           position: "fixed",
           inset: 0,
-          backgroundColor: "rgba(15, 23, 42, 0.55)",
+          backgroundColor: "rgba(23, 20, 18, 0.55)",
           backdropFilter: "blur(6px)",
           WebkitBackdropFilter: "blur(6px)",
           animation: "adminFadeIn 0.15s ease-out",

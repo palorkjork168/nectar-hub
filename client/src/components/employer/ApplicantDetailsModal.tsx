@@ -91,20 +91,20 @@ export default function ApplicantDetailsModal({
         );
       case "REVIEWING":
         return (
-          <span style={{ display: "inline-flex", alignItems: "center", gap: "0.3rem", fontSize: "0.75rem", fontWeight: 600, padding: "0.2rem 0.6rem", borderRadius: "9999px", backgroundColor: "rgba(37, 99, 235, 0.12)", color: "#1d4ed8", border: "1px solid rgba(37, 99, 235, 0.3)" }}>
+          <span style={{ display: "inline-flex", alignItems: "center", gap: "0.3rem", fontSize: "0.75rem", fontWeight: 600, padding: "0.2rem 0.6rem", borderRadius: "9999px", backgroundColor: "rgba(180, 72, 28, 0.12)", color: "#8f3714", border: "1px solid rgba(180, 72, 28, 0.3)" }}>
             <Eye size={12} /> In Review
           </span>
         );
       case "INTERVIEW":
         return (
-          <span style={{ display: "inline-flex", alignItems: "center", gap: "0.3rem", fontSize: "0.75rem", fontWeight: 600, padding: "0.2rem 0.6rem", borderRadius: "9999px", backgroundColor: "rgba(124, 58, 237, 0.12)", color: "#6d28d9", border: "1px solid rgba(124, 58, 237, 0.3)" }}>
+          <span style={{ display: "inline-flex", alignItems: "center", gap: "0.3rem", fontSize: "0.75rem", fontWeight: 600, padding: "0.2rem 0.6rem", borderRadius: "9999px", backgroundColor: "rgba(58, 52, 47, 0.12)", color: "#3a342f", border: "1px solid rgba(58, 52, 47, 0.3)" }}>
             <HelpCircle size={12} /> Interview
           </span>
         );
       case "HIRED":
       case "ACCEPTED": // legacy name for HIRED
         return (
-          <span style={{ display: "inline-flex", alignItems: "center", gap: "0.3rem", fontSize: "0.75rem", fontWeight: 600, padding: "0.2rem 0.6rem", borderRadius: "9999px", backgroundColor: "rgba(255, 225, 124, 0.12)", color: "var(--color-primary-text)", border: "1px solid rgba(255, 225, 124, 0.3)" }}>
+          <span style={{ display: "inline-flex", alignItems: "center", gap: "0.3rem", fontSize: "0.75rem", fontWeight: 600, padding: "0.2rem 0.6rem", borderRadius: "9999px", backgroundColor: "rgba(245, 134, 81, 0.12)", color: "var(--color-primary-text)", border: "1px solid rgba(245, 134, 81, 0.3)" }}>
             <CheckCircle2 size={12} /> Hired
           </span>
         );
@@ -228,9 +228,9 @@ export default function ApplicantDetailsModal({
                 <div
                   style={{
                     padding: "1rem 1.25rem",
-                    backgroundColor: "rgba(37, 99, 235, 0.04)",
+                    backgroundColor: "rgba(180, 72, 28, 0.04)",
                     borderRadius: "var(--radius-md)",
-                    border: "1px solid rgba(37, 99, 235, 0.2)",
+                    border: "1px solid rgba(180, 72, 28, 0.2)",
                   }}
                 >
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.75rem" }}>
@@ -291,9 +291,9 @@ export default function ApplicantDetailsModal({
                               borderRadius: "9999px",
                               backgroundColor:
                                 iv.status === "SCHEDULED"
-                                  ? "rgba(37, 99, 235, 0.1)"
+                                  ? "rgba(180, 72, 28, 0.1)"
                                   : iv.status === "COMPLETED"
-                                  ? "rgba(255, 225, 124, 0.1)"
+                                  ? "rgba(245, 134, 81, 0.1)"
                                   : "rgba(239, 68, 68, 0.1)",
                               color:
                                 iv.status === "SCHEDULED"

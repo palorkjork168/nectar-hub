@@ -62,7 +62,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {toasts.map((t) => {
           let bg = "var(--color-surface)";
           let border = "var(--color-border)";
-          let iconColor = "var(--color-info, #0284c7)";
+          let iconColor = "var(--color-info, #b4481c)";
           let Icon = Info;
 
           if (t.type === "success") {

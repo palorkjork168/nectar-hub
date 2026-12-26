@@ -745,8 +745,8 @@ export default function EditJob() {
             style={{
               padding: "0.65rem 1.75rem",
               fontWeight: 700,
-              backgroundColor: "var(--color-primary, #ffe17c)",
-              color: "#111827",
+              backgroundColor: "var(--color-primary, #f58651)",
+              color: "#171412",
             }}
           >
             {updateMutation.isPending ? (

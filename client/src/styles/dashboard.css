@@ -114,15 +114,15 @@ body {
   background-color: var(--color-primary);
   color: var(--color-text-inverse);
   font-weight: 700;
-  box-shadow: 0 2px 8px rgba(255, 225, 124, 0.25);
+  box-shadow: 0 2px 8px rgba(245, 134, 81, 0.25);
 }
 .btn-primary:hover:not(:disabled) {
-  background-color: var(--color-primary-hover, #ffd95c);
+  background-color: var(--color-primary-hover, #ee7740);
   box-shadow: 0 4px 14px rgba(245, 158, 11, 0.22);
   transform: translateY(-1px);
 }
 .btn-primary:active:not(:disabled) {
-  background-color: var(--color-primary-active, #f2c94c);
+  background-color: var(--color-primary-active, #de6831);
   transform: scale(0.98);
 }
 
@@ -193,7 +193,7 @@ body {
 }
 
 .card:hover {
-  border-color: rgba(255, 225, 124, 0.3);
+  border-color: rgba(245, 134, 81, 0.3);
   box-shadow: var(--shadow-md);
 }
 
@@ -280,7 +280,7 @@ body {
   letter-spacing: 0.06em;
   color: var(--color-text-muted);
   border-bottom: 1px solid var(--color-border);
-  background-color: var(--color-surface-muted, #f8fafc);
+  background-color: var(--color-surface-muted, #faf8f6);
 }
 
 .table td {
@@ -300,11 +300,11 @@ body {
 }
 
 .table tbody tr:nth-child(even) {
-  background-color: rgba(248, 250, 252, 0.6);
+  background-color: rgba(250, 248, 246, 0.6);
 }
 
 .table tbody tr:hover {
-  background-color: var(--color-surface-hover, #f1f5f9);
+  background-color: var(--color-surface-hover, #f5f2ef);
 }
 
 /* Badges */
@@ -369,7 +369,7 @@ body {
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background-color: rgba(15, 23, 42, 0.55);
+  background-color: rgba(23, 20, 18, 0.55);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   display: flex;
@@ -382,9 +382,9 @@ body {
 
 .modal-content {
   background-color: var(--color-surface, #ffffff);
-  border: 1px solid var(--color-border, #e2e8f0);
+  border: 1px solid var(--color-border, #e9e4df);
   border-radius: 16px;
-  box-shadow: 0 16px 32px -4px rgba(15, 23, 42, 0.10), 0 4px 8px -2px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 16px 32px -4px rgba(23, 20, 18, 0.10), 0 4px 8px -2px rgba(23, 20, 18, 0.04);
   width: 100%;
   max-width: 560px;
   max-height: 85vh;
@@ -398,7 +398,7 @@ body {
 
 .modal-header {
   padding: 1.25rem 1.5rem;
-  border-bottom: 1px solid var(--color-border, #e2e8f0);
+  border-bottom: 1px solid var(--color-border, #e9e4df);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -414,11 +414,11 @@ body {
 
 .modal-footer {
   padding: 1rem 1.5rem;
-  border-top: 1px solid var(--color-border, #e2e8f0);
+  border-top: 1px solid var(--color-border, #e9e4df);
   display: flex;
   justify-content: flex-end;
   gap: 0.75rem;
-  background-color: var(--color-surface-muted, #f8fafc);
+  background-color: var(--color-surface-muted, #faf8f6);
   flex-shrink: 0;
 }
 
@@ -711,7 +711,7 @@ body {
     display: block;
     position: fixed;
     inset: 0;
-    background-color: rgba(15, 23, 42, 0.5);
+    background-color: rgba(23, 20, 18, 0.5);
     backdrop-filter: blur(4px);
     z-index: 999;
   }
@@ -764,8 +764,8 @@ body {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background-color: var(--color-flux-yellow, #ffe17c);
-  box-shadow: 0 0 8px rgba(255, 225, 124, 0.85);
+  background-color: var(--color-flux-yellow, #f58651);
+  box-shadow: 0 0 8px rgba(245, 134, 81, 0.85);
   display: inline-block;
   flex-shrink: 0;
 }
@@ -931,7 +931,7 @@ body {
 /* Left Sidebar matching modern dashboard reference */
 .deskboard-admin-sidebar {
   background-color: var(--color-surface, #ffffff) !important;
-  color: var(--color-text-secondary, #334155);
+  color: var(--color-text-secondary, #45403b);
   border-right: 1px solid var(--color-border);
   width: 260px;
   display: flex;
@@ -987,7 +987,7 @@ body {
 .deskboard-sidebar-minimize-btn {
   background: transparent;
   border: none;
-  color: #64748b;
+  color: #6f6861;
   font-size: 0.75rem;
   font-weight: 600;
   cursor: pointer;
@@ -1015,7 +1015,7 @@ body {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: #64748b;
+  color: #6f6861;
   padding: 1.25rem 1.25rem 0.4rem;
   margin: 0;
 }
@@ -1027,7 +1027,7 @@ body {
   padding: 0.75rem 1.25rem;
   margin: 0.15rem 0.75rem;
   border-radius: 10px;
-  color: #94a3b8;
+  color: #a39b93;
   text-decoration: none;
   font-size: 0.875rem;
   font-weight: 500;
@@ -1072,7 +1072,7 @@ body {
   gap: 0.85rem;
   padding: 0.75rem 1rem;
   border-radius: 10px;
-  color: #94a3b8;
+  color: #a39b93;
   background: transparent;
   border: none;
   font-size: 0.875rem;
@@ -1139,7 +1139,7 @@ body {
   height: 38px;
   border-radius: 9999px;
   border: 1px solid var(--color-border);
-  background: var(--color-surface-muted, #f8fafc);
+  background: var(--color-surface-muted, #faf8f6);
   padding: 0 1rem 0 2.25rem;
   font-size: 0.8125rem;
   color: var(--color-text);
@@ -1483,7 +1483,7 @@ body {
   top: 15%;
   left: 38%;
   transform: translate(-50%, -100%);
-  background: #0f172a;
+  background: #171412;
   color: #ffffff;
   padding: 0.35rem 0.7rem;
   border-radius: 8px;
@@ -1506,7 +1506,7 @@ body {
   transform: translateX(-50%);
   border-width: 4px 4px 0 4px;
   border-style: solid;
-  border-color: #0f172a transparent transparent transparent;
+  border-color: #171412 transparent transparent transparent;
 }
 
 .deskboard-months-axis {
@@ -1604,7 +1604,7 @@ body {
   color: var(--color-text-muted);
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  background: var(--color-surface-muted, #f8fafc);
+  background: var(--color-surface-muted, #faf8f6);
   border-bottom: 1px solid var(--color-border);
 }
 
@@ -1620,7 +1620,7 @@ body {
 }
 
 .deskboard-table tbody tr:hover {
-  background-color: var(--color-surface-muted, #f8fafc);
+  background-color: var(--color-surface-muted, #faf8f6);
 }
 
 .deskboard-user-cell {
@@ -1682,8 +1682,8 @@ body {
 }
 
 .deskboard-badge-review {
-  background: rgba(59, 130, 246, 0.12);
-  color: #2563eb;
+  background: rgba(180, 72, 28, 0.12);
+  color: #b4481c;
 }
 
 .deskboard-badge-rejected {
@@ -1871,13 +1871,13 @@ body {
 }
 
 .executive-pill-trend.info {
-  background: rgba(2, 132, 199, 0.1);
-  color: #0284c7;
+  background: rgba(180, 72, 28, 0.1);
+  color: #b4481c;
 }
 
 .executive-pill-trend.purple {
-  background: rgba(139, 92, 246, 0.1);
-  color: #7c3aed;
+  background: rgba(58, 52, 47, 0.1);
+  color: #3a342f;
 }
 
 .executive-grid-2col {
@@ -1925,7 +1925,7 @@ body {
 .executive-segmented-bar {
   height: 12px;
   border-radius: 6px;
-  background: var(--color-surface-muted, #f1f5f9);
+  background: var(--color-surface-muted, #f5f2ef);
   display: flex;
   overflow: hidden;
   margin-bottom: 1rem;
@@ -1965,7 +1965,7 @@ body {
   padding: 0.65rem 0.9rem;
   border-radius: 9px;
   border: 1px solid var(--color-border);
-  background: var(--color-surface-muted, #f8fafc);
+  background: var(--color-surface-muted, #faf8f6);
   color: var(--color-text);
   font-size: 0.8125rem;
   font-weight: 600;
@@ -1983,7 +1983,7 @@ body {
   width: 60px;
   height: 6px;
   border-radius: 3px;
-  background: var(--color-surface-muted, #f1f5f9);
+  background: var(--color-surface-muted, #f5f2ef);
   overflow: hidden;
 }
 

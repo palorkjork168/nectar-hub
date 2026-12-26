@@ -30,7 +30,7 @@ const templates = {
       title: topic,
       recipientName: "team",
       introText: `<strong>${escapeHtml(name)}</strong> (${escapeHtml(email)}) sent a message through the contact form. Reply to this email to answer them.`,
-      detailsHtml: `<div style="background-color: #f1f5f9; border-radius: 6px; padding: 16px; font-size: 14px; line-height: 1.6; white-space: pre-wrap;">${escapeHtml(message)}</div>`,
+      detailsHtml: `<div style="background-color: #f5f2ef; border-radius: 6px; padding: 16px; font-size: 14px; line-height: 1.6; white-space: pre-wrap;">${escapeHtml(message)}</div>`,
     });
 
     const text = `From: ${name} <${email}>\nSubject: ${topic}\n\n${message}`;
@@ -134,7 +134,7 @@ const templates = {
     const subject = `Interview Scheduled: ${jobTitle} at ${companyName}`;
 
     const detailsHtml = `
-      <div style="background-color: #f1f5f9; border-radius: 6px; padding: 16px; margin: 16px 0; font-size: 14px;">
+      <div style="background-color: #f5f2ef; border-radius: 6px; padding: 16px; margin: 16px 0; font-size: 14px;">
         <p style="margin: 0 0 8px 0;"><strong>Position:</strong> ${escapeHtml(jobTitle)}</p>
         <p style="margin: 0 0 8px 0;"><strong>Company:</strong> ${escapeHtml(companyName)}</p>
         <p style="margin: 0 0 8px 0;"><strong>Date & Time:</strong> ${escapeHtml(scheduledAt)}</p>
@@ -171,7 +171,7 @@ const templates = {
     const subject = `Interview Rescheduled: ${jobTitle} at ${companyName}`;
 
     const detailsHtml = `
-      <div style="background-color: #f1f5f9; border-radius: 6px; padding: 16px; margin: 16px 0; font-size: 14px;">
+      <div style="background-color: #f5f2ef; border-radius: 6px; padding: 16px; margin: 16px 0; font-size: 14px;">
         <p style="margin: 0 0 8px 0;"><strong>Position:</strong> ${escapeHtml(jobTitle)}</p>
         <p style="margin: 0 0 8px 0;"><strong>Company:</strong> ${escapeHtml(companyName)}</p>
         <p style="margin: 0;"><strong>New Date & Time:</strong> ${escapeHtml(scheduledAt)}</p>
@@ -265,7 +265,7 @@ const templates = {
     const introText = `You have received a new message from <strong>${escapeHtml(senderName)}</strong> regarding the application for <strong>${escapeHtml(jobTitle)}</strong>:`;
 
     const detailsHtml = `
-      <div style="background-color: #f9fafb; border: 1px solid #e5e7eb; border-radius: 6px; padding: 16px; margin: 16px 0; font-size: 14px; color: #1f2937;">
+      <div style="background-color: #faf8f6; border: 1px solid #e9e4df; border-radius: 6px; padding: 16px; margin: 16px 0; font-size: 14px; color: #2a2522;">
         <p style="margin: 0; font-style: italic;">"${escapeHtml(messagePreview)}"</p>
       </div>
     `;

@@ -18,7 +18,9 @@ async function main() {
   try {
     await sequelize.authenticate();
     if (command === "status") {
-      const [executed, pending] = await Promise.all([migrator.executed(), migrator.pending()]);
+      // One at a time: the first call creates the migrations table if it is missing
+      const executed = await migrator.executed();
+      const pending = await migrator.pending();
       console.log(`Executed migrations (${executed.length}): ${executed.map((m) => m.name).join(", ") || "none"}`);
       console.log(`Pending migrations (${pending.length}): ${pending.map((m) => m.name).join(", ") || "none"}`);
     } else if (command === "up") {

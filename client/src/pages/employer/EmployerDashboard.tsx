@@ -86,7 +86,7 @@ export default function EmployerDashboard() {
         );
       case "DRAFT":
         return (
-          <span style={{ fontSize: "0.75rem", fontWeight: 700, padding: "0.2rem 0.6rem", borderRadius: "999px", background: "rgba(107, 114, 128, 0.12)", color: "#6b7280" }}>
+          <span style={{ fontSize: "0.75rem", fontWeight: 700, padding: "0.2rem 0.6rem", borderRadius: "999px", background: "rgba(111, 104, 97, 0.12)", color: "#6f6861" }}>
             Draft
           </span>
         );
@@ -131,8 +131,8 @@ export default function EmployerDashboard() {
                 display: "inline-flex",
                 alignItems: "center",
                 gap: "0.4rem",
-                backgroundColor: "var(--color-primary, #ffe17c)",
-                color: "#111827",
+                backgroundColor: "var(--color-primary, #f58651)",
+                color: "#171412",
               }}
             >
               <PlusCircle size={16} />
@@ -202,7 +202,7 @@ export default function EmployerDashboard() {
             <span className="nectar-stat-label">Active Jobs</span>
             <div
               className="nectar-stat-icon-wrap"
-              style={{ backgroundColor: "rgba(255, 225, 124, 0.2)", color: "#111827" }}
+              style={{ backgroundColor: "rgba(245, 134, 81, 0.2)", color: "#171412" }}
             >
               <Briefcase size={20} />
             </div>
@@ -220,13 +220,13 @@ export default function EmployerDashboard() {
             <span className="nectar-stat-label">Candidates</span>
             <div
               className="nectar-stat-icon-wrap"
-              style={{ backgroundColor: "rgba(124, 58, 237, 0.1)", color: "#7c3aed" }}
+              style={{ backgroundColor: "rgba(58, 52, 47, 0.1)", color: "#3a342f" }}
             >
               <Users size={20} />
             </div>
           </div>
           <div className="nectar-stat-val">{totalApplicants}</div>
-          <div className="nectar-stat-meta" style={{ color: "#7c3aed" }}>
+          <div className="nectar-stat-meta" style={{ color: "#3a342f" }}>
             <span>{reviewingApplicants} awaiting review</span>
             <ArrowRight size={13} />
           </div>
@@ -238,13 +238,13 @@ export default function EmployerDashboard() {
             <span className="nectar-stat-label">Interviews</span>
             <div
               className="nectar-stat-icon-wrap"
-              style={{ backgroundColor: "rgba(37, 99, 235, 0.1)", color: "#2563eb" }}
+              style={{ backgroundColor: "rgba(180, 72, 28, 0.1)", color: "#b4481c" }}
             >
               <Calendar size={20} />
             </div>
           </div>
           <div className="nectar-stat-val">{upcomingInterviews.length}</div>
-          <div className="nectar-stat-meta" style={{ color: "#2563eb" }}>
+          <div className="nectar-stat-meta" style={{ color: "#b4481c" }}>
             <span>Upcoming sessions</span>
             <ArrowRight size={13} />
           </div>
@@ -314,16 +314,16 @@ export default function EmployerDashboard() {
           </div>
 
           <div style={{ padding: "0.875rem", borderRadius: "10px", background: "var(--color-bg-secondary, rgba(0,0,0,0.02))", border: "1px solid var(--color-border)" }}>
-            <div style={{ fontSize: "0.6875rem", fontWeight: 700, color: "#7c3aed", textTransform: "uppercase" }}>Shortlisted</div>
-            <div style={{ fontSize: "1.375rem", fontWeight: 800, margin: "0.25rem 0", color: "#7c3aed" }}>{shortlistedApplicants}</div>
+            <div style={{ fontSize: "0.6875rem", fontWeight: 700, color: "#3a342f", textTransform: "uppercase" }}>Shortlisted</div>
+            <div style={{ fontSize: "1.375rem", fontWeight: 800, margin: "0.25rem 0", color: "#3a342f" }}>{shortlistedApplicants}</div>
             <div style={{ fontSize: "0.75rem", color: "var(--color-text-secondary)" }}>
               {totalApplicants > 0 ? `${Math.round((shortlistedApplicants / totalApplicants) * 100)}%` : "0%"}
             </div>
           </div>
 
           <div style={{ padding: "0.875rem", borderRadius: "10px", background: "var(--color-bg-secondary, rgba(0,0,0,0.02))", border: "1px solid var(--color-border)" }}>
-            <div style={{ fontSize: "0.6875rem", fontWeight: 700, color: "#2563eb", textTransform: "uppercase" }}>Interview</div>
-            <div style={{ fontSize: "1.375rem", fontWeight: 800, margin: "0.25rem 0", color: "#2563eb" }}>{interviewApplicants}</div>
+            <div style={{ fontSize: "0.6875rem", fontWeight: 700, color: "#b4481c", textTransform: "uppercase" }}>Interview</div>
+            <div style={{ fontSize: "1.375rem", fontWeight: 800, margin: "0.25rem 0", color: "#b4481c" }}>{interviewApplicants}</div>
             <div style={{ fontSize: "0.75rem", color: "var(--color-text-secondary)" }}>
               {totalApplicants > 0 ? `${Math.round((interviewApplicants / totalApplicants) * 100)}%` : "0%"}
             </div>
@@ -530,7 +530,7 @@ export default function EmployerDashboard() {
                             style={{
                               fontSize: "0.75rem",
                               fontWeight: 600,
-                              color: "#2563eb",
+                              color: "#b4481c",
                               textDecoration: "none",
                               display: "inline-flex",
                               alignItems: "center",

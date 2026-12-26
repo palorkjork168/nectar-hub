@@ -119,23 +119,6 @@ export function useScrollRevealGroup<T extends HTMLElement = HTMLDivElement>(
 }
 
 /**
- * Split text into individual rising word spans with 38ms staggered delays.
- */
-export function splitWords(text: string, baseDelay = 0): React.ReactNode[] {
-  const words = text.split(" ");
-  return words.map((word, i) => (
-    <span
-      key={i}
-      className="rev-word"
-      style={{ transitionDelay: `${baseDelay + i * 38}ms` }}
-    >
-      {word}
-      {i < words.length - 1 ? "\u00A0" : ""}
-    </span>
-  ));
-}
-
-/**
  * Global website motion scrolling orchestrator:
  * Observes all [data-rev] and .rev-word elements with an IntersectionObserver,
  * enabling bidirectional smooth animations (both scroll down and scroll top).

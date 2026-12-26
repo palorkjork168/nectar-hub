@@ -20,6 +20,7 @@ const testSuites = [
   "test_job_seeker_flow.js",
   "test_public_privacy.js",
   "test_core_features.js",
+  "test_feedback.js",
   "test_fresh_database.js",
 ];
 

@@ -87,7 +87,7 @@ export default function SavedJobs() {
               height: "64px",
               borderRadius: "50%",
               backgroundColor: "var(--primary-bg)",
-              color: "var(--primary)",
+              color: "var(--brand-deep)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",

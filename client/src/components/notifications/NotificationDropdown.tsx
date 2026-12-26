@@ -69,7 +69,7 @@ export default function NotificationDropdown({
         maxWidth: "calc(100vw - 2rem)",
         backgroundColor: "var(--color-surface, #ffffff)",
         borderRadius: "var(--radius-lg, 0.75rem)",
-        border: "1px solid var(--color-border, #e2e8f0)",
+        border: "1px solid var(--color-border, #e9e4df)",
         boxShadow: "0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1)",
         zIndex: 1000,
         overflow: "hidden",
@@ -83,8 +83,8 @@ export default function NotificationDropdown({
           alignItems: "center",
           justifyContent: "space-between",
           padding: "0.875rem 1rem",
-          borderBottom: "1px solid var(--color-border, #e2e8f0)",
-          backgroundColor: "var(--color-surface-subtle, #f8fafc)",
+          borderBottom: "1px solid var(--color-border, #e9e4df)",
+          backgroundColor: "var(--color-surface-subtle, #faf8f6)",
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
@@ -93,7 +93,7 @@ export default function NotificationDropdown({
               margin: 0,
               fontSize: "0.9375rem",
               fontWeight: 700,
-              color: "var(--color-text, #0f172a)",
+              color: "var(--color-text, #171412)",
             }}
           >
             Notifications
@@ -101,8 +101,8 @@ export default function NotificationDropdown({
           {unreadCount > 0 && (
             <span
               style={{
-                backgroundColor: "var(--color-primary-soft, rgba(255, 225, 124, 0.16))",
-                color: "var(--color-primary-text, #111827)",
+                backgroundColor: "var(--color-primary-soft, rgba(245, 134, 81, 0.16))",
+                color: "var(--color-primary-text, #171412)",
                 fontSize: "0.75rem",
                 fontWeight: 700,
                 padding: "0.125rem 0.5rem",
@@ -125,7 +125,7 @@ export default function NotificationDropdown({
               gap: "0.25rem",
               background: "none",
               border: "none",
-              color: "var(--color-primary-text, #111827)",
+              color: "var(--color-primary-text, #171412)",
               fontSize: "0.75rem",
               fontWeight: 600,
               cursor: isMarkingAll ? "not-allowed" : "pointer",
@@ -150,7 +150,7 @@ export default function NotificationDropdown({
               alignItems: "center",
               justifyContent: "center",
               padding: "3rem 1rem",
-              color: "var(--color-text-secondary, #64748b)",
+              color: "var(--color-text-secondary, #6f6861)",
               gap: "0.5rem",
             }}
           >
@@ -166,7 +166,7 @@ export default function NotificationDropdown({
               justifyContent: "center",
               padding: "3rem 1.5rem",
               textAlign: "center",
-              color: "var(--color-text-secondary, #64748b)",
+              color: "var(--color-text-secondary, #6f6861)",
             }}
           >
             <div
@@ -174,7 +174,7 @@ export default function NotificationDropdown({
                 width: "44px",
                 height: "44px",
                 borderRadius: "50%",
-                backgroundColor: "var(--color-surface-muted, #f1f5f9)",
+                backgroundColor: "var(--color-surface-muted, #f5f2ef)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -188,7 +188,7 @@ export default function NotificationDropdown({
                 margin: "0 0 0.25rem 0",
                 fontSize: "0.875rem",
                 fontWeight: 600,
-                color: "var(--color-text, #0f172a)",
+                color: "var(--color-text, #171412)",
               }}
             >
               No new notifications
@@ -212,8 +212,8 @@ export default function NotificationDropdown({
       {/* Footer */}
       <div
         style={{
-          borderTop: "1px solid var(--color-border, #e2e8f0)",
-          backgroundColor: "var(--color-surface-subtle, #f8fafc)",
+          borderTop: "1px solid var(--color-border, #e9e4df)",
+          backgroundColor: "var(--color-surface-subtle, #faf8f6)",
           padding: "0.625rem 1rem",
           textAlign: "center",
         }}
@@ -228,7 +228,7 @@ export default function NotificationDropdown({
             gap: "0.375rem",
             fontSize: "0.8125rem",
             fontWeight: 600,
-            color: "var(--color-primary-text, #111827)",
+            color: "var(--color-primary-text, #171412)",
             textDecoration: "none",
           }}
         >
